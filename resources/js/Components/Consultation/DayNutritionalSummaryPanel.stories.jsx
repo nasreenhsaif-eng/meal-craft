@@ -80,7 +80,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Day nutrition review tabs (meals, macros, micros, allergy, sickle) used on meal-plan summary and admin preview.',
+                    'Day nutrition review tabs (meals, macros, micros, allergy) used on meal-plan summary and admin preview.',
             },
         },
     },

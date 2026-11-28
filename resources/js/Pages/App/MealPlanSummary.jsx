@@ -17,7 +17,7 @@ import { useMealDetailModal } from '../../meal-library/useMealDetailModal.js';
 const PAGE_BG = 'bg-white';
 
 /** @typedef {'days' | 'day'} SummaryStep */
-/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies' | 'sickle'} DaySummaryTabId */
+/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies'} DaySummaryTabId */
 
 const slideTransition = { type: 'spring', stiffness: 260, damping: 30, mass: 0.85 };
 
@@ -336,11 +336,15 @@ export function MealPlanSummaryInner({
             cartUrl={cartUrl}
             embedded={preview}
             onBack={
-                step === 'day' && hasMultipleDays
-                    ? () => setStep('days')
-                    : null
+                preview
+                    ? null
+                    : step === 'day' && hasMultipleDays
+                      ? () => setStep('days')
+                      : () => router.visit(toolsUrl)
             }
-            backAriaLabel="Back to days"
+            backAriaLabel={
+                step === 'day' && hasMultipleDays ? 'Back to days' : 'Back to My Tools'
+            }
             footerNav={
                 <CustomerAppBottomNav
                     activeTab="tools"

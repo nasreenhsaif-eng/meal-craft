@@ -1,91 +1,42 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { router, usePage } from '@inertiajs/react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import CustomerAppBottomNav from '../../Components/Molecules/Customer/CustomerAppBottomNav.jsx';
+import PeriodTrackerTabBar from '../../Components/Molecules/Customer/PeriodTrackerTabBar.jsx';
+import { resolveCustomerPhoneFrameHost } from '../../Components/Molecules/Customer/resolveCustomerPhoneFrameHost.js';
 import PeriodRangeCalendar from '../../Components/Molecules/Onboarding/PeriodRangeCalendar.jsx';
-import ProtocolModeSelector from '../../Components/Molecules/Onboarding/ProtocolModeSelector.jsx';
+import { resolveCycleLengthDays } from '../../Components/Molecules/Onboarding/cyclePredictionUtils.js';
 import { toggleLoggedBleedDay } from '../../Components/Molecules/Onboarding/cycleSyncPhaseUtils.js';
 import CustomerInertiaShell from '../../Layouts/CustomerInertiaShell.jsx';
 import { resolveInertiaLayoutChild } from '../../lib/resolveInertiaLayoutChild.js';
 
 /** @typedef {'analysis' | 'food' | 'exercise' | 'brain'} PeriodTrackerTabId */
 
-const TABS = /** @type {const} */ ([
-    { id: 'analysis', label: 'Analysis', icon: AnalysisIcon },
-    { id: 'food', label: 'Food', icon: FoodIcon },
-    { id: 'exercise', label: 'Exercise', icon: ExerciseIcon },
-    { id: 'brain', label: 'Brain', icon: BrainIcon },
-]);
+/** Classic cycle-phase line for the current-phase card. */
+const CURRENT_PHASE_STATUS_NAMES = {
+    power_phase_1: 'Menstrual Phase',
+    manifestation: 'Ovulatory Phase',
+    power_phase_2: 'Early Luteal Phase',
+    nurture_phase: 'Luteal Phase',
+};
 
 /**
- * @param {{ className?: string }} props
+ * @param {{ id?: string; biologicalPhase?: string } | null} phase
  */
-function AnalysisIcon({ className = '' }) {
-    return (
-        <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-                d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-            />
-        </svg>
-    );
-}
+function currentPhaseStatusLine(phase) {
+    const name =
+        (phase?.id ? CURRENT_PHASE_STATUS_NAMES[phase.id] : null) ??
+        phase?.biologicalPhase ??
+        'your cycle phase';
 
-/**
- * @param {{ className?: string }} props
- */
-function FoodIcon({ className = '' }) {
-    return (
-        <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-                d="M12 3c-2.5 3.5-4 6.2-4 9a4 4 0 0 0 8 0c0-2.8-1.5-5.5-4-9Z"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinejoin="round"
-            />
-            <path d="M12 16v5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        </svg>
-    );
-}
-
-/**
- * @param {{ className?: string }} props
- */
-function ExerciseIcon({ className = '' }) {
-    return (
-        <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-                d="M6.5 8.5 4 11l2.5 2.5M17.5 8.5 20 11l-2.5 2.5M8 11h8M9.5 6.5l1.2 1.2M14.5 6.5l-1.2 1.2M9.5 15.5l1.2-1.2M14.5 15.5l-1.2-1.2"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
-}
-
-/**
- * @param {{ className?: string }} props
- */
-function BrainIcon({ className = '' }) {
-    return (
-        <svg className={className} width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-                d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0-1 5.8V16a3 3 0 0 0 3 3h1M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 1 5.8V16a3 3 0 0 1-3 3h-1M12 4v16"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
+    return `You're in the ${name}`;
 }
 
 /**
  * @param {object} props
+ * @param {PeriodTrackerTabId} [props.initialTab] Storybook / deep-link starting tab.
+ * @param {boolean} [props.initialEditing] Storybook: open Edit Cycle on mount.
  */
 export function PeriodTrackerInner({
     customerName = '',
@@ -98,17 +49,52 @@ export function PeriodTrackerInner({
     shopUrl = '/app/shop',
     mealPlanSummaryUrl = '/app/meal-plan',
     cartUrl = '/app/cart',
+    initialTab = 'analysis',
+    initialEditing = false,
 }) {
     const page = usePage();
     const flashNotice = page.props?.flash?.mealPlanChangeNotice ?? tracker?.mealPlanChangeNotice ?? null;
 
     /** @type {[PeriodTrackerTabId, import('react').Dispatch<import('react').SetStateAction<PeriodTrackerTabId>>]} */
-    const [activeTab, setActiveTab] = useState(/** @type {PeriodTrackerTabId} */ ('analysis'));
-    const [editing, setEditing] = useState(false);
+    const [activeTab, setActiveTab] = useState(
+        /** @type {PeriodTrackerTabId} */ (
+            initialTab === 'food' || initialTab === 'exercise' || initialTab === 'brain'
+                ? initialTab
+                : 'analysis'
+        ),
+    );
+    const [editing, setEditing] = useState(Boolean(initialEditing));
     const [saving, setSaving] = useState(false);
     const [loggedPeriods, setLoggedPeriods] = useState(() => tracker?.loggedPeriods ?? []);
-    const [cycleLength, setCycleLength] = useState(() => tracker?.cycleLength ?? 30);
-    const [protocolMode, setProtocolMode] = useState(() => tracker?.protocolMode ?? 'non_fasting');
+    const [editCycleHost, setEditCycleHost] = useState(/** @type {HTMLElement | null} */ (null));
+
+    useLayoutEffect(() => {
+        setEditCycleHost(resolveCustomerPhoneFrameHost());
+    }, []);
+
+    useEffect(() => {
+        setLoggedPeriods(tracker?.loggedPeriods ?? []);
+    }, [tracker?.loggedPeriods]);
+
+    useEffect(() => {
+        if (!editing) {
+            return undefined;
+        }
+
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setEditing(false);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [editing]);
+
+    const cycleLength = useMemo(() => resolveCycleLengthDays(loggedPeriods), [loggedPeriods]);
 
     const handleToggleBleedDay = useCallback((iso) => {
         setLoggedPeriods((current) => toggleLoggedBleedDay(current, iso));
@@ -124,8 +110,6 @@ export function PeriodTrackerInner({
             updateCycleUrl,
             {
                 logged_periods: loggedPeriods,
-                average_cycle_length: cycleLength,
-                protocol_mode: protocolMode,
             },
             {
                 preserveScroll: true,
@@ -187,9 +171,12 @@ export function PeriodTrackerInner({
                                     : 'Log a bleed day to start tracking'}
                             </p>
                             <h2 className="mt-1 font-montserrat text-xl font-semibold text-heading">
-                                {current.phaseName}
+                                {currentPhaseStatusLine(current)}
                             </h2>
-                            <p className="mt-0.5 font-body text-sm text-body">{current.biologicalPhase}</p>
+                            <p className="mt-0.5 font-body text-sm text-body">
+                                {current.phaseName}
+                                {current.biologicalPhase ? ` · ${current.biologicalPhase}` : ''}
+                            </p>
                             {current.startDay != null && current.endDay != null ? (
                                 <p className="mt-1 font-body text-xs text-body/80">
                                     Days {current.startDay}–{current.endDay}
@@ -219,7 +206,7 @@ export function PeriodTrackerInner({
                 <h3 className="font-montserrat text-sm font-bold uppercase tracking-[0.1em] text-heading">
                     All phases
                 </h3>
-                {phases.map((phase) => (
+                {(current ? otherPhases : phases).map((phase) => (
                     <div
                         key={phase.id}
                         className="rounded-[12px] border border-border-light bg-white px-3 py-3"
@@ -237,11 +224,6 @@ export function PeriodTrackerInner({
                                     · {phase.subLabel}
                                 </span>
                             </p>
-                            {phase.isCurrent ? (
-                                <span className="ms-auto rounded-full bg-brand-primary/15 px-2 py-0.5 font-montserrat text-[10px] font-bold uppercase tracking-wide text-brand-primary">
-                                    Now
-                                </span>
-                            ) : null}
                         </div>
                         {phase.startDay != null && phase.endDay != null ? (
                             <p className="mt-1 font-body text-xs text-body/80">
@@ -343,6 +325,76 @@ export function PeriodTrackerInner({
                 ? brainPanel
                 : analysisPanel;
 
+    const nestedInPhoneFrame = editCycleHost != null && editCycleHost !== document.body;
+    const editCycleModal =
+        editing && editCycleHost
+            ? createPortal(
+                  <div
+                      className={
+                          nestedInPhoneFrame
+                              ? 'absolute inset-0 z-[120] flex items-center justify-center overflow-hidden overscroll-none p-3'
+                              : 'fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-4'
+                      }
+                  >
+                      <button
+                          type="button"
+                          className="absolute inset-0 bg-black/40"
+                          onClick={() => setEditing(false)}
+                          aria-label="Dismiss edit cycle"
+                      />
+                      <div
+                          role="dialog"
+                          aria-modal="true"
+                          aria-labelledby="edit-cycle-title"
+                          className="relative z-10 flex max-h-full w-full max-w-[min(100%,28rem)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-border-light bg-white shadow-xl"
+                      >
+                          <div className="overflow-y-auto overscroll-contain p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0">
+                                      <h2
+                                          id="edit-cycle-title"
+                                          className="font-montserrat text-lg font-semibold text-heading"
+                                      >
+                                          Edit Cycle
+                                      </h2>
+                                      <p className="mt-1 font-body text-sm text-body">
+                                          Tap bleed days on the calendar. Cycle length updates automatically.
+                                      </p>
+                                  </div>
+                                  <Button
+                                      type="button"
+                                      label="Cancel"
+                                      variant="ghost"
+                                      size="sm"
+                                      className="shrink-0 uppercase tracking-[0.08em]"
+                                      onClick={() => setEditing(false)}
+                                  />
+                              </div>
+
+                              <div className="mt-4">
+                                  <PeriodRangeCalendar
+                                      loggedPeriods={loggedPeriods}
+                                      onToggleBleedDay={handleToggleBleedDay}
+                                      cycleLength={cycleLength}
+                                  />
+                              </div>
+
+                              <div className="mt-5">
+                                  <Button
+                                      type="button"
+                                      label={saving ? 'Saving…' : 'Save changes'}
+                                      disabled={saving || loggedPeriods.length === 0}
+                                      className="w-full uppercase tracking-[0.08em]"
+                                      onClick={handleSaveCycle}
+                                  />
+                              </div>
+                          </div>
+                      </div>
+                  </div>,
+                  editCycleHost,
+              )
+            : null;
+
     return (
         <CustomerInertiaShell
             customerName={customerName}
@@ -361,115 +413,15 @@ export function PeriodTrackerInner({
             }
         >
             <div className="flex w-full min-w-0 flex-col gap-4">
-                <div
-                    className="flex items-center justify-between gap-2 px-1"
-                    role="tablist"
-                    aria-label="Period Tracker"
-                >
-                    {TABS.map((tab) => {
-                        const selected = activeTab === tab.id;
-                        const Icon = tab.icon;
-
-                        return (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                role="tab"
-                                aria-selected={selected}
-                                aria-label={tab.label}
-                                onClick={() => setActiveTab(/** @type {PeriodTrackerTabId} */ (tab.id))}
-                                className={[
-                                    'flex flex-1 flex-col items-center gap-1.5 rounded-[12px] py-2 outline-none transition',
-                                    'focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
-                                ].join(' ')}
-                            >
-                                <span
-                                    className={[
-                                        'flex h-12 w-12 items-center justify-center rounded-full border-2 transition',
-                                        selected
-                                            ? 'border-[#6E8C47] bg-brand-primary/15 text-[#6E8C47]'
-                                            : 'border-transparent bg-brand-primary/10 text-body',
-                                    ].join(' ')}
-                                >
-                                    <Icon />
-                                </span>
-                                <span
-                                    className={[
-                                        'font-montserrat text-[10px] font-bold uppercase tracking-[0.08em]',
-                                        selected ? 'text-[#6E8C47]' : 'text-body',
-                                    ].join(' ')}
-                                >
-                                    {tab.label}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
+                <PeriodTrackerTabBar
+                    activeTab={activeTab}
+                    onSelectTab={(tabId) => setActiveTab(/** @type {PeriodTrackerTabId} */ (tabId))}
+                />
 
                 <div className="pb-4">{tabBody}</div>
             </div>
 
-            {editing ? (
-                <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/40 p-3 sm:items-center">
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="edit-cycle-title"
-                        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[16px] border border-border-light bg-white p-4 shadow-xl"
-                    >
-                        <h2
-                            id="edit-cycle-title"
-                            className="font-montserrat text-lg font-semibold text-heading"
-                        >
-                            Edit Cycle
-                        </h2>
-                        <p className="mt-1 font-body text-sm text-body">
-                            Update bleed days, cycle length, and fasting preference.
-                        </p>
-
-                        <div className="mt-4">
-                            <PeriodRangeCalendar
-                                loggedPeriods={loggedPeriods}
-                                onToggleBleedDay={handleToggleBleedDay}
-                                cycleLength={cycleLength}
-                            />
-                        </div>
-
-                        <label className="mt-4 block font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-body">
-                            Cycle length (days)
-                            <input
-                                type="number"
-                                min={21}
-                                max={45}
-                                value={cycleLength}
-                                onChange={(event) => setCycleLength(Number(event.target.value) || 30)}
-                                className="mt-1.5 w-full rounded-[12px] border border-border-light px-3 py-2.5 font-body text-sm text-heading"
-                            />
-                        </label>
-
-                        <div className="mt-4">
-                            <ProtocolModeSelector value={protocolMode} onChange={setProtocolMode} />
-                        </div>
-
-                        <div className="mt-5 flex flex-col gap-2">
-                            <Button
-                                type="button"
-                                label={saving ? 'Saving…' : 'Save changes'}
-                                disabled={saving || loggedPeriods.length === 0}
-                                className="w-full uppercase tracking-[0.08em]"
-                                onClick={handleSaveCycle}
-                            />
-                            <Button
-                                type="button"
-                                label="Cancel"
-                                variant="ghost"
-                                className="w-full uppercase tracking-[0.08em]"
-                                onClick={() => setEditing(false)}
-                            />
-                        </div>
-                    </div>
-                </div>
-            ) : null}
+            {editCycleModal}
         </CustomerInertiaShell>
     );
 }

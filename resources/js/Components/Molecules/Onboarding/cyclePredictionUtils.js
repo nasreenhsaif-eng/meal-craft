@@ -405,6 +405,11 @@ export function resolveDayCellVisualState(iso, draftRange, loggedPeriods, projec
 
     const todayIso = toIsoDate(referenceDate);
     const horizonEndIso = toIsoDate(addMonthsToDate(referenceDate, FORECAST_MONTHS_AHEAD));
+    const firstLoggedStart =
+        [...loggedPeriods]
+            .map((period) => period?.start)
+            .filter((start) => typeof start === 'string' && start.length > 0)
+            .sort((a, b) => a.localeCompare(b))[0] ?? null;
     const historical = resolveHistoricalDayFlags(iso, projection.historicalPhases, todayIso);
     const projected = resolveProjectedDayFlags(
         iso,
@@ -414,10 +419,13 @@ export function resolveDayCellVisualState(iso, draftRange, loggedPeriods, projec
         loggedPeriods,
     );
 
+    // Ovulation / fertile markers only from the first logged period onward.
+    const withinLoggedHistory = firstLoggedStart !== null && iso >= firstLoggedStart;
+
     return {
         logged: false,
-        isOvulation: historical.isOvulation || projected.isOvulation,
-        isFertile: historical.isFertile || projected.isFertile,
+        isOvulation: withinLoggedHistory && (historical.isOvulation || projected.isOvulation),
+        isFertile: withinLoggedHistory && (historical.isFertile || projected.isFertile),
         isPredictedPeriod: projected.isPredictedPeriod,
     };
 }

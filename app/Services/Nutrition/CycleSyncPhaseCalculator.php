@@ -153,6 +153,43 @@ final class CycleSyncPhaseCalculator
     }
 
     /**
+     * Average days between consecutive bleed starts (matches JS averageCycleLengthDays).
+     *
+     * @param  array<int, array{start: string, end?: string|null}>  $loggedPeriods
+     */
+    public static function averageCycleLengthFromLoggedPeriods(array $loggedPeriods): int
+    {
+        if (count($loggedPeriods) < 2) {
+            return self::DEFAULT_CYCLE_LENGTH;
+        }
+
+        $starts = collect($loggedPeriods)
+            ->map(fn (array $period): string => (string) ($period['start'] ?? ''))
+            ->filter(fn (string $start): bool => $start !== '')
+            ->sort()
+            ->values();
+
+        if ($starts->count() < 2) {
+            return self::DEFAULT_CYCLE_LENGTH;
+        }
+
+        $totalDays = 0;
+
+        for ($index = 1; $index < $starts->count(); $index++) {
+            $totalDays += Carbon::parse($starts[$index - 1])->startOfDay()
+                ->diffInDays(Carbon::parse($starts[$index])->startOfDay());
+        }
+
+        $average = (int) round($totalDays / ($starts->count() - 1));
+
+        if ($average < self::MIN_CYCLE_LENGTH) {
+            return self::DEFAULT_CYCLE_LENGTH;
+        }
+
+        return self::normalizeCycleLength($average);
+    }
+
+    /**
      * @return array<string, array{start: int, end: int}>
      */
     public static function phaseRangesForCycleLength(int $cycleLength): array

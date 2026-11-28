@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
 import Button from '../../Components/Atoms/Button.jsx';
 import CustomerAppBottomNav from '../../Components/Molecules/Customer/CustomerAppBottomNav.jsx';
 import CustomerDetailSection, {
@@ -18,9 +18,9 @@ import {
 } from '../../customer/customerShoppingList.js';
 import { resolveInertiaLayoutChild } from '../../lib/resolveInertiaLayoutChild.js';
 
-/** @typedef {'shopping' | 'targets' | 'body'} ToolsTabId */
+/** @typedef {'meal-plan' | 'period-tracker' | 'shopping' | 'targets' | 'body'} ToolsTabId */
 
-const TOOLS_TABS = /** @type {const} */ ([
+const PANEL_TABS = /** @type {const} */ ([
     { id: 'shopping', label: 'Shopping list' },
     { id: 'targets', label: 'Daily targets' },
     { id: 'body', label: 'Body & plan' },
@@ -44,6 +44,7 @@ const TOOLS_TABS = /** @type {const} */ ([
  * @param {string} [props.toolsUrl]
  * @param {string} [props.favouritesUrl]
  * @param {string} [props.cartUrl]
+ * @param {'shopping' | 'targets' | 'body'} [props.initialTab] Storybook / deep-link starting panel tab.
  */
 export function MyToolsInner({
     customerName = '',
@@ -62,12 +63,17 @@ export function MyToolsInner({
     toolsUrl = '/app/tools',
     favouritesUrl = '/app/favourites',
     cartUrl = '/app/cart',
+    initialTab = 'shopping',
 }) {
     const page = usePage();
     const userId = page.props?.auth?.user?.id ?? null;
     const [shoppingList, setShoppingList] = useState(() => readCustomerShoppingList(userId));
-    /** @type {[ToolsTabId, import('react').Dispatch<import('react').SetStateAction<ToolsTabId>>]} */
-    const [activeTab, setActiveTab] = useState(/** @type {ToolsTabId} */ ('shopping'));
+    /** @type {['shopping' | 'targets' | 'body', import('react').Dispatch<import('react').SetStateAction<'shopping' | 'targets' | 'body'>>]} */
+    const [activeTab, setActiveTab] = useState(
+        /** @type {'shopping' | 'targets' | 'body'} */ (
+            initialTab === 'targets' || initialTab === 'body' ? initialTab : 'shopping'
+        ),
+    );
 
     useEffect(() => {
         setShoppingList(readCustomerShoppingList(userId));
@@ -121,9 +127,31 @@ export function MyToolsInner({
         writeCustomerShoppingList(userId, []);
     };
 
-    const handleSelectTab = useCallback((tabId) => {
-        setActiveTab(tabId);
-    }, []);
+    const toolsTabs = useMemo(() => {
+        /** @type {Array<{ id: ToolsTabId; label: string; href?: string }>} */
+        const tabs = [{ id: 'meal-plan', label: 'Meal plan', href: mealPlanSummaryUrl }];
+
+        if (showPeriodTracker && periodTrackerUrl) {
+            tabs.push({ id: 'period-tracker', label: 'Period Tracker', href: periodTrackerUrl });
+        }
+
+        tabs.push(...PANEL_TABS);
+
+        return tabs;
+    }, [mealPlanSummaryUrl, periodTrackerUrl, showPeriodTracker]);
+
+    const handleSelectTab = useCallback(
+        (tabId, href) => {
+            if (typeof href === 'string' && href !== '') {
+                router.visit(href);
+
+                return;
+            }
+
+            setActiveTab(/** @type {'shopping' | 'targets' | 'body'} */ (tabId));
+        },
+        [],
+    );
 
     const shoppingPanel = (
         <section className="rounded-[16px] border border-gray-200 bg-white px-4 py-5 shadow-sm sm:px-6">
@@ -228,35 +256,12 @@ export function MyToolsInner({
             }
         >
             <div className="flex w-full min-w-0 flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                    <Link
-                        href={mealPlanSummaryUrl}
-                        className="flex w-full items-center justify-between rounded-[12px] border border-brand-primary/30 bg-brand-primary/10 px-4 py-3 no-underline transition hover:border-brand-primary/50 hover:bg-brand-primary/20"
-                    >
-                        <span className="font-montserrat text-sm font-bold uppercase tracking-[0.08em] text-heading">
-                            Meal plan
-                        </span>
-                        <span className="font-body text-xs text-body">Open your week</span>
-                    </Link>
-                    {showPeriodTracker && periodTrackerUrl ? (
-                        <Link
-                            href={periodTrackerUrl}
-                            className="flex w-full items-center justify-between rounded-[12px] border border-brand-primary/30 bg-brand-primary/10 px-4 py-3 no-underline transition hover:border-brand-primary/50 hover:bg-brand-primary/20"
-                        >
-                            <span className="font-montserrat text-sm font-bold uppercase tracking-[0.08em] text-heading">
-                                Period Tracker
-                            </span>
-                            <span className="font-body text-xs text-body">Analysis · Food · Exercise · Brain</span>
-                        </Link>
-                    ) : null}
-                </div>
-
                 <div
                     className="flex gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     role="tablist"
                     aria-label="My Tools"
                 >
-                    {TOOLS_TABS.map((tab) => {
+                    {toolsTabs.map((tab) => {
                         const selected = activeTab === tab.id;
 
                         return (
@@ -268,7 +273,7 @@ export function MyToolsInner({
                                 variant={selected ? 'primary' : 'tab'}
                                 size="sm"
                                 className="shrink-0"
-                                onClick={() => handleSelectTab(/** @type {ToolsTabId} */ (tab.id))}
+                                onClick={() => handleSelectTab(tab.id, tab.href)}
                             >
                                 {tab.label}
                             </Button>

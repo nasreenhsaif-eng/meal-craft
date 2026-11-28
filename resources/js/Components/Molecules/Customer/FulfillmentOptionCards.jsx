@@ -113,6 +113,7 @@ function HighlightList({ items }) {
  *   recipesUrl?: string;
  *   className?: string;
  *   onContinue?: (choice: FulfillmentChoiceId) => void;
+ *   initialSelected?: FulfillmentChoiceId | '';
  * }} props
  */
 export default function FulfillmentOptionCards({
@@ -120,9 +121,14 @@ export default function FulfillmentOptionCards({
     recipesUrl = '/meal-plan/recipes',
     className = '',
     onContinue,
+    initialSelected = '',
 }) {
     /** @type {[FulfillmentChoiceId | '', import('react').Dispatch<import('react').SetStateAction<FulfillmentChoiceId | ''>>]} */
-    const [selected, setSelected] = useState(/** @type {FulfillmentChoiceId | ''} */ (''));
+    const [selected, setSelected] = useState(
+        /** @type {FulfillmentChoiceId | ''} */ (
+            initialSelected === 'partner_kitchen' || initialSelected === 'diy' ? initialSelected : ''
+        ),
+    );
 
     const handleNext = () => {
         if (!selected) {

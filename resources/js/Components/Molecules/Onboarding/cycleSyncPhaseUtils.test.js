@@ -152,4 +152,45 @@ describe('cycleSyncPhaseUtils', () => {
         expect(pastLength.color).toBe(CYCLE_SYNC_PHASE_COLORS.nurture_phase);
         expect(pastLength.cycleDay).toBeGreaterThan(30);
     });
+
+    it('colors previous months from the first logged period and resets on later bleeds', () => {
+        const periods = [
+            { start: '2026-03-01', end: '2026-03-03' },
+            { start: '2026-04-01', end: '2026-04-03' },
+        ];
+        const state = buildCycleSyncCalendarState(periods, 30, new Date(2026, 3, 15));
+
+        expect(state.firstLoggedStart).toBe('2026-03-01');
+        expect(state.cycleStart).toBe('2026-04-01');
+
+        const marchBleed = resolveCycleSyncDayVisualState('2026-03-01', periods, state);
+        const marchManifestation = resolveCycleSyncDayVisualState('2026-03-12', periods, state);
+        const aprilBleed = resolveCycleSyncDayVisualState('2026-04-01', periods, state);
+        const aprilPower = resolveCycleSyncDayVisualState('2026-04-05', periods, state);
+
+        expect(marchBleed).toMatchObject({
+            logged: true,
+            cycleDay: 1,
+            phase: 'power_phase_1',
+            color: LOGGED_BLEED_COLOR,
+        });
+        expect(marchManifestation).toMatchObject({
+            logged: false,
+            cycleDay: 12,
+            phase: 'manifestation',
+            color: CYCLE_SYNC_PHASE_COLORS.manifestation,
+        });
+        expect(aprilBleed).toMatchObject({
+            logged: true,
+            cycleDay: 1,
+            phase: 'power_phase_1',
+            color: LOGGED_BLEED_COLOR,
+        });
+        expect(aprilPower).toMatchObject({
+            logged: false,
+            cycleDay: 5,
+            phase: 'power_phase_1',
+            color: CYCLE_SYNC_PHASE_COLORS.power_phase_1,
+        });
+    });
 });

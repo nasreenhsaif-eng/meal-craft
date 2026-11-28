@@ -1,3 +1,4 @@
+import { IconOvulation } from '../../Atoms/SvgIcons.jsx';
 import {
     CYCLE_SYNC_PHASE_COLORS,
     CYCLE_SYNC_PHASE_GUIDANCE,
@@ -9,24 +10,25 @@ import {
  *   swatchClassName?: string;
  *   label: string;
  *   subtitle?: string;
- *   detail: string;
  *   style?: Record<string, string>;
+ *   swatch?: import('react').ReactNode;
  * }} props
  */
-function LegendItem({ swatchClassName = '', label, subtitle, detail, style }) {
+function LegendItem({ swatchClassName = '', label, subtitle, style, swatch }) {
     return (
-        <div className="inline-flex min-w-0 items-start gap-2">
-            <span
-                className={`mt-0.5 inline-block h-3 w-8 shrink-0 rounded-full ${swatchClassName}`.trim()}
-                style={style}
-                aria-hidden="true"
-            />
-            <span className="min-w-0">
-                <span className="block font-montserrat text-xs font-semibold text-body">{label}</span>
+        <div className="flex min-w-0 items-start gap-1.5">
+            {swatch ?? (
+                <span
+                    className={`mt-1 inline-block h-2 w-5 shrink-0 rounded-full ${swatchClassName}`.trim()}
+                    style={style}
+                    aria-hidden="true"
+                />
+            )}
+            <span className="min-w-0 leading-tight">
+                <span className="block font-montserrat text-[11px] font-semibold text-body">{label}</span>
                 {subtitle ? (
-                    <span className="block font-montserrat text-[11px] font-medium text-body/80">{subtitle}</span>
+                    <span className="block font-montserrat text-[10px] font-medium text-body/70">{subtitle}</span>
                 ) : null}
-                <span className="block font-montserrat text-[11px] font-medium text-form-label">{detail}</span>
             </span>
         </div>
     );
@@ -34,40 +36,43 @@ function LegendItem({ swatchClassName = '', label, subtitle, detail, style }) {
 
 /**
  * @param {import('./cycleSyncPhaseUtils.js').CycleSyncPhaseId} phaseId
+ * @param {string} [labelOverride]
  */
-function phaseLegendItem(phaseId) {
+function phaseLegendItem(phaseId, labelOverride) {
     const guidance = CYCLE_SYNC_PHASE_GUIDANCE[phaseId];
 
     return (
         <LegendItem
             key={phaseId}
-            label={guidance.phaseName}
+            label={labelOverride ?? guidance.phaseName}
             subtitle={guidance.subLabel}
-            detail={`${guidance.fastingWindow} / ${guidance.foodApproach}`}
             style={{ backgroundColor: CYCLE_SYNC_PHASE_COLORS[phaseId] }}
         />
     );
 }
 
 /**
- * Legend for Cycle Sync period-tracking calendar colors and fasting guidance.
+ * Legend for Cycle Sync period-tracking calendar colors (phase names only).
  */
 export default function CycleCalendarLegend({ className = '' }) {
     return (
         <div
-            className={`flex flex-wrap items-start justify-center gap-x-4 gap-y-3 rounded-[12px] border border-border-light bg-surface-soft px-4 py-3 ${className}`.trim()}
+            className={`grid grid-cols-2 gap-x-3 gap-y-2 rounded-[12px] border border-border-light bg-surface-soft px-3 py-2.5 ${className}`.trim()}
             aria-label="Calendar legend"
         >
-            <LegendItem
-                label="Logged Period"
-                subtitle="Bleed day override"
-                detail="Crimson overrides phase color"
-                style={{ backgroundColor: LOGGED_BLEED_COLOR }}
-            />
+            <LegendItem label="Logged Period" style={{ backgroundColor: LOGGED_BLEED_COLOR }} />
             {phaseLegendItem('power_phase_1')}
             {phaseLegendItem('manifestation')}
             {phaseLegendItem('power_phase_2')}
-            {phaseLegendItem('nurture_phase')}
+            {phaseLegendItem('nurture_phase', 'Nurture')}
+            <LegendItem
+                label="Ovulation"
+                swatch={
+                    <span className="mt-1 inline-flex h-2 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                        <IconOvulation />
+                    </span>
+                }
+            />
         </div>
     );
 }

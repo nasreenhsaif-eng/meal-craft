@@ -5,6 +5,8 @@ import { ADMIN_NAV_PATHS } from '../Components/Admin/AdminSidebar.jsx';
 import { syncCsrfMetaTag } from '../lib/csrfToken.js';
 
 const WIDE = 'mx-auto w-full max-w-[1400px]';
+/** Meal Library / Meal Tiers card grids use the full admin content column. */
+const EXTRA_WIDE = 'mx-auto w-full max-w-none';
 
 /** @type {Record<string, { pageTitle: string; activePath: string; showSearch: boolean; hidePageTitle?: boolean; contentWrapperClassName?: string }>} */
 const SHELL_BY_COMPONENT = {
@@ -26,14 +28,14 @@ const SHELL_BY_COMPONENT = {
         activePath: ADMIN_NAV_PATHS.mealHub,
         showSearch: false,
         hidePageTitle: false,
-        contentWrapperClassName: WIDE,
+        contentWrapperClassName: EXTRA_WIDE,
     },
     'Admin/MealTiersLibrary': {
         pageTitle: 'Meal Tiers Library',
         activePath: ADMIN_NAV_PATHS.mealTiers,
         showSearch: false,
         hidePageTitle: false,
-        contentWrapperClassName: WIDE,
+        contentWrapperClassName: EXTRA_WIDE,
     },
     'Admin/MealPlanLibrary': {
         pageTitle: 'Meal Plan Library',

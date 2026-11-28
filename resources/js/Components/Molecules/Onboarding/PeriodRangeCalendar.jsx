@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { IconOvulation } from '../../Atoms/SvgIcons.jsx';
 import { buildCalendarCells, isIsoDateDisabled, parseIsoDate, toIsoDate } from '../Calendar/calendarDateUtils.js';
 import CycleCalendarLegend from './CycleCalendarLegend.jsx';
 import {
@@ -6,7 +7,11 @@ import {
     LOGGED_BLEED_COLOR,
     resolveCycleSyncDayVisualState,
 } from './cycleSyncPhaseUtils.js';
-import { canViewNextForecastMonth } from './cyclePredictionUtils.js';
+import {
+    buildProjectedCycles,
+    canViewNextForecastMonth,
+    resolveDayCellVisualState,
+} from './cyclePredictionUtils.js';
 
 const gridCols7 = 'grid w-full min-w-0 [grid-template-columns:repeat(7,minmax(0,1fr))]';
 
@@ -16,6 +21,9 @@ const cellFocus =
     'outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-error focus-visible:ring-offset-2';
 
 const WEEKDAY_LABELS_MON_FIRST = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** Today always gets a framed ring that moves with the calendar date. */
+const todayFrame = 'ring-2 ring-[#5A6B44] ring-offset-1 ring-offset-white';
 
 /**
  * @param {{
@@ -29,9 +37,10 @@ const WEEKDAY_LABELS_MON_FIRST = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun
  */
 function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
     const muted = !inMonth ? 'text-form-label/60' : 'text-body';
+    const frame = isToday && inMonth ? todayFrame : '';
 
     if (visualState.logged && inMonth) {
-        return `${cellBase} ${cellFocus} bg-status-error text-white ring-1 ring-status-error hover:bg-status-error`;
+        return `${cellBase} ${cellFocus} ${frame} bg-status-error text-white hover:bg-status-error`.trim();
     }
 
     if (!inMonth) {
@@ -39,18 +48,14 @@ function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
     }
 
     if (visualState.color) {
-        return `${cellBase} ${cellFocus} text-body hover:opacity-90`;
-    }
-
-    if (isToday) {
-        return `${cellBase} ${cellFocus} bg-white ring-1 ring-border-light hover:bg-surface-soft ${muted}`;
+        return `${cellBase} ${cellFocus} ${frame} text-body hover:opacity-90`.trim();
     }
 
     if (isClickDisabled) {
-        return `${cellBase} ${cellFocus} cursor-default bg-white text-form-label/70 hover:bg-white`;
+        return `${cellBase} ${cellFocus} ${frame} cursor-default bg-white text-form-label/70 hover:bg-white`.trim();
     }
 
-    return `${cellBase} ${cellFocus} bg-white hover:bg-surface-soft ${muted}`;
+    return `${cellBase} ${cellFocus} ${frame} bg-white hover:bg-surface-soft ${muted}`.trim();
 }
 
 /**
@@ -86,6 +91,13 @@ export default function PeriodRangeCalendar({
         () => buildCycleSyncCalendarState(loggedPeriods, cycleLength, referenceDate),
         [loggedPeriods, cycleLength, referenceDate],
     );
+
+    const projection = useMemo(
+        () => buildProjectedCycles(loggedPeriods, referenceDate),
+        [loggedPeriods, referenceDate],
+    );
+
+    const emptyDraftRange = useMemo(() => ({ start: null, end: null }), []);
 
     const initialMonth =
         defaultMonth ??
@@ -190,6 +202,14 @@ export default function PeriodRangeCalendar({
                                         loggedPeriods,
                                         cycleState,
                                     );
+                                    const predictionState = resolveDayCellVisualState(
+                                        iso,
+                                        emptyDraftRange,
+                                        loggedPeriods,
+                                        projection,
+                                        referenceDate,
+                                    );
+                                    const showOvulation = inMonth && predictionState.isOvulation;
                                     const tintStyle =
                                         inMonth && !visualState.logged && visualState.color
                                             ? {
@@ -198,6 +218,12 @@ export default function PeriodRangeCalendar({
                                             : inMonth && visualState.logged
                                               ? { backgroundColor: LOGGED_BLEED_COLOR }
                                               : undefined;
+                                    const dateLabel = new Intl.DateTimeFormat(undefined, {
+                                        weekday: 'long',
+                                        month: 'long',
+                                        day: 'numeric',
+                                        year: 'numeric',
+                                    }).format(date);
 
                                     return (
                                         <div key={`${iso}-${wi}-${dNum}`} className="box-border min-w-0 p-0.5">
@@ -214,17 +240,21 @@ export default function PeriodRangeCalendar({
                                                     isToday,
                                                 )}
                                                 style={tintStyle}
-                                                aria-label={new Intl.DateTimeFormat(undefined, {
-                                                    weekday: 'long',
-                                                    month: 'long',
-                                                    day: 'numeric',
-                                                    year: 'numeric',
-                                                }).format(date)}
+                                                aria-label={
+                                                    showOvulation ? `${dateLabel}, ovulation day` : dateLabel
+                                                }
                                                 aria-selected={visualState.logged}
                                                 aria-current={isToday && inMonth ? 'date' : undefined}
                                             >
                                                 <span>{dNum}</span>
-                                                <span className="block h-1.5 w-1.5 shrink-0" aria-hidden="true" />
+                                                {showOvulation ? (
+                                                    <IconOvulation />
+                                                ) : (
+                                                    <span
+                                                        className="block h-1.5 w-1.5 shrink-0"
+                                                        aria-hidden="true"
+                                                    />
+                                                )}
                                             </button>
                                         </div>
                                     );

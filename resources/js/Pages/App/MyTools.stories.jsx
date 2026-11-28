@@ -35,7 +35,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'My Tools — meal plan + period tracker entries, shopping list, daily targets, and body & plan tabs. Favourites live in the footer nav.',
+                    'My Tools — tab chips for meal plan, period tracker (female), shopping list, daily targets, and body & plan. Favourites live in the footer nav.',
             },
         },
     },
@@ -61,6 +61,7 @@ export const DailyTargets = {
             customerName="Nasreen"
             dailyTargets={calculateDailyTargets(DEMO_PROFILE)}
             bodyPlan={BODY_PLAN}
+            initialTab="targets"
         />
     ),
 };

@@ -7,6 +7,62 @@ import MealCraftLogo from './Atoms/Logo/MealCraftLogo.jsx';
 import SelectionCheckBadge from './Atoms/Icons/SelectionCheckBadge.jsx';
 
 /**
+ * @param {{ className?: string; filled?: boolean }} props
+ */
+function HeartIcon({ className = '', filled = false }) {
+    return (
+        <svg className={className} width={16} height={16} viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+                d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.013a5 5 0 1 1 7.5 6.559Z"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinejoin="round"
+                fill={filled ? 'currentColor' : 'none'}
+            />
+        </svg>
+    );
+}
+
+/**
+ * @param {{
+ *   favourited: boolean;
+ *   likesCount: number;
+ *   onToggleFavourite: () => void;
+ *   title: string;
+ * }} props
+ */
+function MealCardFavouriteControl({ favourited, likesCount, onToggleFavourite, title }) {
+    const base = Number.isFinite(Number(likesCount)) ? Math.max(0, Math.round(Number(likesCount))) : 0;
+    const displayLikes = base + (favourited ? 1 : 0);
+
+    return (
+        <button
+            type="button"
+            onClick={(event) => {
+                event.stopPropagation();
+                onToggleFavourite();
+            }}
+            aria-pressed={favourited}
+            aria-label={
+                favourited
+                    ? `Remove ${title} from favourites, ${displayLikes} likes`
+                    : `Add ${title} to favourites, ${displayLikes} likes`
+            }
+            className={[
+                'absolute bottom-2 left-2 z-30 inline-flex items-center gap-1 rounded-full px-2 py-1',
+                'border border-white/70 bg-white/95 shadow-sm backdrop-blur-[2px] transition-colors',
+                favourited ? 'text-[#C44F5D]' : 'text-[#6B7280] hover:text-[#C44F5D]',
+            ].join(' ')}
+        >
+            <HeartIcon filled={favourited} />
+            <span className="font-montserrat text-[11px] font-bold tabular-nums underline underline-offset-2">
+                {displayLikes}
+            </span>
+        </button>
+    );
+}
+
+/**
  * Single {@link MacroGrid} usage — deck vs fixed preview only change wrappers (no duplicate grid markup).
  *
  * @param {{ macros?: { calories: unknown; protein: unknown; carbs: unknown; fat: unknown }; variant: 'deck' | 'nano'; macroAbbreviated?: boolean }} props
@@ -71,6 +127,9 @@ function MacroGridSection({ macros, variant, macroAbbreviated = false }) {
  * @param {string} [props.className] Extra classes on the outer article.
  * @param {boolean} [props.vibrantCraftWhenAtLimit] Deck only: when selection slots are full, keep cards/buttons full-opacity (no greyed deck).
  * @param {boolean} [props.hideCraftButton] Read-only decks: hide CRAFT THIS MEAL (detail view only).
+ * @param {boolean} [props.favourited]
+ * @param {number} [props.likesCount] Base likes (other users); +1 shown when favourited.
+ * @param {() => void} [props.onToggleFavourite]
  */
 export default function CustomerMealCard({
     title,
@@ -92,6 +151,9 @@ export default function CustomerMealCard({
     className = '',
     vibrantCraftWhenAtLimit = false,
     hideCraftButton = false,
+    favourited = false,
+    likesCount = 0,
+    onToggleFavourite,
 }) {
     const [mediaFailed, setMediaFailed] = useState(false);
     const showImage = Boolean(imageUrl) && !mediaFailed;
@@ -100,6 +162,7 @@ export default function CustomerMealCard({
     const pinActionsBottom = deck && (ribbon || alignActionsBottom);
 
     const showCheckmark = assigned || selected;
+    const showFavourite = typeof onToggleFavourite === 'function';
 
     /**
      * Flat grid / protocol cards (no carousel stack role) — same elevation as {@link MealCard} `DECK_SHELL`:
@@ -198,6 +261,14 @@ export default function CustomerMealCard({
                                 />
                             </div>
                         )}
+                        {showFavourite ? (
+                            <MealCardFavouriteControl
+                                favourited={favourited}
+                                likesCount={likesCount}
+                                onToggleFavourite={onToggleFavourite}
+                                title={title}
+                            />
+                        ) : null}
                     </div>
 
                     <div
@@ -294,6 +365,14 @@ export default function CustomerMealCard({
                                     />
                                 </div>
                             )}
+                            {showFavourite ? (
+                                <MealCardFavouriteControl
+                                    favourited={favourited}
+                                    likesCount={likesCount}
+                                    onToggleFavourite={onToggleFavourite}
+                                    title={title}
+                                />
+                            ) : null}
                         </div>
                     </div>
 

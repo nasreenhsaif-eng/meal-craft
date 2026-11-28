@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import Button from '../../Components/Atoms/Button.jsx';
 import OnboardingOptionButton from '../../Components/Atoms/Button/OnboardingOptionButton.jsx';
 import { PLAN_MACRO_CATEGORY_ROWS } from '../../Components/Consultation/ChooseYourMeals.jsx';
@@ -9,7 +9,6 @@ import {
     DayMealsTabPanel,
     DayMacronutrientsTabPanel,
     DayMicronutrientsTabPanel,
-    DaySickleCellTabPanel,
     listDayMealsWithHighlights,
 } from '../../Components/Consultation/DayNutritionalSummaryPanel.jsx';
 import CustomerAppBottomNav from '../../Components/Molecules/Customer/CustomerAppBottomNav.jsx';
@@ -35,7 +34,7 @@ import { resolveMealImageUrl } from '../../meal-library/resolveMealImageUrl.ts';
 const PAGE_BG = 'bg-white';
 
 /** @typedef {'days' | 'day' | 'meal'} CookStep */
-/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies' | 'sickle'} DaySummaryTabId */
+/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies'} DaySummaryTabId */
 
 /**
  * @param {object} props
@@ -253,8 +252,6 @@ export function CookItYourselfInner({
                 );
             case 'allergies':
                 return <DayAllergySafetyTabPanel categories={activeDayCategories} />;
-            case 'sickle':
-                return <DaySickleCellTabPanel categories={activeDayCategories} />;
             default:
                 return null;
         }
@@ -355,10 +352,35 @@ export function CookItYourselfInner({
         screen = mealScreen;
     }
 
+    const handleBack = useCallback(() => {
+        if (step === 'meal') {
+            setStep('day');
+            setSelectedMealId(null);
+
+            return;
+        }
+
+        if (step === 'day' && hasMultipleDays) {
+            setStep('days');
+
+            return;
+        }
+
+        router.visit(toolsUrl);
+    }, [hasMultipleDays, step, toolsUrl]);
+
     return (
         <CustomerInertiaShell
             customerName={customerName}
             cartUrl={cartUrl}
+            onBack={handleBack}
+            backAriaLabel={
+                step === 'meal'
+                    ? 'Back to day'
+                    : step === 'day' && hasMultipleDays
+                      ? 'Back to days'
+                      : 'Back to My Tools'
+            }
             footerNav={
                 <CustomerAppBottomNav
                     activeTab="tools"

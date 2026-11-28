@@ -247,9 +247,9 @@ class CustomerAppController extends Controller
         /** @var CustomerProfile $profile */
         $profile = $request->user()->customerProfile;
         $validated = $request->validated();
-        $protocolMode = CycleProtocolMode::tryFromStored($validated['protocol_mode']);
+        $protocolMode = CycleProtocolMode::tryFromStored($profile->protocol_mode);
         $loggedPeriods = array_values($validated['logged_periods']);
-        $cycleLength = (int) $validated['average_cycle_length'];
+        $cycleLength = CycleSyncPhaseCalculator::averageCycleLengthFromLoggedPeriods($loggedPeriods);
 
         $periodTrackingData = PeriodTrackingPhaseService::buildPeriodTrackingData(
             $loggedPeriods,
@@ -270,7 +270,6 @@ class CustomerAppController extends Controller
         $profile->update([
             'logged_periods' => $loggedPeriods,
             'average_cycle_length' => $cycleLength,
-            'protocol_mode' => $protocolMode,
             'period_tracking_data' => $periodTrackingData,
         ]);
 

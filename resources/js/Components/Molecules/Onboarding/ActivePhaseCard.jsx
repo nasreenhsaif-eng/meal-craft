@@ -54,9 +54,6 @@ export default function ActivePhaseCard({
         : null;
 
     const phaseName = guidance?.phaseName ?? metadata?.phase_name ?? metadata?.phaseName ?? 'Active phase';
-    const biologicalPhase =
-        guidance?.biologicalPhase ?? metadata?.biological_phase ?? metadata?.biologicalPhase ?? null;
-    const subLabel = guidance?.subLabel ?? metadata?.sub_label ?? metadata?.subLabel ?? null;
     const foodApproach =
         guidance?.foodApproach ?? metadata?.food_approach ?? metadata?.foodApproach ?? null;
     const fastingWindow =
@@ -120,12 +117,6 @@ export default function ActivePhaseCard({
                     <h2 className="mt-1 font-montserrat text-xl font-bold tracking-tight text-heading">
                         {phaseName}
                     </h2>
-                    {biologicalPhase ? (
-                        <p className="mt-1 font-montserrat text-sm font-medium text-body">{biologicalPhase}</p>
-                    ) : null}
-                    {subLabel ? (
-                        <p className="mt-0.5 font-montserrat text-xs font-medium text-form-label">{subLabel}</p>
-                    ) : null}
                 </div>
                 <span
                     className="mt-1 inline-block h-3 w-3 shrink-0 rounded-full"

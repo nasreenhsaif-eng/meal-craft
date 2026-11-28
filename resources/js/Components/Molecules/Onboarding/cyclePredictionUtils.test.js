@@ -226,6 +226,30 @@ describe('resolveDayCellVisualState', () => {
         expect(fertileState.isOvulation).toBe(false);
     });
 
+    it('suppresses ovulation markers before the first logged period', () => {
+        const historicalPeriods = [
+            { start: '2026-03-18', end: '2026-03-23' },
+            { start: '2026-04-20', end: '2026-04-26' },
+        ];
+        const historicalProjection = buildProjectedCycles(historicalPeriods, referenceDate);
+        const marchPhase = historicalProjection.historicalPhases.find(
+            (phase) => phase.loggedPeriodStart === '2026-03-18',
+        );
+
+        expect(marchPhase.pastOvulation < '2026-03-18').toBe(true);
+
+        const beforeFirstLog = resolveDayCellVisualState(
+            marchPhase.pastOvulation,
+            { start: null, end: null },
+            historicalPeriods,
+            historicalProjection,
+            referenceDate,
+        );
+
+        expect(beforeFirstLog.isOvulation).toBe(false);
+        expect(beforeFirstLog.isFertile).toBe(false);
+    });
+
     it('keeps logged period styling above historical fertile overlays', () => {
         const historicalPeriods = [{ start: '2026-04-20', end: '2026-04-26' }];
         const historicalProjection = buildProjectedCycles(historicalPeriods, referenceDate);

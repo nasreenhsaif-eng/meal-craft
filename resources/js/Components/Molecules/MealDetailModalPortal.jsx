@@ -48,7 +48,7 @@ function resolveMealDetailPortalHost() {
  * SEE OTHER OPTIONS); centered sheet on larger bare viewports.
  *
  * @param {{
- *   mealDetailModal: { title: string; detailView: object } | null;
+ *   mealDetailModal: { title: string; detailView: object; meal?: object } | null;
  *   onClose: () => void;
  *   loading?: boolean;
  *   hideInstructions?: boolean;
@@ -174,31 +174,31 @@ export default function MealDetailModalPortal({
                             Loading meal details…
                         </p>
                     ) : mealDetailModal ? (
-                        <>
-                            {enableGetRecipe ? (
-                                <div className="border-b border-gray-100 bg-white px-4 py-3 sm:px-5">
-                                    <Button
-                                        type="button"
-                                        label={recipeOpen ? 'Hide recipe' : 'Show recipe'}
-                                        variant={recipeOpen ? 'ghost' : 'primary'}
-                                        size="sm"
-                                        onClick={() => setRecipeOpen((openRecipe) => !openRecipe)}
-                                        className="min-w-[8.5rem]"
-                                    />
-                                </div>
-                            ) : null}
-                            <MealDetailView
-                                meal={mealDetailModal.detailView}
-                                hideImage={false}
-                                embedded
-                                hideInstructions={
-                                    enableGetRecipe ? !recipeOpen : hideInstructions
-                                }
-                                inlineIngredients={inlineIngredients}
-                                shoppingCheckedKeys={enableGetRecipe ? shoppingCheckedKeys : undefined}
-                                onToggleShoppingIngredient={enableGetRecipe ? toggleShoppingIngredient : undefined}
-                            />
-                        </>
+                        <MealDetailView
+                            meal={mealDetailModal.detailView}
+                            hideImage={false}
+                            embedded
+                            hideInstructions={enableGetRecipe ? !recipeOpen : hideInstructions}
+                            inlineIngredients={inlineIngredients}
+                            shoppingCheckedKeys={enableGetRecipe ? shoppingCheckedKeys : undefined}
+                            onToggleShoppingIngredient={
+                                enableGetRecipe ? toggleShoppingIngredient : undefined
+                            }
+                            afterIngredients={
+                                enableGetRecipe ? (
+                                    <div className="pt-1">
+                                        <Button
+                                            type="button"
+                                            label={recipeOpen ? 'Hide recipe' : 'Show recipe'}
+                                            variant={recipeOpen ? 'ghost' : 'primary'}
+                                            size="sm"
+                                            onClick={() => setRecipeOpen((openRecipe) => !openRecipe)}
+                                            className="min-w-[8.5rem]"
+                                        />
+                                    </div>
+                                ) : null
+                            }
+                        />
                     ) : null}
                 </div>
             </div>

@@ -30,7 +30,7 @@ export type MealNutritionalData = {
 
 export type MealSafetyAlert = {
     label: string;
-    variant?: 'allergy' | 'g6pd';
+    variant?: 'allergy' | 'g6pd' | 'dislike';
 };
 
 export type MealIngredientSection = {
@@ -94,6 +94,8 @@ export type MealDetailViewProps = {
         shouldAdd: boolean,
     ) => void;
     onBaseRecipeClick?: (item: MealIngredientItem) => void;
+    /** Rendered under the ingredients list (e.g. Show recipe). */
+    afterIngredients?: ReactElement | null;
 };
 
 const G6PD_SAFETY_ALERT_BADGE = 'G6PD Safety Alert';
@@ -205,6 +207,7 @@ export default function MealDetailView({
     shoppingCheckedKeys,
     onToggleShoppingIngredient,
     onBaseRecipeClick,
+    afterIngredients = null,
 }: MealDetailViewProps): ReactElement {
     const [mediaFailed, setMediaFailed] = useState(false);
     const {
@@ -471,6 +474,7 @@ export default function MealDetailView({
                                 {String(cookingYieldNote).trim()}
                             </p>
                         ) : null}
+                        {afterIngredients}
                     </section>
 
                     {!hideInstructions ? (

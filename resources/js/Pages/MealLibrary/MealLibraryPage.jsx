@@ -1769,8 +1769,8 @@ export function MealLibraryPageContent({
         ) : null;
 
     return (
-        <div className={`min-h-screen ${PAGE_BG} px-4 pb-8 pt-4 font-sans md:px-8`}>
-            <div className="mx-auto max-w-[1400px] space-y-6">
+        <div className={`min-h-screen ${PAGE_BG} pb-8 pt-4 font-sans`}>
+            <div className="mx-auto w-full max-w-none space-y-6">
                 {flashSuccess ? (
                     <div
                         role="status"

@@ -22,6 +22,7 @@ const NAV = [
     { href: '#top', label: 'Home' },
     { href: '#meal-plans', label: 'Meal Plans' },
     { href: '#journey', label: 'My Journey' },
+    { href: '#blog', label: 'Blog' },
     { href: '#philosophy', label: 'Philosophy' },
     { href: '#contact', label: 'Contact' },
 ];
@@ -93,18 +94,29 @@ const PLANS = [
 ];
 
 /**
+ * Blog shares the My Journey story block until a dedicated blog page exists.
+ *
+ * @param {string} href
+ */
+function resolveScrollHref(href) {
+    return href === '#blog' ? '#journey' : href;
+}
+
+/**
  * Scroll so the section top clears the sticky landing header.
  *
  * @param {string} href
  */
 function scrollToSection(href) {
-    if (href === '#top') {
+    const scrollHref = resolveScrollHref(href);
+
+    if (scrollHref === '#top') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
         return;
     }
 
-    const target = document.querySelector(href);
+    const target = document.querySelector(scrollHref);
 
     if (!(target instanceof HTMLElement)) {
         return;
@@ -146,6 +158,7 @@ function SmartKitchenGlyph({ name }) {
  */
 export default function LandingPage({ loginHref = '/login', joinHref = '/join', onStartNow }) {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [activeHref, setActiveHref] = useState('#top');
 
     useEffect(() => {
         if (!mobileNavOpen) {
@@ -177,11 +190,32 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
      * @param {string} href
      */
     function goToSection(href) {
+        setActiveHref(href);
         setMobileNavOpen(false);
         // Wait for the hamburger panel to collapse so header height is correct.
         window.requestAnimationFrame(() => {
             window.setTimeout(() => scrollToSection(href), 50);
         });
+    }
+
+    /**
+     * @param {string} href
+     * @param {'desktop' | 'mobile'} layout
+     */
+    function navItemClassName(href, layout) {
+        const isActive = activeHref === href;
+
+        if (layout === 'mobile') {
+            return [
+                'w-full py-3 text-left font-montserrat text-base transition-colors',
+                isActive ? 'font-semibold text-[#6E8C47]' : 'font-medium text-body hover:text-heading',
+            ].join(' ');
+        }
+
+        return [
+            'font-montserrat text-sm transition-colors',
+            isActive ? 'font-semibold text-[#6E8C47]' : 'font-normal text-body hover:text-heading',
+        ].join(' ');
     }
 
     return (
@@ -191,7 +225,15 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                 className="sticky top-0 z-20 border-b border-border-light bg-white/95 backdrop-blur-sm"
             >
                 <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-4 px-5 py-2.5">
-                    <a href="#top" className="inline-flex items-center" aria-label="Meal Craft home">
+                    <a
+                        href="#top"
+                        className="inline-flex items-center"
+                        aria-label="Meal Craft home"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            goToSection('#top');
+                        }}
+                    >
                         <MealCraftLogo variant="minimal" width={168} alt="" />
                     </a>
                     <div className="flex items-center gap-1 sm:gap-2">
@@ -199,17 +241,13 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                             aria-label="Landing"
                             className="hidden items-center gap-6 md:flex"
                         >
-                            {NAV.map((item, index) => (
+                            {NAV.map((item) => (
                                 <button
                                     key={item.href}
                                     type="button"
                                     onClick={() => goToSection(item.href)}
-                                    className={[
-                                        'font-montserrat text-sm',
-                                        index === 0
-                                            ? 'font-extrabold text-[#6E8C47]'
-                                            : 'font-normal text-body hover:text-heading',
-                                    ].join(' ')}
+                                    aria-current={activeHref === item.href ? 'true' : undefined}
+                                    className={navItemClassName(item.href, 'desktop')}
                                 >
                                     {item.label}
                                 </button>
@@ -242,17 +280,13 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                         className="border-t border-border-light bg-white md:hidden"
                     >
                         <ul className="mx-auto flex w-full max-w-[1100px] flex-col px-5 py-2">
-                            {NAV.map((item, index) => (
+                            {NAV.map((item) => (
                                 <li key={item.href}>
                                     <button
                                         type="button"
                                         onClick={() => goToSection(item.href)}
-                                        className={[
-                                            'w-full py-3 text-left font-montserrat text-base',
-                                            index === 0
-                                                ? 'font-extrabold text-[#6E8C47]'
-                                                : 'font-medium text-body hover:text-heading',
-                                        ].join(' ')}
+                                        aria-current={activeHref === item.href ? 'true' : undefined}
+                                        className={navItemClassName(item.href, 'mobile')}
                                     >
                                         {item.label}
                                     </button>
@@ -535,7 +569,18 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                         <h2 className="font-montserrat text-base font-bold">Company</h2>
                         <ul className="mt-4 space-y-2 text-sm text-white/70">
                             <li><button type="button" onClick={() => scrollToSection('#philosophy')} className="hover:text-white">Philosophy</button></li>
-                            <li><button type="button" onClick={() => scrollToSection('#journey')} className="hover:text-white">Blog</button></li>
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setActiveHref('#blog');
+                                        scrollToSection('#blog');
+                                    }}
+                                    className="hover:text-white"
+                                >
+                                    Blog
+                                </button>
+                            </li>
                             <li>
                                 <button type="button" onClick={() => scrollToSection('#contact')} className="hover:text-white">
                                     Contact

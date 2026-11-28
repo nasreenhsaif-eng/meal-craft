@@ -18,6 +18,9 @@ const CARD_PX = 336;
  * @param {() => void} [props.onSeeOtherOptions]
  * @param {(meal: object) => void} [props.onViewDetails]
  * @param {(meal: object) => void} [props.onEditMeal]
+ * @param {(meal: object) => boolean} [props.isMealFavourited]
+ * @param {(meal: object) => void} [props.onToggleFavourite]
+ * @param {(meal: object) => number} [props.mealLikesCount]
  * @param {string} [props.className]
  */
 export default function ProtocolMealSlotCard({
@@ -28,6 +31,9 @@ export default function ProtocolMealSlotCard({
     onSeeOtherOptions,
     onViewDetails,
     onEditMeal,
+    isMealFavourited,
+    onToggleFavourite,
+    mealLikesCount,
     className = '',
 }) {
     const meals = Array.isArray(selectedMeals) ? selectedMeals : [];
@@ -94,6 +100,19 @@ export default function ProtocolMealSlotCard({
                                             typeof meal?.imageUrl === 'string' ? meal.imageUrl : undefined
                                         }
                                         macros={meal?.macros}
+                                        favourited={
+                                            typeof isMealFavourited === 'function'
+                                                ? isMealFavourited(meal)
+                                                : false
+                                        }
+                                        likesCount={
+                                            typeof mealLikesCount === 'function' ? mealLikesCount(meal) : 0
+                                        }
+                                        onToggleFavourite={
+                                            typeof onToggleFavourite === 'function'
+                                                ? () => onToggleFavourite(meal)
+                                                : undefined
+                                        }
                                         onViewDetails={
                                             typeof onViewDetails === 'function'
                                                 ? () => onViewDetails(meal)
@@ -122,6 +141,19 @@ export default function ProtocolMealSlotCard({
                                     typeof meals[0]?.imageUrl === 'string' ? meals[0].imageUrl : undefined
                                 }
                                 macros={meals[0]?.macros}
+                                favourited={
+                                    typeof isMealFavourited === 'function'
+                                        ? isMealFavourited(meals[0])
+                                        : false
+                                }
+                                likesCount={
+                                    typeof mealLikesCount === 'function' ? mealLikesCount(meals[0]) : 0
+                                }
+                                onToggleFavourite={
+                                    typeof onToggleFavourite === 'function'
+                                        ? () => onToggleFavourite(meals[0])
+                                        : undefined
+                                }
                                 onViewDetails={
                                     typeof onViewDetails === 'function'
                                         ? () => onViewDetails(meals[0])

@@ -103,18 +103,17 @@ test('editing cycle for cycle sync sets meal plan effective from tomorrow', func
     $this->actingAs($customer)
         ->put(route('app.tools.period-tracker.update'), [
             'logged_periods' => [
+                ['start' => '2026-03-21', 'end' => '2026-03-23'],
                 ['start' => '2026-04-20', 'end' => '2026-04-22'],
             ],
-            'average_cycle_length' => 28,
-            'protocol_mode' => 'fasting',
         ])
         ->assertRedirect()
         ->assertSessionHas('mealPlanChangeNotice', 'Your meal plan will change starting tomorrow.');
 
     $profile = $customer->fresh()->customerProfile;
 
-    expect($profile?->average_cycle_length)->toBe(28)
-        ->and($profile?->protocol_mode)->toBe(CycleProtocolMode::Fasting)
+    expect($profile?->average_cycle_length)->toBe(30)
+        ->and($profile?->protocol_mode)->toBe(CycleProtocolMode::NonFasting)
         ->and($profile?->period_tracking_data['meal_plan_effective_from'] ?? null)
         ->toBe('2026-04-26');
 });
@@ -138,10 +137,9 @@ test('editing cycle without cycle sync does not set meal plan effective from', f
     $this->actingAs($customer)
         ->put(route('app.tools.period-tracker.update'), [
             'logged_periods' => [
+                ['start' => '2026-03-23', 'end' => '2026-03-25'],
                 ['start' => '2026-04-20', 'end' => '2026-04-22'],
             ],
-            'average_cycle_length' => 28,
-            'protocol_mode' => 'non_fasting',
         ])
         ->assertRedirect()
         ->assertSessionMissing('mealPlanChangeNotice');

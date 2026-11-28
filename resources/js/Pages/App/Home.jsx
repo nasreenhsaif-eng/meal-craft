@@ -72,6 +72,7 @@ function dailyCaloriesDisplay(profile) {
  * @param {string} [props.chooseByFridayLabel]
  * @param {boolean} [props.showPlanReady]
  * @param {boolean} [props.preview] Marketing embed — same UI, no navigation.
+ * @param {'' | 'partner_kitchen' | 'diy'} [props.initialFulfillmentSelected] Storybook: pre-select receive option.
  */
 export function WelcomeBackInner({
     customerName = '',
@@ -91,6 +92,7 @@ export function WelcomeBackInner({
     chooseByFridayLabel = '',
     showPlanReady = true,
     preview = false,
+    initialFulfillmentSelected = '',
 }) {
     const isReceive = mode === 'receive';
     const dailyCaloriesLabel = dailyCaloriesDisplay(profile);
@@ -218,6 +220,7 @@ export function WelcomeBackInner({
                     <FulfillmentOptionCards
                         deliveryUrl={deliveryUrl}
                         className="mt-8"
+                        initialSelected={initialFulfillmentSelected}
                         onContinue={
                             typeof onFulfillmentContinue === 'function' ? onFulfillmentContinue : undefined
                         }

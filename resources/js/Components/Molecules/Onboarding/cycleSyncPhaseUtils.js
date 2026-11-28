@@ -325,6 +325,54 @@ export function resolveCycleStart(periods) {
 }
 
 /**
+ * Sorted unique period start dates (oldest first).
+ *
+ * @param {LoggedPeriod[]} periods
+ * @returns {string[]}
+ */
+export function resolveLoggedPeriodStarts(periods) {
+    return [
+        ...new Set(
+            periods
+                .map((period) => period?.start)
+                .filter((start) => typeof start === 'string' && start.length > 0),
+        ),
+    ].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Earliest logged period start — calendar phase coloring begins here.
+ *
+ * @param {LoggedPeriod[]} periods
+ * @returns {string | null}
+ */
+export function resolveFirstLoggedPeriodStart(periods) {
+    return resolveLoggedPeriodStarts(periods)[0] ?? null;
+}
+
+/**
+ * Active cycle start for a date: latest logged period start on or before the date.
+ *
+ * @param {string} iso
+ * @param {string[]} periodStarts sorted ascending
+ * @returns {string | null}
+ */
+export function resolveActiveCycleStartForDate(iso, periodStarts) {
+    let active = null;
+
+    for (const start of periodStarts) {
+        if (start <= iso) {
+            active = start;
+            continue;
+        }
+
+        break;
+    }
+
+    return active;
+}
+
+/**
  * @param {number} cycleLength
  * @returns {Record<CycleSyncPhaseId, { start: number; end: number }>}
  */
@@ -411,6 +459,8 @@ export function buildCycleSyncCalendarState(
 ) {
     const length = normalizeCycleLength(cycleLength);
     const mode = normalizeProtocolMode(protocolMode);
+    const periodStarts = resolveLoggedPeriodStarts(loggedPeriods);
+    const firstLoggedStart = periodStarts[0] ?? null;
     const cycleStart = resolveCycleStart(loggedPeriods);
     const loggedDates = expandLoggedDates(loggedPeriods);
     const phaseRanges = phaseRangesForCycleLength(length);
@@ -431,9 +481,10 @@ export function buildCycleSyncCalendarState(
         end: phaseRanges[phaseId].end,
     }));
 
-    if (!cycleStart) {
+    if (!firstLoggedStart || !cycleStart) {
         return {
             cycleStart: null,
+            firstLoggedStart: null,
             cycleLength: length,
             cycleDay: null,
             currentPhase: null,
@@ -449,20 +500,21 @@ export function buildCycleSyncCalendarState(
 
     const horizonDays = Math.max(
         length + 14,
-        daysBetweenIso(cycleStart, todayIso) + 7,
+        daysBetweenIso(firstLoggedStart, todayIso) + length + 7,
     );
 
     /** @type {Array<{ date: string; cycleDay: number; phase: CycleSyncPhaseId; color: string; logged: boolean }>} */
     const dates = [];
 
     for (let offset = 0; offset <= horizonDays; offset += 1) {
-        const date = addDaysToIso(cycleStart, offset);
+        const date = addDaysToIso(firstLoggedStart, offset);
 
         if (!date) {
             break;
         }
 
-        const cycleDay = cycleDayForDate(cycleStart, date);
+        const activeCycleStart = resolveActiveCycleStartForDate(date, periodStarts) ?? firstLoggedStart;
+        const cycleDay = cycleDayForDate(activeCycleStart, date);
         const phase = phaseForCycleDay(cycleDay, length);
         const logged = loggedDates.includes(date);
         const entry = {
@@ -477,12 +529,14 @@ export function buildCycleSyncCalendarState(
         byDate.set(date, entry);
     }
 
-    const todayCycleDay = cycleDayForDate(cycleStart, todayIso);
+    const todayActiveStart = resolveActiveCycleStartForDate(todayIso, periodStarts) ?? cycleStart;
+    const todayCycleDay = cycleDayForDate(todayActiveStart, todayIso);
     const currentPhase = phaseForCycleDay(todayCycleDay, length);
     const currentPhaseMetadata = phaseGuidanceFor(currentPhase, mode);
 
     return {
         cycleStart,
+        firstLoggedStart,
         cycleLength: length,
         cycleDay: todayCycleDay,
         currentPhase,
@@ -534,7 +588,11 @@ export function resolveCycleSyncDayVisualState(iso, loggedPeriods, state) {
         };
     }
 
-    if (!state.cycleStart) {
+    const periodStarts = resolveLoggedPeriodStarts(loggedPeriods);
+    const activeCycleStart =
+        resolveActiveCycleStartForDate(iso, periodStarts) ?? state.firstLoggedStart ?? state.cycleStart;
+
+    if (!activeCycleStart) {
         return {
             logged,
             phase: null,
@@ -543,7 +601,7 @@ export function resolveCycleSyncDayVisualState(iso, loggedPeriods, state) {
         };
     }
 
-    const cycleDay = cycleDayForDate(state.cycleStart, iso);
+    const cycleDay = cycleDayForDate(activeCycleStart, iso);
 
     if (cycleDay < 1) {
         return {
