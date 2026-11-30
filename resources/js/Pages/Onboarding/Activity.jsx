@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import OnboardingInlineDescription from '../../Components/Molecules/Onboarding/OnboardingInlineDescription.jsx';
+import Button from '../../Components/Atoms/Button/Button.jsx';
 import OnboardingOptionButton from '../../Components/Atoms/Button/OnboardingOptionButton.jsx';
 import {
     ACTIVITY_LEVEL_OPTIONS,
@@ -116,21 +117,14 @@ export function OnboardingActivityInner({
 
                 {embedded ? null : (
                     <div className="pt-1">
-                        <button
+                        <Button
                             type="submit"
+                            variant="primary"
+                            size="md"
+                            label={processing ? 'Saving…' : 'Next'}
                             disabled={processing}
-                            className={[
-                                'inline-flex h-[50px] w-full min-h-[50px] items-center justify-center rounded-[12px]',
-                                'font-montserrat text-[16px] font-bold uppercase leading-none tracking-[0.08em] text-white',
-                                'transition-all duration-200 ease-in-out',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
-                                processing
-                                    ? 'cursor-not-allowed border-2 border-brand-primary/40 bg-brand-primary/40'
-                                    : 'border-2 border-brand-primary bg-brand-primary hover:border-brand-primary-hover hover:bg-brand-primary-hover active:border-brand-primary-pressed active:bg-brand-primary-pressed',
-                            ].join(' ')}
-                        >
-                            {processing ? 'Saving…' : 'Next'}
-                        </button>
+                            className="w-full tracking-[0.08em]"
+                        />
                     </div>
                 )}
             </form>

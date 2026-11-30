@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import Button from '../../Atoms/Button/Button.jsx';
 import OnboardingOptionButton from '../../Atoms/Button/OnboardingOptionButton.jsx';
 import OnboardingInlineDescription from '../Onboarding/OnboardingInlineDescription.jsx';
 
@@ -191,21 +192,14 @@ export default function FulfillmentOptionCards({
 
                 {selected ? (
                     <div className="pt-1">
-                        <button
+                        <Button
                             type="button"
+                            variant="primary"
+                            size="md"
+                            label="Next"
                             onClick={handleNext}
-                            className={[
-                                'inline-flex h-[50px] w-full min-h-[50px] items-center justify-center rounded-[12px]',
-                                'font-montserrat text-[16px] font-bold uppercase leading-none tracking-[0.08em] text-white',
-                                'transition-all duration-200 ease-in-out',
-                                'border-2 border-brand-primary bg-brand-primary',
-                                'hover:border-brand-primary-hover hover:bg-brand-primary-hover',
-                                'active:border-brand-primary-pressed active:bg-brand-primary-pressed',
-                                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2',
-                            ].join(' ')}
-                        >
-                            Next
-                        </button>
+                            className="w-full tracking-[0.08em]"
+                        />
                     </div>
                 ) : null}
             </div>

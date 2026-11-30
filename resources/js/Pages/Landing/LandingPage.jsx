@@ -477,7 +477,7 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
             </section>
 
             <section id="contact" className="scroll-mt-28">
-                <div className="bg-[#2F4C9B] px-5 py-20 text-center text-white">
+                <div className="bg-brand-primary px-5 py-20 text-center text-white">
                     <div className="mx-auto w-full max-w-3xl">
                         <h2 className="font-montserrat text-4xl font-bold tracking-tight sm:text-5xl">
                             Start Your Healing Journey Today

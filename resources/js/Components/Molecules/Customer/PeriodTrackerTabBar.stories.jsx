@@ -9,7 +9,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Period Tracker section tabs (Analysis / Food / Exercise / Brain). Same icon+label chrome as CustomerAppBottomNav — soft green wash when active. Not Button `ghost`. Icons from Figma Initial Prototype → Analysis food brain exercise.',
+                    'Period Tracker section tabs (Analysis / Food / Exercise / Brain). Uses Button `primary` when selected and `tab` when idle — solid brand green when active. Icons from Figma Initial Prototype → Analysis food brain exercise.',
             },
         },
     },

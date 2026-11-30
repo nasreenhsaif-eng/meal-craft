@@ -51,7 +51,8 @@ export function OnboardingOptionButton({
                 'font-montserrat text-[13px] font-bold uppercase leading-tight tracking-wide text-body',
                 'transition-all duration-200 ease-in-out',
                 'outline-none focus:outline-none focus-visible:outline-none',
-                'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary',
+                // Offset ring (not inset) so focus never reads as a selected border.
+                'focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-soft',
                 'disabled:pointer-events-none disabled:opacity-60',
                 selected
                     ? 'bg-brand-primary/30'

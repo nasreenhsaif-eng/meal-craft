@@ -8,7 +8,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Persistent footer tabs for completed-customer app pages and checkout (Home / Favourites / Shop / Tools / Profile). Meal plan lives under Tools. Hidden on receive mode and onboarding. Period Tracker section tabs reuse this same icon+label wash chrome (see PeriodTrackerTabBar).',
+                    'Persistent footer tabs for completed-customer app pages and checkout (Home / Favourites / Shop / Tools / Profile). Meal plan lives under Tools. Hidden on receive mode and onboarding. Period Tracker section tabs use Button primary/tab instead (see PeriodTrackerTabBar).',
             },
         },
     },

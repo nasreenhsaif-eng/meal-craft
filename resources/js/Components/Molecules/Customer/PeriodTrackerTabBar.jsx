@@ -1,3 +1,4 @@
+import Button from '../../Atoms/Button.jsx';
 import {
     IconPeriodAnalysis,
     IconPeriodBrain,
@@ -17,8 +18,7 @@ const TABS = /** @type {const} */ ([
 ]);
 
 /**
- * Period Tracker section tabs — same icon+label chrome as {@link CustomerAppBottomNav}
- * (soft green wash when active; not Button ghost / not circular rings).
+ * Period Tracker section tabs — Button primary (selected) / tab (idle), stacked icon+label.
  *
  * Icons from Figma Meal Craft App → Initial Prototype → Analysis food brain exercise.
  *
@@ -30,7 +30,12 @@ const TABS = /** @type {const} */ ([
 export default function PeriodTrackerTabBar({ activeTab, onSelectTab, className = '' }) {
     return (
         <div
-            className={['flex w-full items-stretch justify-between gap-0.5', className].join(' ').trim()}
+            className={[
+                'flex w-full gap-1.5 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+                className,
+            ]
+                .join(' ')
+                .trim()}
             role="tablist"
             aria-label="Period Tracker"
         >
@@ -39,25 +44,20 @@ export default function PeriodTrackerTabBar({ activeTab, onSelectTab, className 
                 const Icon = tab.Icon;
 
                 return (
-                    <button
+                    <Button
                         key={tab.id}
                         type="button"
                         role="tab"
                         aria-selected={selected}
                         aria-label={tab.label}
+                        variant={selected ? 'primary' : 'tab'}
+                        size="sm"
+                        className="h-auto min-h-[3.5rem] shrink-0 flex-col gap-0.5 px-4 py-1.5 text-[10px] tracking-[0.06em]"
                         onClick={() => onSelectTab(tab.id)}
-                        className={[
-                            'flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[12px] px-0.5 py-1.5',
-                            'font-montserrat text-[9px] font-bold uppercase tracking-[0.04em] sm:text-[10px] sm:tracking-[0.06em]',
-                            'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A6B44]/35 focus-visible:ring-offset-2',
-                            selected
-                                ? 'bg-[#5A6B44]/10 text-[#5A6B44]'
-                                : 'text-[#6B7280] hover:bg-surface-soft hover:text-[#374151]',
-                        ].join(' ')}
                     >
                         <Icon className="shrink-0" />
                         <span>{tab.label}</span>
-                    </button>
+                    </Button>
                 );
             })}
         </div>
