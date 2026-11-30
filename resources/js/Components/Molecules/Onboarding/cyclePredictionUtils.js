@@ -3,14 +3,14 @@ import { isDateInAnyLoggedPeriod } from './periodTrackingUtils.js';
 
 /** @typedef {import('./periodTrackingUtils.js').LoggedPeriod} LoggedPeriod */
 
-export const DEFAULT_CYCLE_LENGTH_DAYS = 28;
+export const DEFAULT_CYCLE_LENGTH_DAYS = 30;
 export const MIN_CYCLE_LENGTH_DAYS = 21;
 export const PERIOD_BLEEDING_DAYS = 5;
 export const PERIOD_END_OFFSET_DAYS = PERIOD_BLEEDING_DAYS - 1;
 export const OVULATION_DAYS_BEFORE_NEXT_PERIOD = 14;
 export const FERTILE_DAYS_BEFORE_OVULATION = 5;
 export const FERTILE_DAYS_AFTER_OVULATION = 1;
-export const FORECAST_MONTHS_AHEAD = 3;
+export const FORECAST_MONTHS_AHEAD = 12;
 
 /**
  * @typedef {{
@@ -405,6 +405,11 @@ export function resolveDayCellVisualState(iso, draftRange, loggedPeriods, projec
 
     const todayIso = toIsoDate(referenceDate);
     const horizonEndIso = toIsoDate(addMonthsToDate(referenceDate, FORECAST_MONTHS_AHEAD));
+    const firstLoggedStart =
+        [...loggedPeriods]
+            .map((period) => period?.start)
+            .filter((start) => typeof start === 'string' && start.length > 0)
+            .sort((a, b) => a.localeCompare(b))[0] ?? null;
     const historical = resolveHistoricalDayFlags(iso, projection.historicalPhases, todayIso);
     const projected = resolveProjectedDayFlags(
         iso,
@@ -414,10 +419,13 @@ export function resolveDayCellVisualState(iso, draftRange, loggedPeriods, projec
         loggedPeriods,
     );
 
+    // Ovulation / fertile markers only from the first logged period onward.
+    const withinLoggedHistory = firstLoggedStart !== null && iso >= firstLoggedStart;
+
     return {
         logged: false,
-        isOvulation: historical.isOvulation || projected.isOvulation,
-        isFertile: historical.isFertile || projected.isFertile,
+        isOvulation: withinLoggedHistory && (historical.isOvulation || projected.isOvulation),
+        isFertile: withinLoggedHistory && (historical.isFertile || projected.isFertile),
         isPredictedPeriod: projected.isPredictedPeriod,
     };
 }
