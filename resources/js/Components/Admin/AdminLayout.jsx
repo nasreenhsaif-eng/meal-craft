@@ -146,7 +146,7 @@ export function AdminLayout({
 
             <div className="flex min-h-screen flex-col md:pl-[280px]">
                 <header className="sticky top-0 z-20 shrink-0 border-b border-gray-200 bg-white">
-                    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-3 md:px-6 md:py-3">
+                    <div className="mx-auto flex w-full max-w-none flex-col gap-3 px-4 py-3 md:px-6 md:py-3">
                         <div className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <button

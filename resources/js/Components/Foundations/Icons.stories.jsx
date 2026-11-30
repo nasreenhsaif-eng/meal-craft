@@ -14,9 +14,14 @@ import {
     IconCheckCircle,
     IconHome,
     IconMeals,
+    IconFavourites,
     IconShop,
     IconTools,
     IconProfile,
+    IconPeriodAnalysis,
+    IconPeriodFood,
+    IconPeriodExercise,
+    IconPeriodBrain,
     IconCart,
     IconDragHandle,
     IconInfo,
@@ -75,10 +80,18 @@ const UI_ICONS = [
 
 const APP_NAV_ICONS = [
     { name: 'Home', Icon: IconHome },
+    { name: 'Favourites', Icon: IconFavourites },
     { name: 'Meals', Icon: IconMeals },
     { name: 'Shop', Icon: IconShop },
     { name: 'Tools', Icon: IconTools },
     { name: 'Profile', Icon: IconProfile },
+];
+
+const PERIOD_TRACKER_ICONS = [
+    { name: 'Analysis', Icon: IconPeriodAnalysis },
+    { name: 'Food', Icon: IconPeriodFood },
+    { name: 'Exercise', Icon: IconPeriodExercise },
+    { name: 'Brain', Icon: IconPeriodBrain },
 ];
 
 const LANDING_ICONS = [
@@ -166,6 +179,7 @@ export const Gallery = {
 
             <IconSection title="UI" icons={UI_ICONS} />
             <IconSection title="App nav" icons={APP_NAV_ICONS} />
+            <IconSection title="Period Tracker" icons={PERIOD_TRACKER_ICONS} />
             <IconSection title="Landing" icons={LANDING_ICONS} />
             <IconSection title="Diet protocols" icons={DIET_PROTOCOL_ICONS} />
             <IconSection title="Food filters" icons={FILTER_ICONS} />

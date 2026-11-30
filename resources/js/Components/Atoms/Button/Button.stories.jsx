@@ -30,7 +30,8 @@ export default {
                     'secondary (brand-primary `/10`·`/20`·`/30` wash), ghost (transparent; `outline` is the same — use `ghost`), ' +
                     'tab (same wash as secondary; selected tab uses primary). ' +
                     'Tab chips are the shared pattern for day / filter / section switches. ' +
-                    'Kitchen logistics `PrimaryButton` is the same primary atom.',
+                    'Kitchen logistics `PrimaryButton` is the same primary atom. ' +
+                    'Full app inventory by type: Design System/02. Atoms/Button/Usage Map.',
             },
         },
     },
@@ -90,7 +91,7 @@ export const Reversed = {
             description: {
                 story:
                     'Inverse of primary: white fill, brand border, `text-brand-primary-pressed` (AA on white). ' +
-                    'Landing contact CTAs sit on the brand-blue (`#2F4C9B`) band.',
+                    'Landing contact CTAs sit on the brand-primary strip.',
             },
         },
     },
@@ -131,8 +132,21 @@ export const Tab = {
 
 export const UsedOnSite = {
     name: 'Used on site',
+    parameters: {
+        docs: {
+            description: {
+                story:
+                    'Quick sample of each variant. Canonical screen-by-screen inventory: ' +
+                    'Design System/02. Atoms/Button/Usage Map.',
+            },
+        },
+    },
     render: () => (
         <div className="flex max-w-3xl flex-col gap-6">
+            <p className="m-0 text-sm text-body">
+                For every in-app label by type, open{' '}
+                <strong className="font-semibold text-heading">Design System → 02. Atoms → Button → Usage Map</strong>.
+            </p>
             <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
                     Primary — Landing Get Started, auth, onboarding Continue, save actions
@@ -141,9 +155,9 @@ export const UsedOnSite = {
             </div>
             <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                    Reversed — Landing contact CTAs (blue band)
+                    Reversed — Landing contact CTAs (brand-primary strip)
                 </p>
-                <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-[#2F4C9B] p-4">
+                <div className="flex flex-wrap items-center gap-3 rounded-[12px] bg-brand-primary p-4">
                     <Button label="Chat with AI Agent ›" variant="reversed" size="md" />
                     <Button label="Chat with a Customer Service Agent" variant="reversed" size="md" />
                 </div>

@@ -6,7 +6,7 @@ import { MealLibraryPageContent } from './MealLibraryPage.jsx';
 
 import { mealDetailViewFixture } from '../../Components/Molecules/MealDetailView/mealDetailViewFixture';
 
-const WIDE = 'mx-auto w-full max-w-[1400px]';
+const WIDE = 'mx-auto w-full max-w-none';
 
 const sampleIngredientProfiles = [
     {

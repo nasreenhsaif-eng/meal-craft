@@ -63,6 +63,7 @@ function dailyCaloriesDisplay(profile) {
  * @param {string} [props.homeUrl]
  * @param {string} [props.profileUrl]
  * @param {string} [props.shopUrl]
+ * @param {string} [props.favouritesUrl]
  * @param {string} [props.mealPlanSummaryUrl]
  * @param {string} [props.cartUrl]
  * @param {() => void} [props.onChooseMeals]
@@ -71,6 +72,7 @@ function dailyCaloriesDisplay(profile) {
  * @param {string} [props.chooseByFridayLabel]
  * @param {boolean} [props.showPlanReady]
  * @param {boolean} [props.preview] Marketing embed — same UI, no navigation.
+ * @param {'' | 'partner_kitchen' | 'diy'} [props.initialFulfillmentSelected] Storybook: pre-select receive option.
  */
 export function WelcomeBackInner({
     customerName = '',
@@ -81,6 +83,7 @@ export function WelcomeBackInner({
     homeUrl = '/app',
     profileUrl = '/app/profile',
     shopUrl = '/app/shop',
+    favouritesUrl = '/app/favourites',
     mealPlanSummaryUrl = '/app/meal-plan',
     cartUrl = '/app/cart',
     onChooseMeals,
@@ -89,6 +92,7 @@ export function WelcomeBackInner({
     chooseByFridayLabel = '',
     showPlanReady = true,
     preview = false,
+    initialFulfillmentSelected = '',
 }) {
     const isReceive = mode === 'receive';
     const dailyCaloriesLabel = dailyCaloriesDisplay(profile);
@@ -106,7 +110,7 @@ export function WelcomeBackInner({
                         homeUrl={homeHref}
                         profileUrl={profileUrl}
                         shopUrl={shopUrl}
-                        mealsUrl={mealPlanSummaryUrl}
+                        favouritesUrl={favouritesUrl}
                         navigationDisabled={preview}
                     />
                 )
@@ -216,6 +220,7 @@ export function WelcomeBackInner({
                     <FulfillmentOptionCards
                         deliveryUrl={deliveryUrl}
                         className="mt-8"
+                        initialSelected={initialFulfillmentSelected}
                         onContinue={
                             typeof onFulfillmentContinue === 'function' ? onFulfillmentContinue : undefined
                         }

@@ -2,6 +2,7 @@ import '../resources/css/app.css';
 import './preview.css';
 import React from 'react';
 import { mealCraftTheme } from './mealCraftTheme.js';
+import { withInertiaPage } from '../resources/js/storybook/withInertiaPage.jsx';
 
 /** Canvas modes — same tokens as `resources/css/app.css` / landing. */
 const CANVAS = {
@@ -29,6 +30,7 @@ const preview = {
         },
     },
     decorators: [
+        withInertiaPage,
         (Story, context) => {
             const mode = context.parameters.canvasBackground ?? context.globals.canvasBackground ?? 'page';
             const resolved =

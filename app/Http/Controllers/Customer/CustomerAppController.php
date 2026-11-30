@@ -2,13 +2,20 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Enums\CustomerSex;
+use App\Enums\CycleProtocolMode;
 use App\Enums\DietProtocol;
 use App\Enums\OnboardingStep;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Customer\UpdateCycleProtocolModeRequest;
+use App\Http\Requests\Customer\UpdatePeriodTrackerCycleRequest;
 use App\Models\CustomerCraftPlan;
 use App\Models\CustomerProfile;
 use App\Services\CustomerCraftPlanPresentationService;
+use App\Services\Nutrition\CycleSyncPhaseCalculator;
 use App\Services\Nutrition\OnboardingDailyTargetsCalculator;
+use App\Services\Nutrition\PeriodTrackerPresenter;
+use App\Services\Nutrition\PeriodTrackingPhaseService;
 use App\Services\Nutrition\ProductionWeeklyMenuSchedule;
 use App\Services\Nutrition\UserPlanCalculator;
 use App\Support\AdminConsultationPreviewProfile;
@@ -182,24 +189,113 @@ class CustomerAppController extends Controller
         ]);
     }
 
-    public function favourites(): RedirectResponse
+    public function favourites(CustomerCraftPlanPresentationService $presentation): Response
     {
-        return redirect()->route('app.tools');
+        return Inertia::render('App/Favourites', [
+            'customerName' => request()->user()?->name ?? '',
+            'craftPlan' => $this->submittedCraftPlanSummary($presentation),
+            'recipesUrl' => route('meal-plan.recipes'),
+            ...self::customerAppShellUrls(),
+        ]);
     }
 
     public function tools(CustomerCraftPlanPresentationService $presentation): Response
     {
+        $profile = request()->user()?->customerProfile;
+        $showPeriodTracker = $profile?->sex === CustomerSex::Female;
+
         return Inertia::render('App/MyTools', [
             'customerName' => request()->user()?->name ?? '',
             'craftPlan' => $this->submittedCraftPlanSummary($presentation),
             'dailyTargets' => $this->dailyTargetsSummary(),
             'bodyPlan' => $this->bodyPlanDetails(),
+            'activePhase' => $this->activePhaseDetails(),
+            'showPeriodTracker' => $showPeriodTracker,
+            'periodTrackerUrl' => $showPeriodTracker ? route('app.tools.period-tracker') : null,
+            'updateProtocolModeUrl' => route('app.protocol-mode.update'),
+            'craftedForYouUrl' => route('consultation.crafted-for-you'),
             'profileEditUrl' => route('onboarding.show', [
                 'step' => OnboardingStep::entry()->value,
             ]),
             'recipesUrl' => route('meal-plan.recipes'),
             ...self::customerAppShellUrls(),
         ]);
+    }
+
+    public function periodTracker(): Response|RedirectResponse
+    {
+        $profile = request()->user()?->customerProfile;
+        $payload = PeriodTrackerPresenter::present($profile);
+
+        if ($payload === null) {
+            return redirect()->route('app.tools');
+        }
+
+        return Inertia::render('App/PeriodTracker', [
+            'customerName' => request()->user()?->name ?? '',
+            'tracker' => $payload,
+            'updateCycleUrl' => route('app.tools.period-tracker.update'),
+            'updateProtocolModeUrl' => route('app.protocol-mode.update'),
+            'craftedForYouUrl' => route('consultation.crafted-for-you'),
+            'toolsUrl' => route('app.tools'),
+            ...self::customerAppShellUrls(),
+        ]);
+    }
+
+    public function updatePeriodTrackerCycle(UpdatePeriodTrackerCycleRequest $request): RedirectResponse
+    {
+        /** @var CustomerProfile $profile */
+        $profile = $request->user()->customerProfile;
+        $validated = $request->validated();
+        $protocolMode = CycleProtocolMode::tryFromStored($profile->protocol_mode);
+        $loggedPeriods = array_values($validated['logged_periods']);
+        $cycleLength = CycleSyncPhaseCalculator::averageCycleLengthFromLoggedPeriods($loggedPeriods);
+
+        $periodTrackingData = PeriodTrackingPhaseService::buildPeriodTrackingData(
+            $loggedPeriods,
+            $cycleLength,
+            null,
+            $protocolMode,
+        );
+
+        $dietProtocol = DietProtocol::tryFromStored($profile->diet_protocol);
+        $mealPlanChangeNotice = null;
+
+        if ($dietProtocol === DietProtocol::CycleSync) {
+            $effectiveFrom = Carbon::tomorrow()->toDateString();
+            $periodTrackingData['meal_plan_effective_from'] = $effectiveFrom;
+            $mealPlanChangeNotice = 'Your meal plan will change starting tomorrow.';
+        }
+
+        $profile->update([
+            'logged_periods' => $loggedPeriods,
+            'average_cycle_length' => $cycleLength,
+            'period_tracking_data' => $periodTrackingData,
+        ]);
+
+        return back()->with('mealPlanChangeNotice', $mealPlanChangeNotice);
+    }
+
+    public function updateProtocolMode(UpdateCycleProtocolModeRequest $request): RedirectResponse
+    {
+        /** @var CustomerProfile $profile */
+        $profile = $request->user()->customerProfile;
+        $protocolMode = CycleProtocolMode::tryFromStored($request->validated('protocol_mode'));
+
+        $loggedPeriods = is_array($profile->logged_periods) ? $profile->logged_periods : [];
+        $periodTrackingData = PeriodTrackingPhaseService::buildPeriodTrackingData(
+            $loggedPeriods,
+            $profile->average_cycle_length,
+            null,
+            $protocolMode,
+        );
+
+        $profile->update([
+            'protocol_mode' => $protocolMode,
+            'period_tracking_data' => $periodTrackingData,
+        ]);
+
+        return back();
     }
 
     /**
@@ -275,10 +371,14 @@ class CustomerAppController extends Controller
         $profile = request()->user()->customerProfile;
         $calorieRange = self::calorieTargetRange($profile);
         $dietProtocol = DietProtocol::tryFromStored($profile->diet_protocol);
+        $protocolMode = CycleProtocolMode::tryFromStored($profile->protocol_mode);
 
         return [
             'sexLabel' => $profile->sex?->label() ?? null,
             'dietProtocolLabel' => $dietProtocol->label(),
+            'dietProtocol' => $dietProtocol->value,
+            'protocolMode' => $protocolMode->value,
+            'protocolModeLabel' => $protocolMode->shortLabel(),
             'dateOfBirth' => ($profile->birthdate ?? $profile->date_of_birth)?->toDateString(),
             'age' => $profile->age,
             'heightCm' => $profile->height_cm,
@@ -291,6 +391,41 @@ class CustomerAppController extends Controller
             'macroSplitStyle' => $profile->macro_split_style?->value,
             'foodFilters' => array_values($profile->food_filters ?? $profile->allergies ?? []),
             'allergies' => array_values($profile->allergies ?? []),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function activePhaseDetails(): ?array
+    {
+        /** @var CustomerProfile $profile */
+        $profile = request()->user()->customerProfile;
+        $dietProtocol = DietProtocol::tryFromStored($profile->diet_protocol);
+
+        if ($dietProtocol !== DietProtocol::CycleSync) {
+            return null;
+        }
+
+        $protocolMode = CycleProtocolMode::tryFromStored($profile->protocol_mode);
+        $loggedPeriods = is_array($profile->logged_periods) ? $profile->logged_periods : [];
+
+        $payload = CycleSyncPhaseCalculator::buildPeriodTrackingData(
+            $loggedPeriods,
+            $profile->average_cycle_length,
+            null,
+            $protocolMode,
+        );
+
+        return [
+            'protocolMode' => $protocolMode->value,
+            'cycleDay' => $payload['cycle_day'],
+            'cycleLength' => $payload['cycle_length'],
+            'currentSyncPhase' => $payload['current_sync_phase'],
+            'currentPhaseMetadata' => $payload['current_phase_metadata'],
+            'mealPlanGenerationPayload' => $payload['meal_plan_generation_payload'],
+            'phaseCatalog' => $payload['phase_catalog'],
+            'loggedPeriods' => $loggedPeriods,
         ];
     }
 
@@ -328,7 +463,9 @@ class CustomerAppController extends Controller
      *     profileUrl: string,
      *     shopUrl: string,
      *     mealPlanSummaryUrl: string,
-     *     toolsUrl: string
+     *     toolsUrl: string,
+     *     favouritesUrl: string,
+     *     cartUrl: string
      * }
      */
     private static function customerAppShellUrls(): array
@@ -339,6 +476,7 @@ class CustomerAppController extends Controller
             'shopUrl' => route('app.shop'),
             'mealPlanSummaryUrl' => route('app.meal-plan'),
             'toolsUrl' => route('app.tools'),
+            'favouritesUrl' => route('app.favourites'),
             'cartUrl' => route('app.cart'),
         ];
     }

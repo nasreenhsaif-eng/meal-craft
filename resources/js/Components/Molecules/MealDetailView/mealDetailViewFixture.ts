@@ -69,3 +69,72 @@ export const mealDetailViewFixture: MealDetailModel = {
         'Fold quinoa with lemon juice, dill, remaining oil, and seasoning. Plate quinoa, top with salmon and asparagus, and finish with extra dill.',
     ],
 };
+
+/** Document / Storybook shot — library meal “Salmon Cashew Cream & Roasted Mixed Vegetables”. */
+export const salmonCashewCreamMealDetailFixture: MealDetailModel = {
+    shortDescription:
+        'Pan-roasted salmon smothered in dairy-free garlic cashew cream with house roasted mixed vegetables, finished with fresh parsley.',
+    hasG6pdTrigger: false,
+    sickleCellHighlights: ['Vitamin D', 'Omega-3', 'Selenium'],
+    cyclePhases: ['Follicular'],
+    dietaryTags: ['Dairy-free', 'Gluten-free'],
+    safetyAlerts: [
+        { label: 'Fish', variant: 'allergy' },
+        { label: 'Nuts', variant: 'allergy' },
+    ],
+    nutritionalData: {
+        valueColumnLabel: 'Total (meal)',
+        sections: [
+            {
+                title: 'Macros',
+                rows: [
+                    { label: 'Total calories', value: '485' },
+                    { label: 'Protein (g)', value: '38.2', valueClass: 'text-[#916A00]' },
+                    { label: 'Fats (g)', value: '28.4', valueClass: 'text-[#2F4C9B]' },
+                    { label: 'Carbs (g)', value: '14.6', valueClass: 'text-[#8F55A8]' },
+                    { label: 'Net carbs (g)', value: '11.2' },
+                    { label: 'Fiber (g)', value: '3.4' },
+                    { label: 'Sugar (g)', value: '4.8' },
+                ],
+            },
+            {
+                title: 'Vitamins',
+                rows: [
+                    { label: 'Vitamin A (mcg RAE)', value: '420' },
+                    { label: 'Vitamin C (mg)', value: '22.0' },
+                    { label: 'Vitamin D (mcg)', value: '14.8' },
+                    { label: 'Vitamin E (mg)', value: '3.1' },
+                    { label: 'Folate B9 (mcg)', value: '64' },
+                    { label: 'Vitamin B12 (mcg)', value: '5.2' },
+                    { label: 'Vitamin B6 (mg)', value: '0.9' },
+                ],
+            },
+            {
+                title: 'Minerals',
+                rows: [
+                    { label: 'Calcium (mg)', value: '48' },
+                    { label: 'Iron (mg)', value: '1.8' },
+                    { label: 'Magnesium (mg)', value: '62' },
+                    { label: 'Potassium (mg)', value: '740' },
+                    { label: 'Zinc (mg)', value: '1.4' },
+                    { label: 'Sodium (mg)', value: '310' },
+                ],
+            },
+        ],
+    },
+    ingredients: [
+        'Salmon (Raw) — 150 g',
+        'Cashew Cream (Base) — 20 g',
+        'Roasted Mixed Vegetables (Base) — 90 g',
+        'Garlic (Raw) — 5 g',
+        'Lemon Juice — 5 g',
+        'Parsley — 3 g',
+    ],
+    instructions: [
+        'Prepare Roasted Mixed Vegetables (Base) per base recipe instructions.',
+        'Pan-roast salmon fillet until cooked through, 4–5 minutes per side.',
+        'Warm Cashew Cream (Base) with minced garlic and lemon juice until silky; spoon over salmon.',
+        'Serve salmon with cashew cream and roasted mixed vegetables.',
+        'Garnish with chopped fresh parsley.',
+    ],
+};

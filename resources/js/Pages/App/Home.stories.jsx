@@ -67,3 +67,17 @@ export const ReceiveMode = {
         />
     ),
 };
+
+export const ReceiveModeDiyOpen = {
+    name: 'Receive meal plan — DIY open',
+    render: () => (
+        <WelcomeBackInner
+            customerName="Nasreen"
+            profile={NASREEN_PROFILE}
+            mode="receive"
+            homeUrl="/app"
+            initialFulfillmentSelected="diy"
+            onFulfillmentContinue={() => undefined}
+        />
+    ),
+};

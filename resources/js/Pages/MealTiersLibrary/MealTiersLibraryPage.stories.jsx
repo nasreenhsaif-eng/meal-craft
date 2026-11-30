@@ -4,7 +4,7 @@ import { ADMIN_NAV_PATHS } from '../../Components/Admin/AdminSidebar.jsx';
 import { mealDetailViewFixture } from '../../Components/Molecules/MealDetailView/mealDetailViewFixture';
 import MealTiersLibraryPage from './MealTiersLibraryPage.jsx';
 
-const WIDE = 'mx-auto w-full max-w-[1400px]';
+const WIDE = 'mx-auto w-full max-w-none';
 
 const sampleBrowseTabs = [
     { id: 'all', label: 'All' },

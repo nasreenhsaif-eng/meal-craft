@@ -1,7 +1,16 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import Button from '../Atoms/Button/Button.jsx';
 import NutrientBadge from '../MealSystem/NutrientBadge.jsx';
 import SafetyAlerts from '../MealSystem/SafetyAlerts.jsx';
+import {
+    addFavouriteRecipe,
+    favouriteRecipeFromMeal,
+    isFavouriteRecipe,
+    readCustomerFavourites,
+    removeFavouriteRecipe,
+    writeCustomerFavourites,
+} from '../../customer/customerFavourites.js';
 import { G6PD_HIGHLIGHT_BADGE } from '../../meal-library/mealSafetyAndSickle.ts';
 import { aggregateDayMicronutrientRows } from '../../meal-library/aggregateDayNutritionalData.ts';
 import {
@@ -9,6 +18,7 @@ import {
     calculateMicronutrientTargets,
     FLOOR_RDI_TARGET_PERCENT,
 } from '../../meal-library/nutrientDailyRdi.ts';
+import { resolveMealImageUrl } from '../../meal-library/resolveMealImageUrl.ts';
 import CaloricThresholdNotice from './CaloricThresholdNotice.jsx';
 import {
     PLAN_MACRO_CATEGORY_ROWS,
@@ -17,21 +27,35 @@ import {
 } from './ChooseYourMeals.jsx';
 import ProtocolMealSlotCard from './ProtocolMealSlotCard.jsx';
 
+/**
+ * Meal plan / Cook It Yourself may run outside Inertia (Storybook).
+ *
+ * @returns {number | string | null}
+ */
+function useOptionalInertiaUserId() {
+    try {
+        const page = usePage();
+
+        return page.props?.auth?.user?.id ?? null;
+    } catch {
+        return null;
+    }
+}
+
 export const DAY_SUMMARY_TABS = /** @type {const} */ ([
     { id: 'meals', label: 'Meals' },
-    { id: 'macronutrients', label: 'Macronutrients' },
-    { id: 'micronutrients', label: 'Micronutrients' },
-    { id: 'allergies', label: 'Allergy & safety' },
-    { id: 'sickle', label: 'Sickle cell' },
+    { id: 'macronutrients', label: 'Macros' },
+    { id: 'micronutrients', label: 'Micros' },
+    { id: 'allergies', label: 'Allergy' },
 ]);
 
 /** Macro + micro tabs for day nutrition review during consultation or admin preview. */
 export const DAY_MACRO_MICRO_TABS = /** @type {const} */ ([
-    { id: 'macronutrients', label: 'Macronutrients' },
-    { id: 'micronutrients', label: 'Micronutrients' },
+    { id: 'macronutrients', label: 'Macros' },
+    { id: 'micronutrients', label: 'Micros' },
 ]);
 
-/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies' | 'sickle'} DaySummaryTabId */
+/** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies'} DaySummaryTabId */
 
 /** @typedef {'macronutrients' | 'micronutrients'} DayMacroMicroTabId */
 
@@ -138,6 +162,34 @@ function SummarySection({ title, description, children, tone = 'white' }) {
  * @param {boolean} [props.fullDetails] Kept for callers; both paths use ProtocolMealSlotCard.
  */
 export function DayMealsTabPanel({ meals, onOpenMeal, fullDetails: _fullDetails = false }) {
+    const userId = useOptionalInertiaUserId();
+    const [favourites, setFavourites] = useState(() => readCustomerFavourites(userId));
+
+    useEffect(() => {
+        setFavourites(readCustomerFavourites(userId));
+    }, [userId]);
+
+    const handleToggleFavourite = useCallback(
+        (meal) => {
+            if (userId == null || userId === '' || !meal?.id) {
+                return;
+            }
+
+            const id = String(meal.id);
+            const imageUrl = resolveMealImageUrl(meal.imageUrl || meal.detailView?.imageUrl) || undefined;
+
+            setFavourites((prev) => {
+                const next = isFavouriteRecipe(prev, id)
+                    ? removeFavouriteRecipe(prev, id)
+                    : addFavouriteRecipe(prev, favouriteRecipeFromMeal(meal, imageUrl));
+                writeCustomerFavourites(userId, next);
+
+                return next;
+            });
+        },
+        [userId],
+    );
+
     if (meals.length === 0) {
         return <p className="font-body text-sm text-body">No meals assigned for this day.</p>;
     }
@@ -158,6 +210,8 @@ export function DayMealsTabPanel({ meals, onOpenMeal, fullDetails: _fullDetails 
         return <p className="font-body text-sm text-body">No meals assigned for this day.</p>;
     }
 
+    const favouritesEnabled = userId != null && userId !== '';
+
     return (
         <div className="flex flex-col gap-4">
             {slots.map((slot) => (
@@ -167,6 +221,21 @@ export function DayMealsTabPanel({ meals, onOpenMeal, fullDetails: _fullDetails 
                     selectedMeals={slot.meals}
                     multiSelect={slot.meals.length > 1}
                     onViewDetails={onOpenMeal}
+                    isMealFavourited={
+                        favouritesEnabled
+                            ? (meal) => isFavouriteRecipe(favourites, String(meal?.id ?? ''))
+                            : undefined
+                    }
+                    mealLikesCount={
+                        favouritesEnabled
+                            ? (meal) => {
+                                  const base = Number(meal?.likesCount ?? meal?.likes ?? 0);
+
+                                  return Number.isFinite(base) ? Math.max(0, Math.round(base)) : 0;
+                              }
+                            : undefined
+                    }
+                    onToggleFavourite={favouritesEnabled ? handleToggleFavourite : undefined}
                 />
             ))}
         </div>
@@ -570,8 +639,6 @@ export default function DayNutritionalSummaryPanel({
             );
         case 'allergies':
             return <DayAllergySafetyTabPanel categories={categories} />;
-        case 'sickle':
-            return <DaySickleCellTabPanel categories={categories} />;
         default:
             return null;
     }
