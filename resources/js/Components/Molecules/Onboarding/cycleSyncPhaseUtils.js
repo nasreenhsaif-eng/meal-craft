@@ -1,5 +1,8 @@
-import { addDaysToIso, daysBetweenIso, toIsoDate } from '../Calendar/calendarDateUtils.js';
+import { addDaysToIso, addMonthsToDate, daysBetweenIso, toIsoDate } from '../Calendar/calendarDateUtils.js';
 import { isDateInAnyLoggedPeriod } from './periodTrackingUtils.js';
+
+/** How far ahead phase coloring and projected cycle wraps extend on the calendar. */
+export const CYCLE_SYNC_FORECAST_MONTHS_AHEAD = 12;
 
 /** @typedef {import('./periodTrackingUtils.js').LoggedPeriod} LoggedPeriod */
 
@@ -373,6 +376,45 @@ export function resolveActiveCycleStartForDate(iso, periodStarts) {
 }
 
 /**
+ * Cycle start used for phase coloring — wraps forward from the last logged start
+ * so future months keep rotating Power → Manifestation → Power → Nurture.
+ *
+ * Between two logged bleeds, stays anchored to the earlier bleed (overdue days stay
+ * in nurture until the next logged start).
+ *
+ * @param {string} iso
+ * @param {string[]} periodStarts sorted ascending
+ * @param {number} cycleLength
+ * @returns {string | null}
+ */
+export function resolveProjectedCycleStartForDate(iso, periodStarts, cycleLength) {
+    const activeLogged = resolveActiveCycleStartForDate(iso, periodStarts);
+
+    if (!activeLogged) {
+        return null;
+    }
+
+    const length = normalizeCycleLength(cycleLength);
+    const activeIndex = periodStarts.indexOf(activeLogged);
+    const nextLogged =
+        activeIndex >= 0 && activeIndex < periodStarts.length - 1 ? periodStarts[activeIndex + 1] : null;
+
+    if (nextLogged && iso < nextLogged) {
+        return activeLogged;
+    }
+
+    const daysSince = daysBetweenIso(activeLogged, iso);
+
+    if (daysSince < length) {
+        return activeLogged;
+    }
+
+    const cyclesElapsed = Math.floor(daysSince / length);
+
+    return addDaysToIso(activeLogged, cyclesElapsed * length);
+}
+
+/**
  * @param {number} cycleLength
  * @returns {Record<CycleSyncPhaseId, { start: number; end: number }>}
  */
@@ -456,6 +498,7 @@ export function buildCycleSyncCalendarState(
     cycleLength = DEFAULT_CYCLE_LENGTH_DAYS,
     referenceDate = new Date(),
     protocolMode = DEFAULT_PROTOCOL_MODE,
+    monthsAhead = CYCLE_SYNC_FORECAST_MONTHS_AHEAD,
 ) {
     const length = normalizeCycleLength(cycleLength);
     const mode = normalizeProtocolMode(protocolMode);
@@ -465,6 +508,7 @@ export function buildCycleSyncCalendarState(
     const loggedDates = expandLoggedDates(loggedPeriods);
     const phaseRanges = phaseRangesForCycleLength(length);
     const todayIso = toIsoDate(referenceDate);
+    const horizonEndIso = toIsoDate(addMonthsToDate(referenceDate, monthsAhead));
 
     /** @type {Map<string, { date: string; cycleDay: number; phase: CycleSyncPhaseId; color: string; logged: boolean }>} */
     const byDate = new Map();
@@ -500,7 +544,7 @@ export function buildCycleSyncCalendarState(
 
     const horizonDays = Math.max(
         length + 14,
-        daysBetweenIso(firstLoggedStart, todayIso) + length + 7,
+        daysBetweenIso(firstLoggedStart, horizonEndIso),
     );
 
     /** @type {Array<{ date: string; cycleDay: number; phase: CycleSyncPhaseId; color: string; logged: boolean }>} */
@@ -513,7 +557,8 @@ export function buildCycleSyncCalendarState(
             break;
         }
 
-        const activeCycleStart = resolveActiveCycleStartForDate(date, periodStarts) ?? firstLoggedStart;
+        const activeCycleStart =
+            resolveProjectedCycleStartForDate(date, periodStarts, length) ?? firstLoggedStart;
         const cycleDay = cycleDayForDate(activeCycleStart, date);
         const phase = phaseForCycleDay(cycleDay, length);
         const logged = loggedDates.includes(date);
@@ -529,7 +574,8 @@ export function buildCycleSyncCalendarState(
         byDate.set(date, entry);
     }
 
-    const todayActiveStart = resolveActiveCycleStartForDate(todayIso, periodStarts) ?? cycleStart;
+    const todayActiveStart =
+        resolveProjectedCycleStartForDate(todayIso, periodStarts, length) ?? cycleStart;
     const todayCycleDay = cycleDayForDate(todayActiveStart, todayIso);
     const currentPhase = phaseForCycleDay(todayCycleDay, length);
     const currentPhaseMetadata = phaseGuidanceFor(currentPhase, mode);
@@ -590,7 +636,9 @@ export function resolveCycleSyncDayVisualState(iso, loggedPeriods, state) {
 
     const periodStarts = resolveLoggedPeriodStarts(loggedPeriods);
     const activeCycleStart =
-        resolveActiveCycleStartForDate(iso, periodStarts) ?? state.firstLoggedStart ?? state.cycleStart;
+        resolveProjectedCycleStartForDate(iso, periodStarts, state.cycleLength) ??
+        state.firstLoggedStart ??
+        state.cycleStart;
 
     if (!activeCycleStart) {
         return {

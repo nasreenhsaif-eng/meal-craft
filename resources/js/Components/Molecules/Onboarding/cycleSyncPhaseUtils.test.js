@@ -143,14 +143,36 @@ describe('cycleSyncPhaseUtils', () => {
         expect(state.byDate.get('2026-04-01')?.color).toBe(LOGGED_BLEED_COLOR);
     });
 
-    it('keeps days past cycle length in nurture phase', () => {
+    it('wraps days past cycle length into the next projected cycle for phase coloring', () => {
         const periods = [{ start: '2026-04-01', end: '2026-04-03' }];
         const state = buildCycleSyncCalendarState(periods, 30, new Date(2026, 4, 5));
-        const pastLength = resolveCycleSyncDayVisualState('2026-05-05', periods, state);
+        const nextCycleDay5 = resolveCycleSyncDayVisualState('2026-05-05', periods, state);
+        const nextCycleDay1 = resolveCycleSyncDayVisualState('2026-05-01', periods, state);
 
-        expect(pastLength.phase).toBe('nurture_phase');
-        expect(pastLength.color).toBe(CYCLE_SYNC_PHASE_COLORS.nurture_phase);
-        expect(pastLength.cycleDay).toBeGreaterThan(30);
+        expect(nextCycleDay1).toMatchObject({
+            logged: false,
+            cycleDay: 1,
+            phase: 'power_phase_1',
+            color: CYCLE_SYNC_PHASE_COLORS.power_phase_1,
+        });
+        expect(nextCycleDay5).toMatchObject({
+            logged: false,
+            cycleDay: 5,
+            phase: 'power_phase_1',
+            color: CYCLE_SYNC_PHASE_COLORS.power_phase_1,
+        });
+    });
+
+    it('colors phases across a 12-month forecast horizon', () => {
+        const periods = [{ start: '2026-04-01', end: '2026-04-03' }];
+        const state = buildCycleSyncCalendarState(periods, 30, new Date(2026, 3, 15));
+        const nextYear = resolveCycleSyncDayVisualState('2027-03-15', periods, state);
+
+        expect(state.byDate.has('2027-03-15')).toBe(true);
+        expect(nextYear.phase).not.toBeNull();
+        expect(nextYear.color).not.toBeNull();
+        expect(nextYear.cycleDay).toBeGreaterThanOrEqual(1);
+        expect(nextYear.cycleDay).toBeLessThanOrEqual(30);
     });
 
     it('colors previous months from the first logged period and resets on later bleeds', () => {

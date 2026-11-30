@@ -61,6 +61,11 @@ export default function CycleCalendarLegend({ className = '' }) {
             aria-label="Calendar legend"
         >
             <LegendItem label="Logged Period" style={{ backgroundColor: LOGGED_BLEED_COLOR }} />
+            <LegendItem
+                label="Predicted Period"
+                subtitle="Next 12 months"
+                style={{ backgroundColor: `${LOGGED_BLEED_COLOR}66` }}
+            />
             {phaseLegendItem('power_phase_1')}
             {phaseLegendItem('manifestation')}
             {phaseLegendItem('power_phase_2')}

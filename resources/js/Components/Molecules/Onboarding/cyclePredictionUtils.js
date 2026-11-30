@@ -10,7 +10,7 @@ export const PERIOD_END_OFFSET_DAYS = PERIOD_BLEEDING_DAYS - 1;
 export const OVULATION_DAYS_BEFORE_NEXT_PERIOD = 14;
 export const FERTILE_DAYS_BEFORE_OVULATION = 5;
 export const FERTILE_DAYS_AFTER_OVULATION = 1;
-export const FORECAST_MONTHS_AHEAD = 3;
+export const FORECAST_MONTHS_AHEAD = 12;
 
 /**
  * @typedef {{

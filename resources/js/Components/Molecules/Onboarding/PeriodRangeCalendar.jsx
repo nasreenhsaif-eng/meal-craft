@@ -34,8 +34,9 @@ const todayFrame = 'ring-2 ring-[#5A6B44] ring-offset-1 ring-offset-white';
  * @param {boolean} inMonth
  * @param {boolean} isClickDisabled
  * @param {boolean} isToday
+ * @param {boolean} [isPredictedPeriod]
  */
-function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
+function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday, isPredictedPeriod = false) {
     const muted = !inMonth ? 'text-form-label/60' : 'text-body';
     const frame = isToday && inMonth ? todayFrame : '';
 
@@ -45,6 +46,10 @@ function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
 
     if (!inMonth) {
         return `${cellBase} ${cellFocus} bg-white hover:bg-surface-soft ${muted}`;
+    }
+
+    if (isPredictedPeriod) {
+        return `${cellBase} ${cellFocus} ${frame} text-body hover:opacity-90`.trim();
     }
 
     if (visualState.color) {
@@ -210,20 +215,30 @@ export default function PeriodRangeCalendar({
                                         referenceDate,
                                     );
                                     const showOvulation = inMonth && predictionState.isOvulation;
-                                    const tintStyle =
-                                        inMonth && !visualState.logged && visualState.color
-                                            ? {
-                                                  backgroundColor: `${visualState.color}33`,
-                                              }
-                                            : inMonth && visualState.logged
-                                              ? { backgroundColor: LOGGED_BLEED_COLOR }
-                                              : undefined;
+                                    const isPredictedPeriod =
+                                        inMonth && !visualState.logged && predictionState.isPredictedPeriod;
+                                    const tintStyle = inMonth
+                                        ? visualState.logged
+                                            ? { backgroundColor: LOGGED_BLEED_COLOR }
+                                            : isPredictedPeriod
+                                              ? { backgroundColor: `${LOGGED_BLEED_COLOR}66` }
+                                              : visualState.color
+                                                ? { backgroundColor: `${visualState.color}33` }
+                                                : undefined
+                                        : undefined;
                                     const dateLabel = new Intl.DateTimeFormat(undefined, {
                                         weekday: 'long',
                                         month: 'long',
                                         day: 'numeric',
                                         year: 'numeric',
                                     }).format(date);
+                                    const ariaExtra = visualState.logged
+                                        ? ', logged period'
+                                        : isPredictedPeriod
+                                          ? ', predicted period'
+                                          : showOvulation
+                                            ? ', ovulation day'
+                                            : '';
 
                                     return (
                                         <div key={`${iso}-${wi}-${dNum}`} className="box-border min-w-0 p-0.5">
@@ -238,11 +253,10 @@ export default function PeriodRangeCalendar({
                                                     inMonth,
                                                     isClickDisabled,
                                                     isToday,
+                                                    isPredictedPeriod,
                                                 )}
                                                 style={tintStyle}
-                                                aria-label={
-                                                    showOvulation ? `${dateLabel}, ovulation day` : dateLabel
-                                                }
+                                                aria-label={`${dateLabel}${ariaExtra}`}
                                                 aria-selected={visualState.logged}
                                                 aria-current={isToday && inMonth ? 'date' : undefined}
                                             >
