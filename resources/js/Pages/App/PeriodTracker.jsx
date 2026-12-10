@@ -196,7 +196,7 @@ export function PeriodTrackerInner({
 
             <Button
                 type="button"
-                label="Edit Cycle"
+                label={tracker?.isCycleSync ? 'Edit Cycle' : 'Track your period'}
                 variant="secondary"
                 className="w-full uppercase tracking-[0.08em]"
                 onClick={() => setEditing(true)}
@@ -340,7 +340,7 @@ export function PeriodTrackerInner({
                           type="button"
                           className="absolute inset-0 bg-black/40"
                           onClick={() => setEditing(false)}
-                          aria-label="Dismiss edit cycle"
+                          aria-label={tracker?.isCycleSync ? 'Dismiss edit cycle' : 'Dismiss track your period'}
                       />
                       <div
                           role="dialog"
@@ -355,7 +355,7 @@ export function PeriodTrackerInner({
                                           id="edit-cycle-title"
                                           className="font-montserrat text-lg font-semibold text-heading"
                                       >
-                                          Edit Cycle
+                                          {tracker?.isCycleSync ? 'Edit Cycle' : 'Track your period'}
                                       </h2>
                                       <p className="mt-1 font-body text-sm text-body">
                                           Tap bleed days on the calendar. Cycle length updates automatically.

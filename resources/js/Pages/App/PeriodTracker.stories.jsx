@@ -166,3 +166,14 @@ export const EditCycle = {
         />
     ),
 };
+
+export const TrackYourPeriod = {
+    name: 'Track your period',
+    render: () => (
+        <PeriodTrackerInner
+            customerName="Nasreen"
+            tracker={{ ...TRACKER, isCycleSync: false, dietProtocol: 'balanced' }}
+            initialTab="analysis"
+        />
+    ),
+};

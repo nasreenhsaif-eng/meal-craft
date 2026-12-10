@@ -54,7 +54,22 @@ export const BUTTON_USAGE_MAP = [
     },
 
     // —— Secondary ——
-    { type: 'secondary', screen: 'Period Tracker', path: 'Pages/App/PeriodTracker.jsx', label: 'Edit Cycle', size: 'md' },
+    {
+        type: 'secondary',
+        screen: 'Period Tracker',
+        path: 'Pages/App/PeriodTracker.jsx',
+        label: 'Edit Cycle',
+        size: 'md',
+        note: 'Cycle Sync customers only',
+    },
+    {
+        type: 'secondary',
+        screen: 'Period Tracker',
+        path: 'Pages/App/PeriodTracker.jsx',
+        label: 'Track your period',
+        size: 'md',
+        note: 'Shown when the customer did not choose Cycle Sync',
+    },
     { type: 'secondary', screen: 'Auth / Portal Choice', path: 'Pages/Auth/PortalChoicePage.jsx', label: 'Customer portal', size: 'md' },
     { type: 'secondary', screen: 'Admin / Dashboard', path: 'Pages/Admin/Dashboard.jsx', label: 'Open meal library', size: 'sm' },
     { type: 'secondary', screen: 'Meal Tiers Library', path: 'Pages/MealTiersLibrary/MealTiersLibraryPage.jsx', label: 'Copy all from Meal Library', size: 'sm' },
