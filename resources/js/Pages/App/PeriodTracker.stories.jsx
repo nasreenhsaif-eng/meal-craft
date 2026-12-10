@@ -166,3 +166,30 @@ export const EditCycle = {
         />
     ),
 };
+
+export const TrackYourPeriod = {
+    name: 'Track your period (non–Cycle Sync)',
+    render: () => (
+        <PeriodTrackerInner
+            customerName="Nasreen"
+            tracker={{
+                ...TRACKER,
+                dietProtocol: 'balanced',
+                isCycleSync: false,
+                cycleDay: null,
+                cycleStart: null,
+                currentSyncPhase: null,
+                currentPhase: null,
+                loggedPeriods: [],
+                phaseCatalog: TRACKER.phaseCatalog.map((phase) => ({
+                    ...phase,
+                    isCurrent: false,
+                })),
+                mealPlanGenerationPayload: null,
+                mealPlanEffectiveFrom: null,
+                mealPlanChangeNotice: null,
+            }}
+            initialTab="analysis"
+        />
+    ),
+};
