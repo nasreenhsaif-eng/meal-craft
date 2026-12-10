@@ -15,8 +15,9 @@ test('blade customer shell uses a wide app container without phone chrome', func
         ->and($html)->not->toContain('shadow-lg');
 });
 
-test('react customer shells keep a wide app column and a readable auth column', function () {
+test('react customer shells keep a wide app column and a readable auth column without phone chrome', function () {
     $frame = (string) file_get_contents(resource_path('js/Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx'));
+    $viewport = (string) file_get_contents(resource_path('js/storybook/MobileStoryViewport.jsx'));
     $login = (string) file_get_contents(resource_path('js/Pages/Auth/LoginPage.jsx'));
     $join = (string) file_get_contents(resource_path('js/Pages/Auth/JoinPage.jsx'));
     $verify = (string) file_get_contents(resource_path('js/Pages/Auth/JoinVerifyPage.jsx'));
@@ -26,7 +27,16 @@ test('react customer shells keep a wide app column and a readable auth column', 
         ->toContain('max-w-5xl')
         ->toContain('max-w-[28rem]')
         ->toContain("variant === 'auth'")
-        ->toContain('max-sm:shadow-none');
+        ->and($frame)->not->toContain('max-w-[430px]')
+        ->and($frame)->not->toContain('rounded-[36px]')
+        ->and($frame)->not->toContain('rounded-[28px]')
+        ->and($frame)->not->toContain('shadow-lg')
+        ->and($frame)->not->toContain('h-[min(844px');
+
+    expect($viewport)
+        ->not->toContain('max-w-[430px]')
+        ->and($viewport)->not->toContain('rounded-[36px]')
+        ->and($viewport)->not->toContain('shadow-lg');
 
     expect($login)->toContain('variant="auth"');
     expect($join)->toContain('variant="auth"');

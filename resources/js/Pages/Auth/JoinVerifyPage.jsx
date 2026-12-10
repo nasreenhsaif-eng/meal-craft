@@ -102,8 +102,8 @@ export default function JoinVerifyPage({
 
     return (
         <CustomerOnboardingPhoneFrame variant="auth">
-            <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-white">
-                <main className="relative z-0 flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain px-3 py-6">
+            <div className="relative w-full bg-white">
+                <main className="flex w-full flex-col items-center">
                     <div className="my-auto flex w-full max-w-full flex-col items-center gap-8">
                         <div className="flex justify-center">
                             <MealCraftLogo
@@ -221,7 +221,7 @@ export default function JoinVerifyPage({
 
                 {successSealVisible ? (
                     <div
-                        className="absolute inset-0 z-50 flex items-center justify-center bg-[#FFFFFF] px-4 motion-reduce:transition-none"
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#FFFFFF] px-4 motion-reduce:transition-none"
                         style={{
                             animation: `loginSuccessSealFadeIn ${SUCCESS_SEAL_FADE_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`,
                         }}

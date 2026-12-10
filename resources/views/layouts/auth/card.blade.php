@@ -16,8 +16,8 @@
                 </a>
 
                 <div class="flex flex-col gap-6">
-                    <div class="rounded-xl border bg-white text-stone-800 shadow-xs dark:border-stone-800 dark:bg-stone-950 max-sm:rounded-none max-sm:border-0 max-sm:shadow-none">
-                        <div class="px-10 py-8">{{ $slot }}</div>
+                <div class="bg-white text-stone-800 dark:bg-stone-950">
+                    <div class="px-4 py-6 sm:px-6">{{ $slot }}</div>
                     </div>
                 </div>
             </div>

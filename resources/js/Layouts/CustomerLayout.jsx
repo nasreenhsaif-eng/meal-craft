@@ -27,8 +27,8 @@ function useCartActive(cartUrl) {
  * @param {string} [props.cartUrl]
  * @param {import('react').ReactNode} [props.footerNav]
  * @param {'default' | 'onboarding'} [props.layoutVariant]
- * @param {'app' | 'auth' | 'phone'} [props.frameVariant]
- * @param {boolean} [props.embedded] Fill a parent phone slot (landing / marketing) instead of the full-page frame.
+ * @param {'app' | 'auth'} [props.frameVariant]
+ * @param {boolean} [props.embedded] Fill a parent slot (landing / marketing) instead of the full-page shell.
  * @param {(() => void) | null} [props.onBack]
  * @param {string} [props.backAriaLabel]
  */

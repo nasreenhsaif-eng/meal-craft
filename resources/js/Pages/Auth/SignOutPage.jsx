@@ -40,8 +40,8 @@ export default function SignOutPage({
 
     return (
         <CustomerOnboardingPhoneFrame variant="auth">
-            <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-white">
-                <main className="relative z-0 flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto overscroll-contain px-3 py-6">
+            <div className="relative w-full bg-white">
+                <main className="flex w-full flex-col items-center">
                     <div className={`flex w-full flex-col items-center ${contentWidthClass}`}>
                         <MealCraftLogo
                             variant="vertical-marketing"

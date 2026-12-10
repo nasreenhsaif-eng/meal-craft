@@ -7,7 +7,7 @@ import CustomerLayout from './CustomerLayout.jsx';
  *   cartUrl?: string;
  *   footerNav?: import('react').ReactNode;
  *   layoutVariant?: 'default' | 'onboarding';
- *   frameVariant?: 'app' | 'auth' | 'phone';
+ *   frameVariant?: 'app' | 'auth';
  *   embedded?: boolean;
  *   onBack?: (() => void) | null;
  *   backAriaLabel?: string;
