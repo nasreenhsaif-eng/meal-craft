@@ -1,0 +1,22 @@
+---
+description: Reuse Meal Craft design-system atoms; never invent one-off button/link styles
+alwaysApply: true
+---
+
+# Design system first
+
+When building or restyling UI, **reuse existing design-system components**. Do not invent custom button/link chrome (borders, washes, radii, typography) that duplicates atoms.
+
+## Prefer these atoms
+
+- Actions / CTAs: `Components/Atoms/Button` (`primary`, `reversed`, `secondary`, `ghost`, `tab`)
+- Full-width selection / entry rows (label + optional detail): `OnboardingOptionButton` / `GenderOptionButton`
+- Check existing molecules under `Components/Molecules` and Storybook before adding new patterns
+
+## Do not
+
+- Hand-roll bordered wash `Link`/`button` classes that look like secondary or onboarding options
+- Introduce a new visual variant in a page when an atom already covers it
+- “Almost the same” one-offs for Tools, checkout, onboarding, or app shells
+
+If a needed variant is missing, extend the shared atom (and stories) — do not fork styles in the page.
