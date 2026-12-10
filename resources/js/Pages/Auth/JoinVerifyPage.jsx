@@ -4,7 +4,7 @@ import TextInput from '../../Components/Atoms/TextInput/TextInput';
 import Button from '../../Components/Atoms/Button/Button';
 import CustomerOnboardingPhoneFrame from '../../Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx';
 
-/** Content width inside the onboarding phone frame (≈430px) — matches JoinPage / LoginPage. */
+/** Form column — parent auth shell is already `max-w-[28rem]` (theme-safe max-w-md). */
 const contentWidthLayout = 'mx-auto w-full max-w-full';
 const contentWidthClass = `${contentWidthLayout} text-center`;
 const SUCCESS_SEAL_FADE_MS = 700;
@@ -101,7 +101,7 @@ export default function JoinVerifyPage({
     };
 
     return (
-        <CustomerOnboardingPhoneFrame>
+        <CustomerOnboardingPhoneFrame variant="auth">
             <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-white">
                 <main className="relative z-0 flex min-h-0 flex-1 flex-col items-center overflow-y-auto overscroll-contain px-3 py-6">
                     <div className="my-auto flex w-full max-w-full flex-col items-center gap-8">

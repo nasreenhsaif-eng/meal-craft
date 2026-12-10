@@ -1,6 +1,6 @@
 {{--
     Auth shell: page uses Montserrat via --font-sans (partials/head + app.css).
-    Login panel matches Figma node 2485:4605 — outer padding centers the card on a white viewport.
+    Form column is max-w-[440px] via .mc-auth-card — no phone-frame chrome on mobile.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="light">

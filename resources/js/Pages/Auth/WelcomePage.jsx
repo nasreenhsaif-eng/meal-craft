@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 
-/** Content width inside the onboarding phone frame (≈430px). */
+/** Form column width when wrapped in the auth shell (`max-w-[28rem]`). */
 const contentWidthClass = 'mx-auto w-full max-w-full px-1 text-center';
 
 /**
  * Public welcome landing — geometric seal hero and a single entry CTA.
- * Sized for the same phone frame as customer onboarding screens.
+ * Sized for the same auth column as customer onboarding screens.
  *
  * @param {{ loginHref?: string; onGetStarted?: () => void }} props
  */

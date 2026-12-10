@@ -125,12 +125,12 @@
     background: transparent !important;
   }
 
-  /* Auth layout + login page (Blade) */
+  /* Auth layout + login page (Blade). No phone-frame border/shadow; full-bleed on small screens. */
   .mc-auth-body { @apply min-h-screen bg-white antialiased; }
-  /* `py-8` keeps everything visible on 13" laptops at 100% zoom */
-  .mc-auth-outer { @apply flex min-h-screen items-center justify-center px-2 py-8 sm:px-4 md:px-6; }
-  /* 440px is the "sweet spot" login card width */
-  .mc-auth-card { @apply w-full max-w-[440px]; }
+  /* `py-8` keeps everything visible on 13" laptops at 100% zoom; drop extra gutter below sm. */
+  .mc-auth-outer { @apply flex min-h-screen items-center justify-center px-4 py-6 sm:px-6 sm:py-8; }
+  /* 28rem ≡ Tailwind max-w-md (theme --spacing-md is 16px, so max-w-md cannot be used). */
+  .mc-auth-card { @apply w-full max-w-[28rem]; }
   .mc-auth-slot-contents { display: contents; }
 
   .mc-auth-intro { @apply mt-6 text-center sm:mt-8; }

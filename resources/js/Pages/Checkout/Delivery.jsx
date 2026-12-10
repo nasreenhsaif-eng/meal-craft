@@ -62,7 +62,7 @@ export default function Delivery({
     }
 
     return (
-        <CustomerInertiaShell customerName={customerName} layoutVariant="onboarding" footerNav={null}>
+        <CustomerInertiaShell customerName={customerName} layoutVariant="onboarding" frameVariant="app" footerNav={null}>
             <section className="mx-auto flex w-full max-w-xl flex-col gap-3 px-1 sm:px-0">
                 <SimpleFlowNavHeader onBack={goBack} />
 

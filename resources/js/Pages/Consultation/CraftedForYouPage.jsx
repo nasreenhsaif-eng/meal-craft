@@ -208,7 +208,7 @@ function slotId(dayIdx, slotKey, index) {
  */
 
 /**
- * Render overlays inside the customer phone frame when present.
+ * Render overlays inside the customer app/auth shell when present.
  *
  * @param {{ children: import('react').ReactNode | ((ctx: { nested: boolean }) => import('react').ReactNode) }} props
  */
@@ -2951,7 +2951,7 @@ export default function CraftedForYouPage({
                             className={
                                 nested
                                     ? 'absolute inset-x-0 bottom-0 z-[110] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
-                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-[430px] -translate-x-1/2 px-4'
+                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-5xl -translate-x-1/2 px-4 sm:px-6 lg:px-8'
                             }
                         >
                             <div className="rounded-[12px] border border-[#5A6B44]/30 bg-white px-4 py-3 shadow-lg">
@@ -2984,7 +2984,7 @@ export default function CraftedForYouPage({
                             className={
                                 nested
                                     ? 'absolute inset-x-0 bottom-0 z-[110] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
-                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-[430px] -translate-x-1/2 px-4'
+                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-5xl -translate-x-1/2 px-4 sm:px-6 lg:px-8'
                             }
                         >
                             <div className="rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 shadow-lg">
@@ -3015,7 +3015,7 @@ export default function CraftedForYouPage({
                             className={
                                 nested
                                     ? 'absolute inset-x-0 bottom-0 z-[110] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]'
-                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-[430px] -translate-x-1/2 px-4'
+                                    : 'fixed bottom-6 left-1/2 z-[110] w-full max-w-5xl -translate-x-1/2 px-4 sm:px-6 lg:px-8'
                             }
                         >
                             <div className="rounded-[12px] border border-gray-200 bg-white px-4 py-3 shadow-lg">
