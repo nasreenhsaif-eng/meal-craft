@@ -104,7 +104,7 @@ class CheckoutController extends Controller
 
         abort_if($profile === null, 404);
 
-        // Same CustomerInertiaShell / phone frame as Profile, Delivery, etc.
+        // Same CustomerInertiaShell app container as Profile, Delivery, etc.
         return Inertia::render('Checkout/CustomerDetails', [
             ...CustomerIntake::pageProps($profile),
             'customerName' => $user?->name ?? '',

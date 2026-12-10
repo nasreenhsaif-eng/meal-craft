@@ -27,7 +27,8 @@ function useCartActive(cartUrl) {
  * @param {string} [props.cartUrl]
  * @param {import('react').ReactNode} [props.footerNav]
  * @param {'default' | 'onboarding'} [props.layoutVariant]
- * @param {boolean} [props.embedded] Fill a parent phone slot (landing / marketing) instead of the full-page frame.
+ * @param {'app' | 'auth'} [props.frameVariant]
+ * @param {boolean} [props.embedded] Fill a parent slot (landing / marketing) instead of the full-page shell.
  * @param {(() => void) | null} [props.onBack]
  * @param {string} [props.backAriaLabel]
  */
@@ -37,11 +38,13 @@ export default function CustomerLayout({
     cartUrl = '/app/cart',
     footerNav = null,
     layoutVariant = 'default',
+    frameVariant,
     embedded = false,
     onBack = null,
     backAriaLabel = 'Go back',
 }) {
     const isOnboarding = layoutVariant === 'onboarding';
+    const resolvedFrameVariant = frameVariant ?? (isOnboarding ? 'auth' : 'app');
     const hasFooterNav = footerNav != null;
     const cartActive = useCartActive(cartUrl);
     const cartClassName = [
@@ -93,14 +96,14 @@ export default function CustomerLayout({
 
     if (isOnboarding) {
         return (
-            <CustomerOnboardingPhoneFrame embedded={embedded}>
+            <CustomerOnboardingPhoneFrame embedded={embedded} variant={resolvedFrameVariant}>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white pb-4">{children}</div>
             </CustomerOnboardingPhoneFrame>
         );
     }
 
     return (
-        <CustomerOnboardingPhoneFrame embedded={embedded}>
+        <CustomerOnboardingPhoneFrame embedded={embedded} variant={resolvedFrameVariant}>
             <div className="relative flex h-full min-h-0 w-full flex-1 flex-col bg-white font-sans text-heading">
                 {header}
                 <main

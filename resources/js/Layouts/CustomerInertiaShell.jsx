@@ -7,6 +7,7 @@ import CustomerLayout from './CustomerLayout.jsx';
  *   cartUrl?: string;
  *   footerNav?: import('react').ReactNode;
  *   layoutVariant?: 'default' | 'onboarding';
+ *   frameVariant?: 'app' | 'auth';
  *   embedded?: boolean;
  *   onBack?: (() => void) | null;
  *   backAriaLabel?: string;
@@ -18,6 +19,7 @@ export default function CustomerInertiaShell({
     cartUrl = '/app/cart',
     footerNav = null,
     layoutVariant = 'default',
+    frameVariant,
     embedded = false,
     onBack = null,
     backAriaLabel = 'Go back',
@@ -28,6 +30,7 @@ export default function CustomerInertiaShell({
             cartUrl={cartUrl}
             footerNav={footerNav}
             layoutVariant={layoutVariant}
+            frameVariant={frameVariant}
             embedded={embedded}
             onBack={onBack}
             backAriaLabel={backAriaLabel}

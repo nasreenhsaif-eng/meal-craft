@@ -150,7 +150,7 @@ if (rootEl) {
         consultationRootRef.current.render(
             <StrictMode>
                 <ConsultationErrorBoundary>
-                    <CustomerOnboardingPhoneFrame>
+                    <CustomerOnboardingPhoneFrame variant="app">
                         <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
                             {page}
                         </div>

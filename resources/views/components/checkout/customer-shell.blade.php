@@ -7,14 +7,14 @@
     'activeTab' => 'meals',
     'showFooter' => true,
 ])
-{{-- Matches React CustomerLayout + CustomerOnboardingPhoneFrame. --}}
+{{-- Matches React CustomerLayout app shell: max-w-5xl, no phone chrome. --}}
 <div
-    class="flex min-h-dvh w-full flex-col items-center justify-start bg-gray-50 px-3 py-4 font-sans text-[#262A22] min-[430px]:px-8 min-[430px]:py-10 max-[429px]:bg-white max-[429px]:px-0 max-[429px]:py-0"
+    class="flex h-dvh max-h-dvh w-full flex-col overflow-clip bg-white font-sans text-[#262A22]"
     data-customer-onboarding-root
 >
     <div
-        class="relative mx-auto flex h-[min(844px,100dvh-5rem)] w-full max-w-[430px] flex-col overflow-clip rounded-[28px] border border-gray-200 bg-white shadow-lg max-[429px]:h-dvh max-[429px]:max-h-dvh max-[429px]:rounded-none max-[429px]:border-0 max-[429px]:shadow-none px-3 pt-3"
-        data-customer-onboarding-frame
+        class="relative mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col px-4 sm:px-6 lg:px-8"
+        data-customer-onboarding-frame="app"
     >
         <div class="relative flex h-full min-h-0 w-full flex-1 flex-col bg-[#F8F9F6] font-sans text-[#262A22]">
             <header class="flex w-full shrink-0 items-center justify-between gap-3 border-b border-gray-100 bg-white px-1 py-3">

@@ -1,6 +1,6 @@
 /**
- * Customer phone chrome host for overlays (consultation / onboarding).
- * Falls back to `document.body` when the frame is not mounted.
+ * Customer app/auth shell host for overlays (consultation / onboarding).
+ * Falls back to `document.body` when the shell is not mounted.
  *
  * @returns {HTMLElement | null}
  */
