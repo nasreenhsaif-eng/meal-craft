@@ -63,9 +63,36 @@ export function hasConsultationDetailView(detailView) {
  * @param {string} [detailViewUrlTemplate] e.g. `/api/meals/{id}/detail-view`
  * @param {string | (() => string)} [detailQueryString] Adapted-menu query string (craft, tier, day, etc.). A function is resolved when the modal opens so params stay in sync with the consultation screen.
  */
+/**
+ * Snapshot used for favourites + modal chrome.
+ *
+ * @param {object} meal
+ * @param {object} [detailView]
+ */
+export function mealDetailFavouriteSource(meal, detailView) {
+    const resolvedDetail =
+        detailView && typeof detailView === 'object'
+            ? detailView
+            : meal?.detailView && typeof meal.detailView === 'object'
+              ? meal.detailView
+              : undefined;
+
+    return {
+        id: String(meal?.id ?? ''),
+        title: String(meal?.title ?? 'Meal').trim(),
+        category: typeof meal?.category === 'string' ? meal.category : undefined,
+        macros: meal?.macros ?? resolvedDetail?.macros,
+        safetyAlerts: meal?.safetyAlerts ?? resolvedDetail?.safetyAlerts,
+        sickleCellHighlights: meal?.sickleCellHighlights ?? resolvedDetail?.sickleCellHighlights,
+        hasG6pdTrigger: Boolean(meal?.hasG6pdTrigger ?? resolvedDetail?.hasG6pdTrigger),
+        imageUrl: meal?.imageUrl ?? resolvedDetail?.imageUrl ?? null,
+        detailView: resolvedDetail,
+    };
+}
+
 export function useMealDetailModal(detailViewUrlTemplate = '/api/meals/{id}/detail-view', detailQueryString = '') {
     const [mealDetailModal, setMealDetailModal] = useState(
-        /** @type {{ title: string; detailView: object } | null} */ (null),
+        /** @type {{ title: string; detailView: object; meal?: object } | null} */ (null),
     );
     const [detailLoading, setDetailLoading] = useState(false);
 
@@ -87,12 +114,17 @@ export function useMealDetailModal(detailViewUrlTemplate = '/api/meals/{id}/deta
             const initialDetailView = meal.detailView;
             const hasInitialDetail = hasConsultationDetailView(initialDetailView);
 
-            if (hasInitialDetail) {
-                setMealDetailModal({
-                    title: meal.title ?? 'Meal details',
-                    detailView: /** @type {object} */ (initialDetailView),
-                });
-            }
+            const seedDetailView = hasInitialDetail
+                ? /** @type {object} */ (initialDetailView)
+                : /** @type {object} */ (initialDetailView && typeof initialDetailView === 'object'
+                      ? initialDetailView
+                      : {});
+
+            setMealDetailModal({
+                title: meal.title ?? 'Meal details',
+                detailView: seedDetailView,
+                meal: mealDetailFavouriteSource(meal, seedDetailView),
+            });
 
             const baseUrl = detailViewUrlTemplate.replace('{id}', encodeURIComponent(String(mealId)));
             const resolvedQueryString =
@@ -116,12 +148,15 @@ export function useMealDetailModal(detailViewUrlTemplate = '/api/meals/{id}/deta
                 const data = await response.json();
 
                 if (data?.detailView) {
+                    const detailView = mergeDetailViews(
+                        hasInitialDetail ? /** @type {Record<string, unknown>} */ (initialDetailView) : null,
+                        data.detailView,
+                    );
+
                     setMealDetailModal({
                         title: meal.title ?? 'Meal details',
-                        detailView: mergeDetailViews(
-                            hasInitialDetail ? /** @type {Record<string, unknown>} */ (initialDetailView) : null,
-                            data.detailView,
-                        ),
+                        detailView,
+                        meal: mealDetailFavouriteSource(meal, detailView),
                     });
                 }
             } catch {
