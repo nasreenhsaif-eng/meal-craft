@@ -41,3 +41,31 @@ test('authenticated users visiting welcome are redirected to home then their hom
         ->get(route('welcome'))
         ->assertRedirect(route('home'));
 });
+
+test('marketing landing page source stacks on mobile without phone-frame chrome', function () {
+    $page = (string) file_get_contents(resource_path('js/Pages/Landing/LandingPage.jsx'));
+    $welcome = (string) file_get_contents(resource_path('views/welcome.blade.php'));
+
+    expect($page)
+        ->toContain('overflow-x-clip')
+        ->toContain('landing-mobile-nav')
+        ->toContain('font-montserrat')
+        ->toContain('#6E8C47')
+        ->toContain('#C44F5D')
+        ->toContain('#8F55A8')
+        ->toContain('#D8A933')
+        ->toContain('#2F4C9B')
+        ->toContain('grid-cols-1')
+        ->toContain('w-full max-w-[min(25rem,100%)]')
+        ->and($page)->not->toContain('max-w-[430px]')
+        ->and($page)->not->toContain('rounded-[36px]')
+        ->and($page)->not->toContain('rounded-[28px]')
+        ->and($page)->not->toContain('CustomerOnboardingPhoneFrame')
+        ->and($page)->not->toContain('h-[min(844px');
+
+    expect($welcome)
+        ->toContain('overflow-x-clip')
+        ->toContain('mc-auth-welcome-root')
+        ->and($welcome)->not->toContain('max-w-[430px]')
+        ->and($welcome)->not->toContain('rounded-[36px]');
+});

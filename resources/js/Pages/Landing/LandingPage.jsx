@@ -83,15 +83,20 @@ const PLANS = [
     },
     {
         name: 'Sickle Cell Warrior',
-        bar: 'bg-[#C45C6A]',
-        icon: 'bg-[#C45C6A]',
-        check: 'text-[#C45C6A]',
+        bar: 'bg-[#C44F5D]',
+        icon: 'bg-[#C44F5D]',
+        check: 'text-[#C44F5D]',
         description:
             'Specialized nutrition supporting blood health and reducing inflammation for sickle cell warriors.',
         points: ['Blood health support', 'Crisis prevention', 'Targeted nutrients'],
         Icon: IconSickleCellWarrior,
     },
 ];
+
+const SECTION_PAD = 'px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28';
+const SHELL = 'mx-auto w-full min-w-0 max-w-[1100px]';
+const CONTACT_CTA_CLASS =
+    'h-auto min-h-[50px] w-full max-w-full whitespace-normal px-4 py-3 text-[13px] leading-snug tracking-wide sm:w-auto sm:max-w-none sm:px-6 sm:text-[16px] sm:tracking-wider';
 
 /**
  * Blog shares the My Journey story block until a dedicated blog page exists.
@@ -219,24 +224,24 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
     }
 
     return (
-        <div id="top" className="min-h-screen bg-white font-body text-heading">
+        <div id="top" className="min-h-screen w-full overflow-x-clip bg-white font-body text-heading">
             <header
                 data-landing-header
-                className="sticky top-0 z-20 border-b border-border-light bg-white/95 backdrop-blur-sm"
+                className="sticky top-0 z-20 overflow-x-clip border-b border-border-light bg-white/95 backdrop-blur-sm"
             >
-                <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-4 px-5 py-2.5">
+                <div className={`${SHELL} flex items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-5 sm:py-2.5`}>
                     <a
                         href="#top"
-                        className="inline-flex items-center"
+                        className="inline-flex min-w-0 max-w-[min(10.5rem,calc(100vw-9rem))] items-center"
                         aria-label="Meal Craft home"
                         onClick={(event) => {
                             event.preventDefault();
                             goToSection('#top');
                         }}
                     >
-                        <MealCraftLogo variant="minimal" width={168} alt="" />
+                        <MealCraftLogo variant="minimal" width="100%" alt="" className="h-auto w-full" />
                     </a>
-                    <div className="flex items-center gap-1 sm:gap-2">
+                    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                         <nav
                             aria-label="Landing"
                             className="hidden items-center gap-6 md:flex"
@@ -279,7 +284,7 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                         aria-label="Landing mobile"
                         className="border-t border-border-light bg-white md:hidden"
                     >
-                        <ul className="mx-auto flex w-full max-w-[1100px] flex-col px-5 py-2">
+                        <ul className={`${SHELL} flex flex-col px-4 py-2 sm:px-5`}>
                             {NAV.map((item) => (
                                 <li key={item.href}>
                                     <button
@@ -299,23 +304,24 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
 
             <section
                 aria-label="Hero"
-                className="flex min-h-[calc(100svh-4.75rem)] items-center bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)]"
+                className="flex items-center bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)] lg:min-h-[calc(100svh-4.75rem)]"
             >
-                <div className="mx-auto grid w-full max-w-[1100px] items-center gap-12 px-6 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-10 lg:py-28">
-                    <div>
-                        <h1 className="font-montserrat text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+                <div className={`${SHELL} grid items-center gap-8 px-4 py-12 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-10 lg:py-28`}>
+                    <div className="min-w-0">
+                        <h1 className="font-montserrat text-[clamp(2rem,8.4vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
                             <span className="block text-heading">Healing Through</span>
                             <span className="mt-1 block text-[#6E8C47]">Whole Foods</span>
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-body sm:text-xl">
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
                             Create personalized anti-inflammatory meal plans from whole foods with our clean food
                             philosophy and zero tolerance for harmful additives.
                         </p>
-                        <div className="mt-10 flex flex-wrap items-center gap-4">
+                        <div className="mt-8 flex w-full min-w-0 flex-wrap items-center gap-4 sm:mt-10">
                             <Button
                                 label="Get Started"
                                 variant="primary"
                                 size="md"
+                                className="w-full max-w-xs sm:w-auto"
                                 onClick={() => {
                                     if (onStartNow) {
                                         onStartNow();
@@ -326,40 +332,42 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                             />
                         </div>
                     </div>
-                    <div className="flex justify-center">
-                        <MealCraftLogo
-                            variant="vertical-marketing"
-                            width={400}
-                            className="h-auto max-w-full"
-                            alt="Meal Craft"
-                        />
+                    <div className="flex min-w-0 justify-center">
+                        <div className="w-full max-w-[min(25rem,100%)]">
+                            <MealCraftLogo
+                                variant="vertical-marketing"
+                                width="100%"
+                                className="h-auto w-full max-w-full"
+                                alt="Meal Craft"
+                            />
+                        </div>
                     </div>
                 </div>
             </section>
 
             <section
                 id="meal-plans"
-                className="flex min-h-[calc(100svh-4.75rem)] scroll-mt-28 items-start bg-surface-soft px-5 py-20 lg:items-center lg:py-28"
+                className={`scroll-mt-24 bg-surface-soft sm:scroll-mt-28 ${SECTION_PAD}`}
             >
-                <div className="mx-auto w-full max-w-[1100px]">
-                    <h2 className="text-center font-montserrat text-3xl font-bold tracking-tight text-heading sm:text-4xl lg:text-5xl">
+                <div className={SHELL}>
+                    <h2 className="text-center font-montserrat text-[clamp(1.5rem,6vw,3rem)] font-bold tracking-tight text-heading break-words">
                         Four Specialized Meal Plans
                     </h2>
-                    <p className="mx-auto mt-5 max-w-2xl text-center text-lg text-body">
+                    <p className="mx-auto mt-4 max-w-2xl text-center text-base text-body sm:mt-5 sm:text-lg">
                         Each plan is carefully crafted to address specific health needs while maintaining our
                         zero-tolerance standard for harmful additives.
                     </p>
-                    <div className="mt-14 grid gap-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-8">
+                    <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-14 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4 xl:gap-8">
                         {PLANS.map((plan) => {
                             const PlanIcon = plan.Icon;
 
                             return (
                                 <article
                                     key={plan.name}
-                                    className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_-18px_rgba(16,24,40,0.45)]"
+                                    className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_-18px_rgba(16,24,40,0.45)]"
                                 >
                                     <div className={['h-1.5', plan.bar].join(' ')} />
-                                    <div className="flex flex-1 flex-col p-7 lg:p-8">
+                                    <div className="flex flex-1 flex-col p-5 sm:p-7 lg:p-8">
                                         <div
                                             className={[
                                                 'flex h-14 w-14 items-center justify-center rounded-xl text-white [&>svg]:h-8 [&>svg]:w-8',
@@ -368,9 +376,11 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                                         >
                                             <PlanIcon className="text-white" />
                                         </div>
-                                        <h3 className="mt-6 font-montserrat text-xl font-bold lg:text-2xl">{plan.name}</h3>
+                                        <h3 className="mt-5 font-montserrat text-lg font-bold sm:mt-6 sm:text-xl lg:text-2xl">
+                                            {plan.name}
+                                        </h3>
                                         <p className="mt-3 text-sm leading-relaxed text-body lg:text-base">{plan.description}</p>
-                                        <ul className="mt-5 flex flex-col gap-2.5 lg:mt-6">
+                                        <ul className="mt-4 flex flex-col gap-2.5 sm:mt-5 lg:mt-6">
                                             {plan.points.map((point) => (
                                                 <li key={point} className="flex items-start gap-2 text-sm text-body">
                                                     <IconCheckCircle className={['mt-0.5 shrink-0', plan.check].join(' ')} />
@@ -388,43 +398,43 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
 
             <section
                 id="journey"
-                className="flex min-h-[calc(100svh-4.75rem)] scroll-mt-28 items-start bg-white px-5 py-20 lg:items-center lg:py-28"
+                className={`scroll-mt-24 bg-white sm:scroll-mt-28 ${SECTION_PAD}`}
             >
-                <div className="mx-auto grid w-full max-w-[1100px] items-center gap-12 lg:grid-cols-2">
-                    <div className="relative">
+                <div className={`${SHELL} grid items-center gap-10 sm:gap-12 lg:grid-cols-2`}>
+                    <div className="relative min-w-0 pb-10 sm:pb-8">
                         <img
                             src="/images/landing/founder-kitchen.jpg"
                             alt="Meal Craft founder preparing fresh whole foods in the kitchen"
-                            className="aspect-[5/4] w-full rounded-3xl object-cover object-center shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]"
+                            className="aspect-[5/4] h-auto w-full max-w-full rounded-2xl object-cover object-center shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] sm:rounded-3xl"
                         />
                         <img
                             src="/images/landing/journey-meal.jpg"
                             alt="Colorful whole food meal"
-                            className="absolute -bottom-6 right-6 h-28 w-28 rounded-2xl border-4 border-white object-cover shadow-lg sm:h-32 sm:w-32"
+                            className="absolute -bottom-4 right-3 h-20 w-20 max-w-[30%] rounded-2xl border-4 border-white object-cover shadow-lg sm:-bottom-6 sm:right-6 sm:h-32 sm:w-32 sm:max-w-none"
                         />
                     </div>
-                    <div>
-                        <p className="inline-flex rounded-full bg-[#F8E8EA] px-3 py-1 font-montserrat text-sm font-semibold text-[#C45C6A]">
+                    <div className="min-w-0">
+                        <p className="inline-flex rounded-full bg-[#F8E8EA] px-3 py-1 font-montserrat text-sm font-semibold text-[#C44F5D]">
                             My Journey
                         </p>
-                        <h2 className="mt-5 font-montserrat text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+                        <h2 className="mt-4 font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold leading-tight tracking-tight break-words sm:mt-5">
                             From Pain to Empowerment: My life-long Journey
                         </h2>
-                        <p className="mt-6 leading-relaxed text-body">
+                        <p className="mt-5 text-sm leading-relaxed text-body sm:mt-6 sm:text-base">
                             For those living with Sickle Cell, a &quot;normal life&quot; often feels out of reach. I
                             know because I lived it. Today, I share a different reality:{' '}
                             <strong className="font-semibold text-[#6E8C47]">
                                 I have been free of sickle cell crises for over 19 years.
                             </strong>
                         </p>
-                        <p className="mt-4 leading-relaxed text-body">
+                        <p className="mt-4 text-sm leading-relaxed text-body sm:text-base">
                             My secret wasn&apos;t found in a pharmacy. It was found in the balance of nature. Meal
                             Craft was born from my fight to reclaim my health through functional nutrition and mindful
                             movement. I discovered that many modern ailments, from metabolic struggles and obesity to
                             hormonal imbalances, are often{' '}
                             <strong className="font-semibold text-[#D8A933]">&quot;diseases of deficiency.&quot;</strong>
                         </p>
-                        <p className="mt-4 leading-relaxed text-body">
+                        <p className="mt-4 text-sm leading-relaxed text-body sm:text-base">
                             This isn&apos;t just an app; it is your guide to a clean, vibrant life that honors the
                             human body.
                         </p>
@@ -432,13 +442,13 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                 </div>
             </section>
 
-            <section id="philosophy" className="scroll-mt-28 bg-surface-soft px-5 py-20">
-                <div className="mx-auto grid w-full max-w-[1100px] items-center gap-10 lg:grid-cols-2">
+            <section id="philosophy" className={`scroll-mt-24 bg-surface-soft sm:scroll-mt-28 ${SECTION_PAD}`}>
+                <div className={`${SHELL} grid items-center gap-8 sm:gap-10 lg:grid-cols-2`}>
                     <div className="min-w-0">
-                        <h2 className="font-montserrat text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+                        <h2 className="font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold leading-tight tracking-tight break-words">
                             Food the way it was 100 years ago.
                         </h2>
-                        <p className="mt-6 w-full text-xl leading-relaxed text-body">
+                        <p className="mt-5 w-full text-base leading-relaxed text-body sm:mt-6 sm:text-xl">
                             Returning to our roots with simple ingredients, traditional wisdom, and real nourishment
                             from grandmother&apos;s kitchen and time-tested recipes.
                         </p>
@@ -447,27 +457,27 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                         <img
                             src="/images/landing/heritage-stew.jpg"
                             alt="Traditional hearty stew with whole ingredients"
-                            className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lg"
+                            className="aspect-[4/3] h-auto w-full max-w-full rounded-2xl object-cover shadow-lg"
                         />
                     </div>
                 </div>
             </section>
 
-            <section className="bg-brand-primary/10 px-5 py-20 text-heading" aria-label="Zero tolerance standard">
-                <div className="mx-auto w-full max-w-[1100px]">
-                    <h2 className="text-center font-montserrat text-3xl font-bold sm:text-4xl">
+            <section className={`bg-brand-primary/10 text-heading ${SECTION_PAD}`} aria-label="Zero tolerance standard">
+                <div className={SHELL}>
+                    <h2 className="text-center font-montserrat text-[clamp(1.5rem,6vw,2.25rem)] font-bold break-words">
                         Our Zero Tolerance Standard
                         <span className="mx-auto mt-3 block h-1 w-16 rounded-full bg-[#D8A933]" />
                     </h2>
-                    <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
                         {[
-                            ['ZERO', 'Trans-fats', 'text-[#E07A86]', 'bg-[#E07A86]'],
-                            ['ZERO', 'Refined Sugar', 'text-[#E07A86]', 'bg-[#E07A86]'],
-                            ['ZERO', 'Processed Ingredients', 'text-[#E07A86]', 'bg-[#E07A86]'],
+                            ['ZERO', 'Trans-fats', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
+                            ['ZERO', 'Refined Sugar', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
+                            ['ZERO', 'Processed Ingredients', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
                             ['100%', 'Bioavailable Nutrition', 'text-[#6E8C47]', 'bg-[#6E8C47]'],
                         ].map(([value, label, color, line]) => (
-                            <div key={label} className="rounded-2xl border border-brand-primary/15 bg-white px-4 py-8 text-center shadow-sm">
-                                <p className={['font-montserrat text-4xl font-bold', color].join(' ')}>{value}</p>
+                            <div key={label} className="min-w-0 rounded-2xl border border-brand-primary/15 bg-white px-4 py-8 text-center shadow-sm">
+                                <p className={['font-montserrat text-3xl font-bold sm:text-4xl', color].join(' ')}>{value}</p>
                                 <p className="mt-2 text-sm text-body">{label}</p>
                                 <span className={['mx-auto mt-4 block h-1 w-12 rounded-full', line].join(' ')} />
                             </div>
@@ -476,20 +486,22 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                 </div>
             </section>
 
-            <section id="contact" className="scroll-mt-28">
-                <div className="bg-brand-primary px-5 py-20 text-center text-white">
-                    <div className="mx-auto w-full max-w-3xl">
-                        <h2 className="font-montserrat text-4xl font-bold tracking-tight sm:text-5xl">
+            <section id="contact" className="scroll-mt-24 sm:scroll-mt-28">
+                <div className="bg-brand-primary px-4 py-12 text-center text-white sm:px-6 sm:py-20">
+                    <div className="mx-auto w-full min-w-0 max-w-3xl">
+                        <h2 className="font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold tracking-tight break-words">
                             Start Your Healing Journey Today
                         </h2>
-                        <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
+                        <p className="mx-auto mt-4 max-w-xl text-base text-white/90 sm:text-lg">
                             Join thousands who have transformed their health through whole foods and clean eating.
                         </p>
-                        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                        <div className="mt-8 flex w-full min-w-0 flex-col items-stretch justify-center gap-4 sm:flex-row sm:flex-wrap sm:items-center">
                             <Button
                                 label="Chat with AI Agent ›"
                                 variant="reversed"
                                 size="md"
+                                className={CONTACT_CTA_CLASS}
+                                style={{ height: 'auto' }}
                                 onClick={() => {
                                     if (onStartNow) {
                                         onStartNow();
@@ -502,6 +514,8 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                                 label="Chat with a Customer Service Agent"
                                 variant="reversed"
                                 size="md"
+                                className={CONTACT_CTA_CLASS}
+                                style={{ height: 'auto' }}
                                 onClick={() => {
                                     window.location.assign(loginHref);
                                 }}
@@ -510,18 +524,18 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                     </div>
                 </div>
 
-                <div className="bg-surface-soft px-5 py-14 lg:py-16">
-                    <div className="mx-auto w-full max-w-[1100px]">
-                        <h3 className="text-center font-montserrat text-2xl font-bold sm:text-3xl">
+                <div className="bg-surface-soft px-4 py-12 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+                    <div className={SHELL}>
+                        <h3 className="text-center font-montserrat text-xl font-bold sm:text-2xl lg:text-3xl">
                             Smart Kitchen Technology
                         </h3>
-                        <p className="mx-auto mt-3 max-w-xl text-center text-body">
+                        <p className="mx-auto mt-3 max-w-xl text-center text-sm text-body sm:text-base">
                             Advanced tools to make anti-inflammatory eating effortless and enjoyable.
                         </p>
-                        <div className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+                        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
                             {SMART_KITCHEN.map((item) => (
-                                <article key={item.title} className="rounded-xl bg-white p-4 shadow-sm lg:p-5">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-tag-magnesium text-white">
+                                <article key={item.title} className="min-w-0 rounded-xl bg-white p-4 shadow-sm lg:p-5">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2F4C9B] text-white">
                                         <SmartKitchenGlyph name={item.glyph} />
                                     </div>
                                     <h4 className="mt-4 font-montserrat text-sm font-bold leading-snug lg:text-base">
@@ -531,7 +545,7 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                                     {item.link ? (
                                         <a
                                             href={loginHref}
-                                            className="mt-3 inline-flex font-montserrat text-xs font-semibold text-tag-magnesium lg:text-sm"
+                                            className="mt-3 inline-flex font-montserrat text-xs font-semibold text-[#2F4C9B] lg:text-sm"
                                         >
                                             {item.link} ›
                                         </a>
@@ -543,17 +557,19 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                 </div>
             </section>
 
-            <footer className="bg-surface-dark px-5 py-16 text-white">
-                <div className="mx-auto grid w-full max-w-[1100px] gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-                    <div>
-                        <MealCraftLogo
-                            variant="vertical-marketing"
-                            width={160}
-                            alt="Meal Craft"
-                            className="h-auto max-w-full"
-                        />
+            <footer className="bg-surface-dark px-4 py-12 text-white sm:px-5 sm:py-16">
+                <div className={`${SHELL} grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]`}>
+                    <div className="min-w-0">
+                        <div className="w-full max-w-[10rem]">
+                            <MealCraftLogo
+                                variant="vertical-marketing"
+                                width="100%"
+                                alt="Meal Craft"
+                                className="h-auto w-full max-w-full"
+                            />
+                        </div>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <h2 className="font-montserrat text-base font-bold">Meal Plans</h2>
                         <ul className="mt-4 space-y-2 text-sm text-white/70">
                             {PLANS.map((plan) => (
@@ -565,7 +581,7 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                             ))}
                         </ul>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <h2 className="font-montserrat text-base font-bold">Company</h2>
                         <ul className="mt-4 space-y-2 text-sm text-white/70">
                             <li><button type="button" onClick={() => scrollToSection('#philosophy')} className="hover:text-white">Philosophy</button></li>
@@ -589,7 +605,7 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
                         </ul>
                     </div>
                 </div>
-                <p className="mx-auto mt-12 max-w-[1100px] border-t border-white/10 pt-6 text-center text-sm text-white/50">
+                <p className="mx-auto mt-12 max-w-[1100px] border-t border-white/10 px-1 pt-6 text-center text-xs leading-relaxed text-white/50 sm:text-sm">
                     © 2026 Meal Craft. All rights reserved. | Zero tolerance for harmful additives.
                 </p>
             </footer>
