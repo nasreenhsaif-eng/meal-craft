@@ -39,6 +39,61 @@ export const CraftedForYour = {
     ),
 };
 
+/**
+ * First curation wait — full-screen looping seal, no breakfast/meal overlay.
+ * Story id: design-system-06-pages-crafted-for-you--meal-library-loading
+ */
+export const MealLibraryLoading = {
+    name: 'Meal library loading',
+    parameters: {
+        viewport: {
+            defaultViewport: 'mobile1',
+        },
+        docs: {
+            description: {
+                story: 'Dedicated full-screen wait before daily meal cards. Copy: “Loading your meal library with adapted portions…”',
+            },
+        },
+    },
+    render: () => (
+        <CraftedForYouPage
+            disableAdaptedMenuFetch
+            embedInScrollParent
+            pageEyebrow="Your plan"
+            previewMealLibraryLoading
+            initialScreen={4}
+            initialCraftKey="full"
+            initialWeekDuration={7}
+            initialSelectedWeekdays={[1, 2, 3, 4, 5, 6, 7]}
+            initialFulfillmentChoice="diy"
+        />
+    ),
+};
+
+/**
+ * First curation day after the library is ready — breakfast/mains with no loading overlay.
+ */
+export const DailyMealPicker = {
+    name: 'Daily meal picker',
+    parameters: {
+        viewport: {
+            defaultViewport: 'mobile1',
+        },
+    },
+    render: () => (
+        <CraftedForYouPage
+            disableAdaptedMenuFetch
+            embedInScrollParent
+            pageEyebrow="Your plan"
+            initialScreen={4}
+            initialCraftKey="full"
+            initialWeekDuration={7}
+            initialSelectedWeekdays={[1, 2, 3, 4, 5, 6, 7]}
+            initialFulfillmentChoice="diy"
+        />
+    ),
+};
+
 /** Opens on Partner Kitchen / DIY — first consultation screen in the live flow. */
 export const ReceiveMealPlan = {
     name: 'Receive meal plan',
