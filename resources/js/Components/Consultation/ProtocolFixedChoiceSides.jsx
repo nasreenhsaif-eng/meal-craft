@@ -136,7 +136,7 @@ export default function ProtocolFixedChoiceSides({
                                 <StackedDeckCarousel
                                     meals={cards}
                                     deckScopeKey={`${prefix}${option.deckSuffix}`}
-                                    forceRibbon={cards.length > 1}
+                                    forceRibbon={false}
                                     getKey={(meal) => normalizeMealId(meal?.id)}
                                     renderCard={(meal, _index, { isFront, deckLayout }) => {
                                         const isSelected = selectedIds.has(normalizeMealId(meal?.id));

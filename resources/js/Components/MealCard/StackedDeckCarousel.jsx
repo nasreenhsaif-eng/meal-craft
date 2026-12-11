@@ -73,12 +73,14 @@ function ribbonStageMaxWidthClass(itemCount) {
 }
 
 /**
- * One card stays a single slide. Two or more triplicate so a meal peeks on both sides, same as main meals.
+ * Unique meal count must not change with viewport. 1–3 option decks (2 breakfasts,
+ * 2 sides) never triplicate — clones would show the same meal twice on desktop.
+ * Longer decks still loop with off-screen copies, clipped by overflow-x.
  *
  * @param {number} itemCount
  */
-function ribbonCopyCount(itemCount) {
-    if (itemCount <= 1) {
+export function ribbonCopyCount(itemCount) {
+    if (itemCount <= 3) {
         return 1;
     }
 
@@ -142,6 +144,7 @@ function trackXForCenteredLogical(logicalIdx, container, track, cards, itemCount
 
 /**
  * Horizontal ribbon carousel — mobile peek ribbon; desktop uses a static pair for two-option decks.
+ * Visible unique cards always equal `items.length` (never duplicate meals when the viewport grows).
  *
  * Selection state is owned by the parent: pass `selected` / `onToggleSelected` from `renderCard`.
  *
@@ -569,7 +572,7 @@ export default function StackedDeckCarousel({
 
     if (useDesktopStaticPair) {
         return (
-            <div className="w-full px-4 py-4">
+            <div className="w-full px-4 py-4" data-deck-item-count={itemCount}>
                 <div className="mx-auto flex w-full max-w-[760px] items-stretch justify-center gap-4 md:gap-6">
                     {items.map((item, idx) => (
                         <div key={`static-pair-${getKey(item, idx)}`} className={STATIC_PAIR_CARD_SHELL}>
@@ -587,7 +590,7 @@ export default function StackedDeckCarousel({
 
     if (useDesktopStaticTriple) {
         return (
-            <div className="w-full px-4 py-4">
+            <div className="w-full px-4 py-4" data-deck-item-count={itemCount}>
                 <div className="mx-auto flex w-full max-w-[1120px] items-stretch justify-center gap-3 md:gap-4 lg:gap-6">
                     {items.map((item, idx) => (
                         <div key={`static-triple-${getKey(item, idx)}`} className={STATIC_TRIPLE_CARD_SHELL}>
@@ -615,6 +618,7 @@ export default function StackedDeckCarousel({
                     <div
                         ref={galleryRef}
                         className="relative min-h-[10rem] w-full min-w-0 overflow-x-clip px-1 py-4 outline-none ring-0 md:px-2 md:py-5"
+                        data-deck-item-count={itemCount}
                     >
                         <motion.div
                             ref={trackRef}
