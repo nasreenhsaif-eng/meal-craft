@@ -76,33 +76,40 @@ export function MealCraftLogoAnimatedIdentity({
     const onDarkCanvas = isSplash;
     const wordmarkColor = onDarkCanvas ? '#ffffff' : ANIMATED_LOGO_GREEN;
 
-    const rootClass = ['flex flex-col items-center text-center', className].filter(Boolean).join(' ');
+    const rootClass = ['flex w-full min-w-0 max-w-full flex-col items-center text-center', className]
+        .filter(Boolean)
+        .join(' ');
 
-    const columnMaxStyle =
+    const columnMax =
         isSplash
-            ? { width: '100%', maxWidth: 'min(430px, 100%)' }
-            : pxWidth != null
-              ? { width: `${containerPx}px`, maxWidth: `${containerPx}px` }
-              : { width: '100%', maxWidth: `${containerPx}px` };
+            ? 'min(430px, 100%)'
+            : `min(${containerPx}px, 100%)`;
+    const taglineTracking = `${Math.min(3.5, Math.max(0.4, containerPx * 0.004)).toFixed(2)}px`;
+
+    const columnMaxStyle = {
+        width: '100%',
+        maxWidth: columnMax,
+        minWidth: 0,
+    };
 
     const inner = (
-        <div className="mx-auto flex w-full flex-col items-center justify-center" style={columnMaxStyle}>
+        <div className="mx-auto flex w-full min-w-0 max-w-full flex-col items-center justify-center" style={columnMaxStyle}>
             {title ? <span className="sr-only">{title}</span> : null}
-            <div className="flex w-full shrink-0 justify-center">
+            <div className="flex w-full min-w-0 justify-center">
                 <AnimatedSeal
                     size={sealSize}
                     background="transparent"
                     loop={loop && !isSplash}
                     onComplete={isSplash ? onSealCycleEnd : onAnimationComplete}
-                    className="max-w-full shrink-0"
+                    className="max-w-full"
                     ariaHidden
                 />
             </div>
 
             {variant === 'minimal-animated' ? null : (
-                <div className="flex w-full max-w-full flex-col items-center self-center">
+                <div className="flex w-full min-w-0 max-w-full flex-col items-center self-center">
                     <motion.p
-                        className="mt-1 w-full max-w-full text-center text-balance"
+                        className="mt-1 w-full min-w-0 max-w-full text-center text-balance break-words"
                         style={{
                             fontFamily: FONT,
                             fontSize: `${wordmarkPx}px`,
@@ -121,7 +128,7 @@ export function MealCraftLogoAnimatedIdentity({
 
                     {variant === 'smart-animated' ? (
                         <motion.p
-                            className="mt-3 w-full max-w-full text-center uppercase tracking-[0.14em]"
+                            className="mt-3 w-full min-w-0 max-w-full text-center uppercase tracking-[0.14em] break-words"
                             style={{
                                 fontFamily: FONT,
                                 fontSize: `${taglinePx}px`,
@@ -137,12 +144,12 @@ export function MealCraftLogoAnimatedIdentity({
                         </motion.p>
                     ) : (
                         <motion.p
-                            className="mt-3 w-full max-w-full text-center text-balance"
+                            className="mt-3 w-full min-w-0 max-w-full px-1 text-center text-balance break-words"
                             style={{
                                 fontFamily: FONT,
                                 fontSize: `${taglinePx}px`,
                                 fontWeight: 600,
-                                letterSpacing: '3.5px',
+                                letterSpacing: taglineTracking,
                                 color: taglineFillStyle(onDarkCanvas),
                                 textAlign: 'center',
                             }}

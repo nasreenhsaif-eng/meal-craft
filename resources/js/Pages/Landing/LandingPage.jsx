@@ -96,6 +96,7 @@ const PLANS = [
 
 const SECTION_PAD = 'px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28';
 const SHELL = 'mx-auto w-full min-w-0 max-w-[1100px]';
+const HERO_CTA_CLASS = 'mx-auto w-full min-w-0 max-w-[min(20rem,100%)]';
 const CONTACT_CTA_CLASS =
     'h-auto min-h-[50px] w-full max-w-full whitespace-normal px-4 py-3 text-[13px] leading-snug tracking-wide sm:w-auto sm:max-w-none sm:px-6 sm:text-[16px] sm:tracking-wider';
 
@@ -232,7 +233,7 @@ export default function LandingPage({
     }
 
     return (
-        <div id="top" className="min-h-screen w-full overflow-x-clip bg-white font-body text-heading">
+        <div id="top" className="min-h-screen w-full min-w-0 max-w-full overflow-x-clip bg-white font-body text-heading">
             {introDone ? null : (
                 <LandingIntro initialStage={introStage} onComplete={() => setIntroDone(true)} />
             )}
@@ -315,23 +316,23 @@ export default function LandingPage({
 
             <section
                 aria-label="Hero"
-                className="flex min-h-[calc(100svh-4.75rem)] items-center justify-center bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)]"
+                className="flex min-h-[calc(100svh-4.75rem)] w-full min-w-0 items-center justify-center overflow-x-clip bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)]"
             >
-                <div className={`${SHELL} flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-10 lg:py-28`}>
-                    <h1 className="font-montserrat text-[clamp(2rem,8.4vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
-                        <span className="block text-heading">Healing Through</span>
-                        <span className="mt-1 block text-[#6E8C47]">Whole Foods</span>
+                <div className={`${SHELL} box-border flex w-full min-w-0 flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-10 lg:py-28`}>
+                    <h1 className="mx-auto w-full max-w-full text-center font-montserrat text-[clamp(1.75rem,7vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
+                        <span className="block w-full text-center text-heading">Healing Through</span>
+                        <span className="mt-1 block w-full text-center text-[#6E8C47]">Whole Foods</span>
                     </h1>
-                    <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
+                    <p className="mx-auto mt-5 w-full max-w-xl text-center text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
                         Create personalized anti-inflammatory meal plans from whole foods with our clean food
                         philosophy and zero tolerance for harmful additives.
                     </p>
-                    <div className="mt-8 flex w-full min-w-0 items-center justify-center sm:mt-10">
+                    <div className="mt-8 flex w-full min-w-0 max-w-full items-center justify-center sm:mt-10">
                         <Button
                             label="Get Started"
                             variant="primary"
                             size="md"
-                            className="w-full max-w-xs"
+                            className={HERO_CTA_CLASS}
                             onClick={() => {
                                 if (onStartNow) {
                                     onStartNow();
@@ -341,12 +342,12 @@ export default function LandingPage({
                             }}
                         />
                     </div>
-                    <div className="mt-10 flex w-full min-w-0 justify-center sm:mt-12">
-                        <div className="w-full max-w-[min(25rem,100%)]">
+                    <div className="mt-10 flex w-full min-w-0 max-w-full justify-center sm:mt-12">
+                        <div className="mx-auto w-full min-w-0 max-w-[min(25rem,100%)]">
                             <MealCraftLogo
                                 variant="vertical-marketing"
                                 width="100%"
-                                className="h-auto w-full max-w-full"
+                                className="mx-auto h-auto w-full max-w-full"
                                 alt="Meal Craft"
                             />
                         </div>

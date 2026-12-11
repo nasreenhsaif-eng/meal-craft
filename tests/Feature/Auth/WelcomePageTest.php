@@ -57,7 +57,7 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
         ->toContain('#D8A933')
         ->toContain('#2F4C9B')
         ->toContain('grid-cols-1')
-        ->toContain('w-full max-w-[min(25rem,100%)]')
+        ->toContain('w-full min-w-0 max-w-[min(25rem,100%)]')
         ->toContain('items-center justify-center')
         ->toContain('LandingIntro')
         ->and($page)->not->toContain('max-w-[430px]')
@@ -72,6 +72,9 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
         ->toContain('onEnded')
         ->toContain('marketing-animated')
         ->toContain('MealCraftLogo')
+        ->toContain('createPortal')
+        ->toContain('h-dvh')
+        ->toContain('object-center')
         ->and($intro)->not->toContain('rounded-[36px]')
         ->and($intro)->not->toContain('CustomerOnboardingPhoneFrame');
 
