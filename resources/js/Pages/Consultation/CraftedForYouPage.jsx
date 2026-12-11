@@ -23,6 +23,7 @@ import ChooseYourMeals, {
     soupOfTheDayMeals,
     sumSelectedMacrosFromDisplayDecks,
 } from '../../Components/Consultation/ChooseYourMeals.jsx';
+import MealLibraryLoadingScreen from '../../Components/Consultation/MealLibraryLoadingScreen.jsx';
 import { MealCraftLogoAnimatedIdentity } from '../../Components/Atoms/Logo/MealCraftLogoAnimated.jsx';
 import OnboardingNavHeader from '../../Components/Molecules/Onboarding/OnboardingNavHeader.jsx';
 import SimpleFlowNavHeader from '../../Components/Molecules/Onboarding/SimpleFlowNavHeader.jsx';
@@ -204,6 +205,7 @@ function slotId(dayIdx, slotKey, index) {
  *   initialCraftKey?: string | null;
  *   initialWeekDuration?: number | null;
  *   initialSelectedWeekdays?: number[] | null;
+ *   previewMealLibraryLoading?: boolean;
  * }} [props]
  */
 
@@ -260,6 +262,7 @@ export default function CraftedForYouPage({
     initialWeekDuration = null,
     initialSelectedWeekdays = null,
     partnerKitchenPricing = null,
+    previewMealLibraryLoading = false,
 } = {}) {
     const initialRestoreDraft = useMemo(
         () =>
@@ -1818,8 +1821,9 @@ export default function CraftedForYouPage({
     ]);
 
     /**
-     * First curation day keeps the looping seal until primary slots resolve on-screen —
-     * schedule fetched, selections seeded, and deck cards available.
+     * First curation day stays on the dedicated seal screen until primary slots resolve —
+     * schedule fetched, selections seeded, and deck cards available. The meal list is not
+     * shown until this is true.
      */
     const firstCurationDayMealsReady = useMemo(() => {
         if (disableAdaptedMenuFetch || menuError) {
@@ -2076,16 +2080,22 @@ export default function CraftedForYouPage({
 
     const useDocumentScroll = embedInScrollParent || isCurationScreen;
 
+    const showMealLibraryLoadingScreen =
+        isCurationScreen &&
+        (previewMealLibraryLoading || (curationIndex === 0 && !firstCurationDayMealsReady));
+
     return (
         <div
             className={[
-                usesOnboardingChrome ? 'bg-white' : PAGE_BG,
+                usesOnboardingChrome || showMealLibraryLoadingScreen ? 'bg-white' : PAGE_BG,
                 'font-sans',
-                useDocumentScroll
-                    ? isCurationScreen && !embedInScrollParent
-                        ? 'min-h-screen max-md:px-0 max-md:py-0 md:px-4 md:py-4 md:pb-8'
-                        : 'w-full px-4 py-4 pb-8'
-                    : 'min-h-screen px-4 py-4 pb-24 sm:pb-4 md:px-4',
+                showMealLibraryLoadingScreen
+                    ? 'min-h-[100dvh] px-0 py-0'
+                    : useDocumentScroll
+                      ? isCurationScreen && !embedInScrollParent
+                          ? 'min-h-screen max-md:px-0 max-md:py-0 md:px-4 md:py-4 md:pb-8'
+                          : 'w-full px-4 py-4 pb-8'
+                      : 'min-h-screen px-4 py-4 pb-24 sm:pb-4 md:px-4',
             ].join(' ')}
         >
             <style>{`
@@ -2098,7 +2108,10 @@ export default function CraftedForYouPage({
               }
               .mc-shake { animation: mcShake 260ms ease-in-out; }
             `}</style>
-            <div className="mx-auto w-full max-w-[1100px] space-y-4">
+            {showMealLibraryLoadingScreen ? (
+                <MealLibraryLoadingScreen onBack={goBackFromCuration} />
+            ) : (
+                <div className="mx-auto w-full max-w-[1100px] space-y-4">
                 {isCurationScreen && curationDay !== null ? (
                     <div
                         className={[
@@ -2179,11 +2192,6 @@ export default function CraftedForYouPage({
                     </section>
                 ) : null}
 
-                {isCurationScreen && !disableAdaptedMenuFetch && menuLoading && liveMeals === null ? (
-                    <p className="mb-4 shrink-0 rounded-[12px] border border-gray-200 bg-white px-4 py-3 font-body text-sm text-body">
-                        Loading your meal library with adapted portions…
-                    </p>
-                ) : null}
                 {isCurationScreen && !disableAdaptedMenuFetch && menuError ? (
                     <p className="mb-4 shrink-0 rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-3 font-body text-sm text-amber-900">
                         {menuError}
@@ -2584,7 +2592,6 @@ export default function CraftedForYouPage({
                                 dietProtocol={dietProtocol}
                                 protocolSelectedLayout
                                 isMenuPending={isMenuPending}
-                                showSealLoading={curationIndex === 0 && !firstCurationDayMealsReady}
                             >
                                 {usesWeeklyCategoryLayout ? null : (
                                 <AnimatePresence mode="wait" initial={false}>
@@ -2874,9 +2881,13 @@ export default function CraftedForYouPage({
                         </div>
                     </section>
                 ) : null}
-            </div>
+                </div>
+            )}
 
-            {isCurationScreen && curationIndex === 0 && !nutritionistNoteDismissed ? (
+            {isCurationScreen &&
+            !showMealLibraryLoadingScreen &&
+            curationIndex === 0 &&
+            !nutritionistNoteDismissed ? (
                 <PhoneFramePortal>
                     {({ nested }) => (
                         <div

@@ -213,6 +213,7 @@ const preview = {
                         `${organismsBase}DataCard/PartnerKitchenCard`,
                         `${organismsBase}DataCard/MealDetailView`,
                         `${organismsBase}Consultation/ChooseYourMeals`,
+                        `${organismsBase}Consultation/MealLibraryLoadingScreen`,
                         `${organismsBase}Consultation/ProtocolSelectedMeals`,
                         `${organismsBase}Consultation/ProtocolFixedChoiceSides`,
                         `${organismsBase}Consultation/DayNutritionalSummaryPanel`,
