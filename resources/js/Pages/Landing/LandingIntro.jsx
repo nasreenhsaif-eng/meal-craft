@@ -3,11 +3,12 @@ import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
 
 /**
  * Opening clip at `public/videos/landing/intro.mp4`.
- * After it ends (or Skip), the existing `marketing-animated` splash plays, then the hero.
+ * Plays the full file (native `ended`) at 1×, then the `marketing-animated` splash, then the hero.
+ * Skip still jumps to the logo. Query string busts a cached previous intro at the same path.
  */
-export const LANDING_INTRO_VIDEO_SRC = '/videos/landing/intro.mp4';
+export const LANDING_INTRO_VIDEO_SRC = '/videos/landing/intro.mp4?v=dc8f0648';
 export const LANDING_INTRO_POSTER_SRC = '/images/landing/kitchen-hero.jpg';
-export const LANDING_INTRO_PLAYBACK_RATE = 2;
+export const LANDING_INTRO_PLAYBACK_RATE = 1;
 
 const VIDEO_ERROR_FALLBACK_MS = 2800;
 
