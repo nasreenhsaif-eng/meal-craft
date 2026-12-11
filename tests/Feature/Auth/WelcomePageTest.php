@@ -44,6 +44,7 @@ test('authenticated users visiting welcome are redirected to home then their hom
 
 test('marketing landing page source stacks on mobile without phone-frame chrome', function () {
     $page = (string) file_get_contents(resource_path('js/Pages/Landing/LandingPage.jsx'));
+    $intro = (string) file_get_contents(resource_path('js/Pages/Landing/LandingIntro.jsx'));
     $welcome = (string) file_get_contents(resource_path('views/welcome.blade.php'));
 
     expect($page)
@@ -57,11 +58,20 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
         ->toContain('#2F4C9B')
         ->toContain('grid-cols-1')
         ->toContain('w-full max-w-[min(25rem,100%)]')
+        ->toContain('items-center justify-center')
+        ->toContain('LandingIntro')
         ->and($page)->not->toContain('max-w-[430px]')
         ->and($page)->not->toContain('rounded-[36px]')
         ->and($page)->not->toContain('rounded-[28px]')
         ->and($page)->not->toContain('CustomerOnboardingPhoneFrame')
         ->and($page)->not->toContain('h-[min(844px');
+
+    expect($intro)
+        ->toContain('/videos/landing/intro.mp4')
+        ->toContain('marketing-animated')
+        ->toContain('MealCraftLogo')
+        ->and($intro)->not->toContain('rounded-[36px]')
+        ->and($intro)->not->toContain('CustomerOnboardingPhoneFrame');
 
     expect($welcome)
         ->toContain('overflow-x-clip')

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
+import LandingIntro from './LandingIntro.jsx';
 import {
     IconCalendar,
     IconCheckCircle,
@@ -159,11 +160,18 @@ function SmartKitchenGlyph({ name }) {
  *   loginHref?: string;
  *   joinHref?: string;
  *   onStartNow?: () => void;
+ *   introStage?: 'video' | 'logo' | 'hero';
  * }} props
  */
-export default function LandingPage({ loginHref = '/login', joinHref = '/join', onStartNow }) {
+export default function LandingPage({
+    loginHref = '/login',
+    joinHref = '/join',
+    onStartNow,
+    introStage = 'video',
+}) {
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [activeHref, setActiveHref] = useState('#top');
+    const [introDone, setIntroDone] = useState(introStage === 'hero');
 
     useEffect(() => {
         if (!mobileNavOpen) {
@@ -225,6 +233,9 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
 
     return (
         <div id="top" className="min-h-screen w-full overflow-x-clip bg-white font-body text-heading">
+            {introDone ? null : (
+                <LandingIntro initialStage={introStage} onComplete={() => setIntroDone(true)} />
+            )}
             <header
                 data-landing-header
                 className="sticky top-0 z-20 overflow-x-clip border-b border-border-light bg-white/95 backdrop-blur-sm"
@@ -304,35 +315,33 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
 
             <section
                 aria-label="Hero"
-                className="flex items-center bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)] lg:min-h-[calc(100svh-4.75rem)]"
+                className="flex min-h-[calc(100svh-4.75rem)] items-center justify-center bg-[linear-gradient(148deg,rgba(110,140,71,0.12)_0%,#ffffff_72%)]"
             >
-                <div className={`${SHELL} grid items-center gap-8 px-4 py-12 sm:gap-12 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-10 lg:py-28`}>
-                    <div className="min-w-0">
-                        <h1 className="font-montserrat text-[clamp(2rem,8.4vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
-                            <span className="block text-heading">Healing Through</span>
-                            <span className="mt-1 block text-[#6E8C47]">Whole Foods</span>
-                        </h1>
-                        <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
-                            Create personalized anti-inflammatory meal plans from whole foods with our clean food
-                            philosophy and zero tolerance for harmful additives.
-                        </p>
-                        <div className="mt-8 flex w-full min-w-0 flex-wrap items-center gap-4 sm:mt-10">
-                            <Button
-                                label="Get Started"
-                                variant="primary"
-                                size="md"
-                                className="w-full max-w-xs sm:w-auto"
-                                onClick={() => {
-                                    if (onStartNow) {
-                                        onStartNow();
-                                        return;
-                                    }
-                                    window.location.assign(joinHref);
-                                }}
-                            />
-                        </div>
+                <div className={`${SHELL} flex flex-col items-center justify-center px-4 py-12 text-center sm:px-6 sm:py-20 lg:px-10 lg:py-28`}>
+                    <h1 className="font-montserrat text-[clamp(2rem,8.4vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
+                        <span className="block text-heading">Healing Through</span>
+                        <span className="mt-1 block text-[#6E8C47]">Whole Foods</span>
+                    </h1>
+                    <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
+                        Create personalized anti-inflammatory meal plans from whole foods with our clean food
+                        philosophy and zero tolerance for harmful additives.
+                    </p>
+                    <div className="mt-8 flex w-full min-w-0 items-center justify-center sm:mt-10">
+                        <Button
+                            label="Get Started"
+                            variant="primary"
+                            size="md"
+                            className="w-full max-w-xs"
+                            onClick={() => {
+                                if (onStartNow) {
+                                    onStartNow();
+                                    return;
+                                }
+                                window.location.assign(joinHref);
+                            }}
+                        />
                     </div>
-                    <div className="flex min-w-0 justify-center">
+                    <div className="mt-10 flex w-full min-w-0 justify-center sm:mt-12">
                         <div className="w-full max-w-[min(25rem,100%)]">
                             <MealCraftLogo
                                 variant="vertical-marketing"
@@ -487,8 +496,8 @@ export default function LandingPage({ loginHref = '/login', joinHref = '/join', 
             </section>
 
             <section id="contact" className="scroll-mt-24 sm:scroll-mt-28">
-                <div className="bg-brand-primary px-4 py-12 text-center text-white sm:px-6 sm:py-20">
-                    <div className="mx-auto w-full min-w-0 max-w-3xl">
+                <div className="flex min-h-[min(28rem,70svh)] items-center justify-center bg-brand-primary px-4 py-12 text-center text-white sm:px-6 sm:py-20">
+                    <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col items-center">
                         <h2 className="font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold tracking-tight break-words">
                             Start Your Healing Journey Today
                         </h2>
