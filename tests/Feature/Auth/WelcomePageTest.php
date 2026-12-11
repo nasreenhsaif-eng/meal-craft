@@ -68,6 +68,7 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
 
     expect($intro)
         ->toContain('/videos/landing/intro.mp4')
+        ->toContain('LANDING_INTRO_PLAYBACK_RATE = 2')
         ->toContain('marketing-animated')
         ->toContain('MealCraftLogo')
         ->and($intro)->not->toContain('rounded-[36px]')

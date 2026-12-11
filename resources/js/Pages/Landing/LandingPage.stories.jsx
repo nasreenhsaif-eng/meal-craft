@@ -9,7 +9,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Public marketing landing: intro video (`/videos/landing/intro.mp4`) then the `marketing-animated` splash, then a centered-CTA hero. Four meal plans, journey, heritage foods, zero-tolerance standard, and footer. Get Started opens join. The person icon at the top right opens login.',
+                    'Public marketing landing: intro video at 2× (`/videos/landing/intro.mp4`) then the `marketing-animated` splash, then a centered-CTA hero. Four meal plans, journey, heritage foods, zero-tolerance standard, and footer. Get Started opens join. The person icon at the top right opens login.',
             },
         },
     },
@@ -25,7 +25,7 @@ function herdHrefs() {
     };
 }
 
-/** Full sequence: video (or poster fallback) → animated splash → hero. */
+/** Full sequence: 2× video (or poster fallback) → animated splash → hero. */
 export const Default = {
     name: 'Default',
     render: () => <LandingPage {...herdHrefs()} />,

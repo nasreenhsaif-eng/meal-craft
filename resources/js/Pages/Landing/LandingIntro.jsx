@@ -7,8 +7,23 @@ import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
  */
 export const LANDING_INTRO_VIDEO_SRC = '/videos/landing/intro.mp4';
 export const LANDING_INTRO_POSTER_SRC = '/images/landing/kitchen-hero.jpg';
+export const LANDING_INTRO_PLAYBACK_RATE = 2;
 
 const VIDEO_ERROR_FALLBACK_MS = 2800;
+
+/**
+ * HTML video ignores a `playbackRate` JSX attribute; set the DOM property.
+ *
+ * @param {EventTarget | null} video
+ */
+function applyIntroPlaybackRate(video) {
+    if (!(video instanceof HTMLVideoElement)) {
+        return;
+    }
+
+    video.defaultPlaybackRate = LANDING_INTRO_PLAYBACK_RATE;
+    video.playbackRate = LANDING_INTRO_PLAYBACK_RATE;
+}
 
 /**
  * @param {unknown} stage
@@ -116,6 +131,10 @@ export default function LandingIntro({ onComplete, initialStage = 'video' }) {
                 muted
                 playsInline
                 preload="auto"
+                data-playback-rate={LANDING_INTRO_PLAYBACK_RATE}
+                ref={applyIntroPlaybackRate}
+                onLoadedMetadata={(event) => applyIntroPlaybackRate(event.currentTarget)}
+                onPlay={(event) => applyIntroPlaybackRate(event.currentTarget)}
                 onEnded={() => setStage('logo')}
                 onError={() => {
                     window.setTimeout(() => {
