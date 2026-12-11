@@ -1,0 +1,8 @@
+---
+description: Always work on a feature or fix branch; never commit application changes to main
+alwaysApply: true
+---
+
+# Git branch workflow
+
+Before editing any application code, database seeders, or configuration files, always verify the current git branch. Never commit directly to `main`. Create and switch to a descriptive feature or fix branch (`feature/<short-name>` or `fix/<short-name>`) first, commit changes to that branch, push it to `origin`, and let the user review and merge via Pull Request on GitHub.
