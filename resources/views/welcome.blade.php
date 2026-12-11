@@ -14,7 +14,7 @@
 </head>
 <body class="min-h-screen w-full overflow-x-clip bg-white antialiased">
     <script id="mc-auth-welcome-config" type="application/json">@json($welcomeConfig)</script>
-    <div id="mc-auth-welcome-root" class="min-h-screen w-full"></div>
+    <div id="mc-auth-welcome-root" class="min-h-screen w-full min-w-0 max-w-full"></div>
     @fluxScripts
 </body>
 </html>
