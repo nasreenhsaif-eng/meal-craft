@@ -1458,7 +1458,7 @@ export function MealSlotCarousel({
             ) : null}
 
             <div
-                className={`relative mx-auto flex w-full max-w-full flex-col items-center justify-center overflow-y-visible [-webkit-overflow-scrolling:touch] max-md:overflow-x-clip md:overflow-x-visible ${deckOnly ? 'mt-0 min-h-[calc(280px+4.5rem)] px-0 py-0' : 'mt-0.5 min-h-[calc(280px+5.5rem)] px-0 py-1 md:px-0'}`}
+                className={`relative mx-auto flex w-full max-w-full flex-col items-center justify-center overflow-x-clip overflow-y-visible [-webkit-overflow-scrolling:touch] ${deckOnly ? 'mt-0 min-h-[calc(280px+4.5rem)] px-0 py-0' : 'mt-0.5 min-h-[calc(280px+5.5rem)] px-0 py-1 md:px-0'}`}
                 data-consultation-deck=""
             >
                 {cards.length === 0 ? (
@@ -1498,7 +1498,7 @@ export function MealSlotCarousel({
                                 title=""
                                 meals={cards}
                                 deckScopeKey={deckScopeKey}
-                                forceRibbon={deckOnly || cards.length > 0}
+                                forceRibbon={deckOnly}
                                 focusIndex={focusIndex}
                                 getKey={(m) => /** @type {ConsultationMeal} */ (m).id}
                                 renderCard={(m, _idx, { isFront, deckLayout }) => {
