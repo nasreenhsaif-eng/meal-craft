@@ -129,7 +129,7 @@ it('rejects swapping a slot when the meal category does not match', function () 
     $service = app(MealPlanService::class);
 
     $service->updateSlotMeal($plan, 1, MealPlanSlotType::Breakfast, 1, false, $soupMeal->id);
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('auto-fills a weekly structured plan for seven days', function () {
     foreach (RecipeCategory::cases() as $category) {

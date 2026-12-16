@@ -5,7 +5,7 @@ namespace App\Services;
 /**
  * Outcome of {@see MealPlanService::autoFillFourWeekPlan()}.
  */
-readonly final class FourWeekAutoFillResult
+final readonly class FourWeekAutoFillResult
 {
     /**
      * @param  array<string, float>|null  $optionADailyAverages  Keys: calories, protein, carbs, fat (daily averages for path A)

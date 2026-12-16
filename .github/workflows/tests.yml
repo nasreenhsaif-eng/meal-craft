@@ -14,14 +14,17 @@ on:
       - master
       - workos
 
+# One in-flight run per branch. A new push cancels the previous run
+# instead of stacking jobs that all claim the same GitHub environment.
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
-    environment: Testing
-    strategy:
-      matrix:
-        php-version: ['8.3', '8.4', '8.5']
-
+    # Do not set `environment:`. That key creates a GitHub deployment.
+    # A PHP matrix plus the linter job were all deploying to Testing at once.
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -29,14 +32,15 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: ${{ matrix.php-version }}
+          php-version: '8.4'
           tools: composer:v2
-          coverage: xdebug
+          coverage: none
 
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
           node-version: '22'
+          cache: npm
 
       - name: Install Node Dependencies
         run: npm i
@@ -57,4 +61,4 @@ jobs:
         run: npm run build
 
       - name: Run Tests
-        run: ./vendor/bin/pest
+        run: php artisan test --compact

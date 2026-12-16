@@ -2,10 +2,11 @@
 
 use App\Models\FdcFoodIndex;
 use App\Models\User;
-use Livewire\Livewire;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Exceptions\MethodNotFoundException;
+use Livewire\Livewire;
 
-uses(\Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 test('fdc import command upserts rows from csv', function () {
     $path = tempnam(sys_get_temp_dir(), 'fdc_csv_');

@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\FdcFoodIndexFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class FdcFoodIndex extends Model
 {
-    /** @use HasFactory<\Database\Factories\FdcFoodIndexFactory> */
+    /** @use HasFactory<FdcFoodIndexFactory> */
     use HasFactory;
 
     protected $fillable = [

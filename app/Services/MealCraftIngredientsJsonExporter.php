@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\Console\Commands\EnrichMealCraftIngredientsJsonCommand;
 use App\Models\Ingredient;
 use Illuminate\Support\Facades\File;
 use JsonException;
 
 /**
- * Exports the ingredient library to {@see storage_path('app/Enriched_Meal_Craft_Ingredients.json')} (same shape as {@see \App\Console\Commands\EnrichMealCraftIngredientsJsonCommand}).
+ * Exports the ingredient library to {@see storage_path('app/Enriched_Meal_Craft_Ingredients.json')} (same shape as {@see EnrichMealCraftIngredientsJsonCommand}).
  */
 final class MealCraftIngredientsJsonExporter
 {

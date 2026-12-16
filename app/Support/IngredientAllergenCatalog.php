@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Ingredient;
+
 /**
- * Canonical common-allergen keys stored on {@see \App\Models\Ingredient::$common_allergens}
+ * Canonical common-allergen keys stored on {@see Ingredient::$common_allergens}
  * and surfaced as human-readable safety tags on meals.
  */
 final class IngredientAllergenCatalog
