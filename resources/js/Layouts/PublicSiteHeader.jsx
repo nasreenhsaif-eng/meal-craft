@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import MealCraftLogo from '../Components/Atoms/Logo/MealCraftLogo.jsx';
+import { IconClose, IconMenu, IconPerson } from '../Components/Atoms/SvgIcons.jsx';
+import {
+    PUBLIC_NAV,
+    PUBLIC_SITE_SHELL,
+    isPublicNavActive,
+    resolvePublicNavHref,
+} from './publicSiteNav.js';
+
+/**
+ * @param {object} props
+ * @param {'landing' | 'page'} [props.variant]
+ * @param {string} [props.loginHref]
+ * @param {string} [props.shopHref]
+ * @param {string} [props.scannerHref]
+ * @param {string} [props.activeHref]
+ * @param {string} [props.pathname]
+ * @param {(href: string) => void} [props.onNavigateHash]
+ */
+export default function PublicSiteHeader({
+    variant = 'page',
+    loginHref = '/login',
+    shopHref = '/shop',
+    scannerHref = '/shop/scanner',
+    activeHref = '#top',
+    pathname = typeof window === 'undefined' ? '' : window.location.pathname,
+    onNavigateHash,
+}) {
+    const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+    useEffect(() => {
+        if (!mobileNavOpen) {
+            return undefined;
+        }
+
+        const onKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setMobileNavOpen(false);
+            }
+        };
+
+        const onResize = () => {
+            if (window.matchMedia('(min-width: 768px)').matches) {
+                setMobileNavOpen(false);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('resize', onResize);
+
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('resize', onResize);
+        };
+    }, [mobileNavOpen]);
+
+    /**
+     * @param {typeof PUBLIC_NAV[number]} item
+     */
+    function itemHref(item) {
+        if (item.id === 'shop') {
+            return shopHref;
+        }
+
+        if (item.id === 'scanner') {
+            return scannerHref;
+        }
+
+        return resolvePublicNavHref(item, { variant });
+    }
+
+    /**
+     * @param {typeof PUBLIC_NAV[number]} item
+     */
+    function itemIsPageLink(item) {
+        return Boolean(item.path) || variant === 'page';
+    }
+
+    /**
+     * @param {typeof PUBLIC_NAV[number]} item
+     * @param {'desktop' | 'mobile'} layout
+     */
+    function navItemClassName(item, layout) {
+        const isActive = isPublicNavActive(item, { variant, pathname, activeHash: activeHref });
+
+        if (layout === 'mobile') {
+            return [
+                'w-full py-3 text-left font-montserrat text-base transition-colors',
+                isActive ? 'font-semibold text-[#6E8C47]' : 'font-medium text-body hover:text-heading',
+            ].join(' ');
+        }
+
+        return [
+            'font-montserrat text-sm transition-colors',
+            isActive ? 'font-semibold text-[#6E8C47]' : 'font-normal text-body hover:text-heading',
+        ].join(' ');
+    }
+
+    /**
+     * @param {typeof PUBLIC_NAV[number]} item
+     */
+    function handleHashClick(item) {
+        setMobileNavOpen(false);
+        onNavigateHash?.(item.hash ?? '#top');
+    }
+
+    return (
+        <header
+            data-landing-header
+            className="sticky top-0 z-20 overflow-x-clip border-b border-border-light bg-white/95 backdrop-blur-sm"
+        >
+            <div className={`${PUBLIC_SITE_SHELL} flex items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-5 sm:py-2.5`}>
+                {variant === 'landing' ? (
+                    <a
+                        href="#top"
+                        className="inline-flex min-w-0 max-w-[min(10.5rem,calc(100vw-9rem))] items-center"
+                        aria-label="Meal Craft home"
+                        onClick={(event) => {
+                            event.preventDefault();
+                            handleHashClick({ id: 'home', hash: '#top', label: 'Home' });
+                        }}
+                    >
+                        <MealCraftLogo variant="minimal" width="100%" alt="" className="h-auto w-full" />
+                    </a>
+                ) : (
+                    <a
+                        href="/"
+                        className="inline-flex min-w-0 max-w-[min(10.5rem,calc(100vw-9rem))] items-center"
+                        aria-label="Meal Craft home"
+                    >
+                        <MealCraftLogo variant="minimal" width="100%" alt="" className="h-auto w-full" />
+                    </a>
+                )}
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                    <nav aria-label="Primary" className="hidden items-center gap-4 md:flex lg:gap-6">
+                        {PUBLIC_NAV.map((item) => {
+                            if (itemIsPageLink(item)) {
+                                return (
+                                    <a
+                                        key={item.id}
+                                        href={itemHref(item)}
+                                        className={navItemClassName(item, 'desktop')}
+                                    >
+                                        {item.label}
+                                    </a>
+                                );
+                            }
+
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => handleHashClick(item)}
+                                    aria-current={isPublicNavActive(item, { variant, pathname, activeHash: activeHref }) ? 'true' : undefined}
+                                    className={navItemClassName(item, 'desktop')}
+                                >
+                                    {item.label}
+                                </button>
+                            );
+                        })}
+                    </nav>
+                    <a
+                        href={loginHref}
+                        aria-label="Log in"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2"
+                    >
+                        <IconPerson />
+                    </a>
+                    <button
+                        type="button"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2 md:hidden"
+                        aria-expanded={mobileNavOpen}
+                        aria-controls="public-mobile-nav"
+                        onClick={() => setMobileNavOpen((open) => !open)}
+                    >
+                        {mobileNavOpen ? <IconClose /> : <IconMenu />}
+                        <span className="sr-only">{mobileNavOpen ? 'Close menu' : 'Open menu'}</span>
+                    </button>
+                </div>
+            </div>
+
+            {mobileNavOpen ? (
+                <nav
+                    id="public-mobile-nav"
+                    aria-label="Primary mobile"
+                    className="border-t border-border-light bg-white md:hidden"
+                >
+                    <ul className={`${PUBLIC_SITE_SHELL} flex flex-col px-4 py-2 sm:px-5`}>
+                        {PUBLIC_NAV.map((item) => (
+                            <li key={item.id}>
+                                {itemIsPageLink(item) ? (
+                                    <a href={itemHref(item)} className={navItemClassName(item, 'mobile')}>
+                                        {item.label}
+                                    </a>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleHashClick(item)}
+                                        aria-current={isPublicNavActive(item, { variant, pathname, activeHash: activeHref }) ? 'true' : undefined}
+                                        className={navItemClassName(item, 'mobile')}
+                                    >
+                                        {item.label}
+                                    </button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            ) : null}
+        </header>
+    );
+}

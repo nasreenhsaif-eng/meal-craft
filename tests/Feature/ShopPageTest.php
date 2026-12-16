@@ -12,8 +12,14 @@ test('guests can view the public shop without logging in', function () {
             ->component('Shop/Index')
             ->has('guides', 1)
             ->has('products', 3)
+            ->has('categories', 5)
             ->where('selectedRegion', 'GLOBAL')
             ->where('selectedCategory', 'ingredients')
+            ->where('categories.0.label', 'Pantry & Ingredients')
+            ->where('categories.1.label', 'Clean Supplements')
+            ->where('categories.2.label', 'Non-Plastic Kitchenware')
+            ->where('categories.3.label', 'Natural Textiles')
+            ->where('categories.4.label', 'Clean Beauty & Scents')
             ->where('guides.0.slug', 'whole-food-pantry-guide'));
 });
 
