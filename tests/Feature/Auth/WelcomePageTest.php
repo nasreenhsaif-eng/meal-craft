@@ -57,6 +57,7 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
         ->toContain('#2F4C9B')
         ->toContain('grid-cols-1')
         ->toContain('lg:grid-cols-[1.15fr_0.85fr]')
+        ->toContain('lg:justify-start')
         ->toContain('lg:justify-end')
         ->toContain('vertical-marketing')
         ->toContain('w-full min-w-0 max-w-[min(25rem,100%)]')

@@ -86,7 +86,7 @@ const PLANS = [
 
 const SECTION_PAD = 'px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28';
 const SHELL = PUBLIC_SITE_SHELL;
-const HERO_CTA_CLASS = 'w-full min-w-0 max-w-[min(20rem,100%)] sm:w-auto';
+const HERO_CTA_CLASS = 'mx-auto w-full min-w-0 max-w-[min(20rem,100%)] lg:mx-0 lg:w-auto';
 const CONTACT_CTA_CLASS =
     'h-auto min-h-[50px] w-full max-w-full whitespace-normal px-4 py-3 text-[13px] leading-snug tracking-wide sm:w-auto sm:max-w-none sm:px-6 sm:text-[16px] sm:tracking-wider';
 
@@ -161,7 +161,7 @@ export default function LandingPage({
                             Create personalized anti-inflammatory meal plans from whole foods with our clean food
                             philosophy and zero tolerance for harmful additives.
                         </p>
-                        <div className="mt-8 flex w-full min-w-0 sm:mt-10">
+                        <div className="mt-8 flex w-full min-w-0 justify-center sm:mt-10 lg:justify-start">
                             <Button
                                 label="Get Started"
                                 variant="primary"
@@ -178,11 +178,11 @@ export default function LandingPage({
                         </div>
                     </div>
                     <div className="flex w-full min-w-0 justify-center lg:justify-end">
-                        <div className="w-full min-w-0 max-w-[min(25rem,100%)]">
+                        <div className="flex w-full min-w-0 max-w-[min(25rem,100%)] justify-center lg:justify-end">
                             <MealCraftLogo
                                 variant="vertical-marketing"
-                                width="100%"
-                                className="h-auto w-full max-w-full"
+                                width={400}
+                                className="h-auto max-w-full"
                                 alt="Meal Craft"
                             />
                         </div>
