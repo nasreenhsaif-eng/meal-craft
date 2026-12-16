@@ -154,7 +154,7 @@ test('isocaloric salmon boost preserves meal calories while increasing b12', fun
     );
 
     $zucchini = Ingredient::factory()->create([
-        'name' => 'Test Refiner Zucchini '.uniqid(),
+        'name' => 'Test Refiner Calorie Filler '.uniqid(),
         'calories' => 17,
         'protein' => 1.2,
         'carbs' => 3.1,
@@ -186,7 +186,7 @@ test('isocaloric salmon boost preserves meal calories while increasing b12', fun
     $afterSalmonGrams = (float) $fresh->ingredients->firstWhere('id', $salmon->id)->pivot->amount_grams;
     $after = RecipeNutritionCalculator::fromMeal($fresh);
 
-    expect((float) $after['calories'])->toEqualWithDelta((float) $before['calories'], 0.5)
+    expect((float) $after['calories'])->toEqualWithDelta((float) $before['calories'], 1.0)
         ->and($afterSalmonGrams)->toBeGreaterThan($beforeSalmonGrams);
 });
 

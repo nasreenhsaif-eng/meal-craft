@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Support\MealLibraryEditGuard;
+use App\Support\MealLibraryRefinerOverrides;
 use App\Support\WholeFoodDietPolicy;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -14,6 +15,14 @@ use InvalidArgumentException;
  */
 final class BalancedEggBreakfastRecipeRefiner
 {
+    /**
+     * @return list<string>
+     */
+    public static function refinedMealNames(): array
+    {
+        return array_keys((new self)->recipeDefinitions());
+    }
+
     /**
      * @return list<string>
      */
@@ -105,7 +114,7 @@ final class BalancedEggBreakfastRecipeRefiner
     {
         $tags = array_merge(WholeFoodDietPolicy::REQUIRED_MEAL_DIET_TAGS, ['Vegetarian']);
 
-        return [
+        $definitions = [
             'Deconstructed Shakshuka Skillet' => [
                 'ingredients' => [
                     'Egg' => 110,
@@ -193,5 +202,7 @@ final class BalancedEggBreakfastRecipeRefiner
                 'diet_tags' => $tags,
             ],
         ];
+
+        return MealLibraryRefinerOverrides::mergeRecipeDefinitionMap($definitions);
     }
 }

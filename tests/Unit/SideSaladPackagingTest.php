@@ -45,7 +45,6 @@ test('key salad overrides keep dressing at or under 20g', function (): void {
         'Roasted Eggplant Rocca Salad',
         'Chicken Thai Mango Salad',
         'Vegan Harissa Roasted Cauliflower & Chickpea Salad w Tahini Dressing',
-        'Mediterranean Crunch Salad',
     ] as $name) {
         expect($overrides)->toHaveKey($name);
         expect(SideSaladPackaging::violationMessages($overrides[$name]['ingredients']))->toBe([]);

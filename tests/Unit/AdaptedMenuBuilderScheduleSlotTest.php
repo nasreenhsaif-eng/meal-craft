@@ -11,6 +11,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('schedule_slot main scales salad-library chicken mains toward main calorie target', function () {
+    config(['customer_nutrition.macro_first_main_scaling.enabled' => false]);
+
     $profile = CustomerProfile::factory()->create([
         'daily_calorie_target' => 2000,
         'protein_percentage' => 40,

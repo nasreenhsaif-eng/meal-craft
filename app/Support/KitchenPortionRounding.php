@@ -186,6 +186,10 @@ final class KitchenPortionRounding
      */
     public static function isWoodyFreshHerb(Ingredient $ingredient): bool
     {
+        if (StandardMeatPortion::isPrimaryMeatIngredient($ingredient->name)) {
+            return false;
+        }
+
         $name = strtolower(trim($ingredient->name));
 
         foreach (['rosemary', 'thyme', 'oregano', 'sage', 'bay leaf', 'bay leaves', 'tarragon'] as $needle) {
