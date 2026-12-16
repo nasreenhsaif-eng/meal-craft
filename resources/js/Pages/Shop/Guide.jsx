@@ -1,8 +1,7 @@
-import { Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import ProductDetailDrawer from '../../Components/Shop/ProductDetailDrawer.jsx';
 import { readStoredShopRegion, writeStoredShopRegion } from '../../Components/Shop/shopRegion.js';
-import ShopPublicShell from '../../Layouts/ShopPublicShell.jsx';
+import PublicSiteLayout from '../../Layouts/PublicSiteLayout.jsx';
 
 /**
  * @param {object} props
@@ -27,16 +26,13 @@ export default function ShopGuide({
     }, [selectedRegion]);
 
     return (
-        <ShopPublicShell shopUrl={shopUrl}>
-            <Link href={shopUrl} className="font-montserrat text-sm font-semibold text-[#6E8C47] hover:underline">
-                Back to shop
-            </Link>
-            <article className="mt-4 rounded-[16px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-8">
+            <article className="flex flex-col gap-3">
                 <p className="font-montserrat text-xs font-semibold uppercase tracking-[0.16em] text-[#8F55A8]">
                     {String(guide.pillar ?? '').replace('_', ' ')}
                 </p>
-                <h1 className="mt-2 font-montserrat text-3xl font-semibold tracking-tight text-heading">{guide.title}</h1>
-                <p className="mt-3 font-body text-base leading-relaxed text-body">{guide.summary}</p>
+                <h1 className="font-montserrat text-3xl font-semibold tracking-tight text-heading">{guide.title}</h1>
+                <p className="font-body text-base leading-relaxed text-body">{guide.summary}</p>
 
                 <label className="mt-5 flex max-w-xs flex-col gap-1 font-montserrat text-xs font-semibold uppercase tracking-[0.12em] text-body">
                     Region
@@ -118,6 +114,8 @@ export default function ShopGuide({
                 region={region}
                 onClose={() => setActiveProduct(null)}
             />
-        </ShopPublicShell>
+        </div>
     );
 }
+
+ShopGuide.layout = PublicSiteLayout;

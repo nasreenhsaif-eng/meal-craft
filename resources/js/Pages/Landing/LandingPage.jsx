@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
-import LandingIntro from './LandingIntro.jsx';
 import {
     IconCalendar,
     IconCheckCircle,
-    IconClose,
     IconHeart,
-    IconMenu,
-    IconPerson,
     IconShield,
     IconTag,
 } from '../../Components/Atoms/SvgIcons.jsx';
@@ -18,15 +14,10 @@ import {
     IconKetobiotic,
     IconSickleCellWarrior,
 } from '../../Components/Molecules/Onboarding/DietProtocolIcons.jsx';
-
-const NAV = [
-    { href: '#top', label: 'Home' },
-    { href: '#meal-plans', label: 'Meal Plans' },
-    { href: '#journey', label: 'My Journey' },
-    { href: '#blog', label: 'Blog' },
-    { href: '#philosophy', label: 'Philosophy' },
-    { href: '#contact', label: 'Contact' },
-];
+import PublicSiteFooter from '../../Layouts/PublicSiteFooter.jsx';
+import PublicSiteHeader from '../../Layouts/PublicSiteHeader.jsx';
+import { PUBLIC_SITE_SHELL, scrollToSection } from '../../Layouts/publicSiteNav.js';
+import LandingIntro from './LandingIntro.jsx';
 
 const SMART_KITCHEN = [
     {
@@ -95,48 +86,10 @@ const PLANS = [
 ];
 
 const SECTION_PAD = 'px-4 py-12 sm:px-6 sm:py-20 lg:px-10 lg:py-28';
-const SHELL = 'mx-auto w-full min-w-0 max-w-[1100px]';
+const SHELL = PUBLIC_SITE_SHELL;
 const HERO_CTA_CLASS = 'mx-auto w-full min-w-0 max-w-[min(20rem,100%)]';
 const CONTACT_CTA_CLASS =
     'h-auto min-h-[50px] w-full max-w-full whitespace-normal px-4 py-3 text-[13px] leading-snug tracking-wide sm:w-auto sm:max-w-none sm:px-6 sm:text-[16px] sm:tracking-wider';
-
-/**
- * Blog shares the My Journey story block until a dedicated blog page exists.
- *
- * @param {string} href
- */
-function resolveScrollHref(href) {
-    return href === '#blog' ? '#journey' : href;
-}
-
-/**
- * Scroll so the section top clears the sticky landing header.
- *
- * @param {string} href
- */
-function scrollToSection(href) {
-    const scrollHref = resolveScrollHref(href);
-
-    if (scrollHref === '#top') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        return;
-    }
-
-    const target = document.querySelector(scrollHref);
-
-    if (!(target instanceof HTMLElement)) {
-        return;
-    }
-
-    const header = document.querySelector('[data-landing-header]');
-    const headerHeight =
-        header instanceof HTMLElement ? header.getBoundingClientRect().height : 72;
-    const gap = 16;
-    const top = window.scrollY + target.getBoundingClientRect().top - headerHeight - gap;
-
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-}
 
 const SMART_KITCHEN_GLYPHS = {
     calendar: IconCalendar,
@@ -160,6 +113,8 @@ function SmartKitchenGlyph({ name }) {
  * @param {{
  *   loginHref?: string;
  *   joinHref?: string;
+ *   shopHref?: string;
+ *   scannerHref?: string;
  *   onStartNow?: () => void;
  *   introStage?: 'video' | 'logo' | 'hero';
  * }} props
@@ -167,69 +122,22 @@ function SmartKitchenGlyph({ name }) {
 export default function LandingPage({
     loginHref = '/login',
     joinHref = '/join',
+    shopHref = '/shop',
+    scannerHref = '/shop/scanner',
     onStartNow,
     introStage = 'video',
 }) {
-    const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [activeHref, setActiveHref] = useState('#top');
     const [introDone, setIntroDone] = useState(introStage === 'hero');
-
-    useEffect(() => {
-        if (!mobileNavOpen) {
-            return undefined;
-        }
-
-        const onKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setMobileNavOpen(false);
-            }
-        };
-
-        const onResize = () => {
-            if (window.matchMedia('(min-width: 768px)').matches) {
-                setMobileNavOpen(false);
-            }
-        };
-
-        window.addEventListener('keydown', onKeyDown);
-        window.addEventListener('resize', onResize);
-
-        return () => {
-            window.removeEventListener('keydown', onKeyDown);
-            window.removeEventListener('resize', onResize);
-        };
-    }, [mobileNavOpen]);
 
     /**
      * @param {string} href
      */
     function goToSection(href) {
         setActiveHref(href);
-        setMobileNavOpen(false);
-        // Wait for the hamburger panel to collapse so header height is correct.
         window.requestAnimationFrame(() => {
             window.setTimeout(() => scrollToSection(href), 50);
         });
-    }
-
-    /**
-     * @param {string} href
-     * @param {'desktop' | 'mobile'} layout
-     */
-    function navItemClassName(href, layout) {
-        const isActive = activeHref === href;
-
-        if (layout === 'mobile') {
-            return [
-                'w-full py-3 text-left font-montserrat text-base transition-colors',
-                isActive ? 'font-semibold text-[#6E8C47]' : 'font-medium text-body hover:text-heading',
-            ].join(' ');
-        }
-
-        return [
-            'font-montserrat text-sm transition-colors',
-            isActive ? 'font-semibold text-[#6E8C47]' : 'font-normal text-body hover:text-heading',
-        ].join(' ');
     }
 
     return (
@@ -237,82 +145,14 @@ export default function LandingPage({
             {introDone ? null : (
                 <LandingIntro initialStage={introStage} onComplete={() => setIntroDone(true)} />
             )}
-            <header
-                data-landing-header
-                className="sticky top-0 z-20 overflow-x-clip border-b border-border-light bg-white/95 backdrop-blur-sm"
-            >
-                <div className={`${SHELL} flex items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-5 sm:py-2.5`}>
-                    <a
-                        href="#top"
-                        className="inline-flex min-w-0 max-w-[min(10.5rem,calc(100vw-9rem))] items-center"
-                        aria-label="Meal Craft home"
-                        onClick={(event) => {
-                            event.preventDefault();
-                            goToSection('#top');
-                        }}
-                    >
-                        <MealCraftLogo variant="minimal" width="100%" alt="" className="h-auto w-full" />
-                    </a>
-                    <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                        <nav
-                            aria-label="Landing"
-                            className="hidden items-center gap-6 md:flex"
-                        >
-                            {NAV.map((item) => (
-                                <button
-                                    key={item.href}
-                                    type="button"
-                                    onClick={() => goToSection(item.href)}
-                                    aria-current={activeHref === item.href ? 'true' : undefined}
-                                    className={navItemClassName(item.href, 'desktop')}
-                                >
-                                    {item.label}
-                                </button>
-                            ))}
-                        </nav>
-                        <a
-                            href={loginHref}
-                            aria-label="Log in"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2"
-                        >
-                            <IconPerson />
-                        </a>
-                        <button
-                            type="button"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2 md:hidden"
-                            aria-expanded={mobileNavOpen}
-                            aria-controls="landing-mobile-nav"
-                            onClick={() => setMobileNavOpen((open) => !open)}
-                        >
-                            {mobileNavOpen ? <IconClose /> : <IconMenu />}
-                            <span className="sr-only">{mobileNavOpen ? 'Close menu' : 'Open menu'}</span>
-                        </button>
-                    </div>
-                </div>
-
-                {mobileNavOpen ? (
-                    <nav
-                        id="landing-mobile-nav"
-                        aria-label="Landing mobile"
-                        className="border-t border-border-light bg-white md:hidden"
-                    >
-                        <ul className={`${SHELL} flex flex-col px-4 py-2 sm:px-5`}>
-                            {NAV.map((item) => (
-                                <li key={item.href}>
-                                    <button
-                                        type="button"
-                                        onClick={() => goToSection(item.href)}
-                                        aria-current={activeHref === item.href ? 'true' : undefined}
-                                        className={navItemClassName(item.href, 'mobile')}
-                                    >
-                                        {item.label}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-                ) : null}
-            </header>
+            <PublicSiteHeader
+                variant="landing"
+                loginHref={loginHref}
+                shopHref={shopHref}
+                scannerHref={scannerHref}
+                activeHref={activeHref}
+                onNavigateHash={goToSection}
+            />
 
             <section
                 aria-label="Hero"
@@ -567,58 +407,7 @@ export default function LandingPage({
                 </div>
             </section>
 
-            <footer className="bg-surface-dark px-4 py-12 text-white sm:px-5 sm:py-16">
-                <div className={`${SHELL} grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]`}>
-                    <div className="min-w-0">
-                        <div className="w-full max-w-[10rem]">
-                            <MealCraftLogo
-                                variant="vertical-marketing"
-                                width="100%"
-                                alt="Meal Craft"
-                                className="h-auto w-full max-w-full"
-                            />
-                        </div>
-                    </div>
-                    <div className="min-w-0">
-                        <h2 className="font-montserrat text-base font-bold">Meal Plans</h2>
-                        <ul className="mt-4 space-y-2 text-sm text-white/70">
-                            {PLANS.map((plan) => (
-                                <li key={plan.name}>
-                                    <button type="button" onClick={() => scrollToSection('#meal-plans')} className="hover:text-white">
-                                        {plan.name}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className="min-w-0">
-                        <h2 className="font-montserrat text-base font-bold">Company</h2>
-                        <ul className="mt-4 space-y-2 text-sm text-white/70">
-                            <li><button type="button" onClick={() => scrollToSection('#philosophy')} className="hover:text-white">Philosophy</button></li>
-                            <li>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setActiveHref('#blog');
-                                        scrollToSection('#blog');
-                                    }}
-                                    className="hover:text-white"
-                                >
-                                    Blog
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" onClick={() => scrollToSection('#contact')} className="hover:text-white">
-                                    Contact
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <p className="mx-auto mt-12 max-w-[1100px] border-t border-white/10 px-1 pt-6 text-center text-xs leading-relaxed text-white/50 sm:text-sm">
-                    © 2026 Meal Craft. All rights reserved. | Zero tolerance for harmful additives.
-                </p>
-            </footer>
+            <PublicSiteFooter variant="landing" onNavigateHash={goToSection} />
         </div>
     );
 }

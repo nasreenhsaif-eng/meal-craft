@@ -1,4 +1,3 @@
-import { Link } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import LiveCameraScanner from '../../Components/Shop/LiveCameraScanner.jsx';
 import ProductDetailDrawer from '../../Components/Shop/ProductDetailDrawer.jsx';
@@ -8,7 +7,7 @@ import {
     MOBILE_UPLOAD_VISIBILITY_CLASS,
 } from '../../Components/Shop/scannerCamera.js';
 import { readStoredShopRegion, writeStoredShopRegion } from '../../Components/Shop/shopRegion.js';
-import ShopPublicShell from '../../Layouts/ShopPublicShell.jsx';
+import PublicSiteLayout from '../../Layouts/PublicSiteLayout.jsx';
 import { resolveCsrfToken, resolveXsrfHeaderToken } from '../../lib/csrfToken.js';
 
 const VERDICT_STYLES = {
@@ -185,22 +184,20 @@ export default function ShopScanner({
     };
 
     return (
-        <ShopPublicShell shopUrl={shopUrl}>
-            <Link href={shopUrl} className="font-montserrat text-sm font-semibold text-[#6E8C47] hover:underline">
-                Back to shop
-            </Link>
-            <div className="mt-4 rounded-[16px] border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-3">
                 <p className="font-montserrat text-xs font-semibold uppercase tracking-[0.16em] text-[#8F55A8]">
                     AI toxicity scanner
                 </p>
-                <h1 className="mt-2 font-montserrat text-3xl font-semibold tracking-tight text-heading">
+                <h1 className="font-montserrat text-3xl font-semibold tracking-tight text-heading">
                     Scan a label or barcode
                 </h1>
-                <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-body">
+                <p className="max-w-2xl font-body text-sm leading-relaxed text-body">
                     On a phone, start the rear camera to scan a barcode or capture a label — or upload a photo /
                     type a barcode. On desktop, upload a photo or enter a barcode. Live camera stays off until you
                     tap start, and it never runs on desktop.
                 </p>
+            </div>
 
                 <label className="mt-6 flex max-w-xs flex-col gap-1 font-montserrat text-xs font-semibold uppercase tracking-[0.12em] text-body">
                     Region
@@ -320,13 +317,14 @@ export default function ShopScanner({
                         ) : null}
                     </section>
                 ) : null}
-            </div>
 
             <ProductDetailDrawer
                 product={activeProduct}
                 region={region}
                 onClose={() => setActiveProduct(null)}
             />
-        </ShopPublicShell>
+        </div>
     );
 }
+
+ShopScanner.layout = PublicSiteLayout;
