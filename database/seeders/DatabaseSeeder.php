@@ -29,5 +29,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call(MenuDevelopmentSeeder::class);
         $this->call(PartnerKitchenPriceSeeder::class);
+        $this->call(ShopAndScannerSeeder::class);
     }
 }

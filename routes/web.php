@@ -32,10 +32,19 @@ use App\Http\Controllers\Customer\CustomerAppController;
 use App\Http\Controllers\Customer\OnboardingController;
 use App\Http\Controllers\MealLibraryCsvExportController;
 use App\Http\Controllers\MealLibraryCsvImportController as JsonMealLibraryCsvImportController;
+use App\Http\Controllers\ScannerController;
+use App\Http\Controllers\ShopController;
 use App\Models\Meal;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'show'])->name('home');
+
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/shop/scanner', [ShopController::class, 'scanner'])->name('shop.scanner');
+Route::get('/shop/guides/{slug}', [ShopController::class, 'showGuide'])->name('shop.guides.show');
+Route::post('/api/scanner/analyze', [ScannerController::class, 'analyze'])
+    ->middleware('throttle:20,1')
+    ->name('api.scanner.analyze');
 
 Route::get('/welcome', function () {
     return redirect()->route('home');
