@@ -48,6 +48,7 @@ final class CustomerCraftPlanPresentationService
 
     public function __construct(
         private MealLibraryController $mealLibrary,
+        private ShopCleanPickMatcher $cleanPickMatcher,
     ) {}
 
     /**
@@ -251,10 +252,12 @@ final class CustomerCraftPlanPresentationService
                     continue;
                 }
 
-                $categories[$categoryKey][] = $this->mealLibrary->applyAdaptedToMealRow(
-                    $this->mealLibrary->presentMealRowForUi($meal),
-                    $adapted,
-                    $meal,
+                $categories[$categoryKey][] = $this->cleanPickMatcher->attachToMealRow(
+                    $this->mealLibrary->applyAdaptedToMealRow(
+                        $this->mealLibrary->presentMealRowForUi($meal),
+                        $adapted,
+                        $meal,
+                    ),
                 );
             }
         }
@@ -429,7 +432,9 @@ final class CustomerCraftPlanPresentationService
                 continue;
             }
 
-            $categories[$categoryKey][] = $this->mealLibrary->presentMealRowForUi($row->meal);
+            $categories[$categoryKey][] = $this->cleanPickMatcher->attachToMealRow(
+                $this->mealLibrary->presentMealRowForUi($row->meal),
+            );
         }
 
         return $categories;

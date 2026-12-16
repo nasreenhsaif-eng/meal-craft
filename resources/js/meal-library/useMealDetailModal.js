@@ -45,6 +45,10 @@ export function mergeDetailViews(initial, fromApi) {
             Array.isArray(initial.ingredientSections) && initial.ingredientSections.length > 0
                 ? initial.ingredientSections
                 : fromApi.ingredientSections,
+        ingredientItems:
+            Array.isArray(initial.ingredientItems) && initial.ingredientItems.length > 0
+                ? initial.ingredientItems
+                : fromApi.ingredientItems,
     };
 }
 

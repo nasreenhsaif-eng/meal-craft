@@ -10,6 +10,8 @@ import {
 import { mealInstructionStepsForDisplay } from '../../../meal-library/mealInstructionsDisplay.ts';
 import { G6PD_HIGHLIGHT_BADGE } from '../../../meal-library/mealSafetyAndSickle.ts';
 import ShoppingIngredientChecklist from './ShoppingIngredientChecklist.jsx';
+import ProductDetailDrawer from '../../Shop/ProductDetailDrawer.jsx';
+import { readStoredShopRegion } from '../../Shop/shopRegion.js';
 
 /**
  * @param {{ className?: string; filled?: boolean }} props
@@ -40,7 +42,12 @@ function HeartIcon({ className = '', filled = false }) {
  */
 export default function CookMealCard({ meal, shoppingList, onToggleIngredient, favourited, onToggleFavourite }) {
     const [recipeOpen, setRecipeOpen] = useState(false);
+    const [cleanPickProduct, setCleanPickProduct] = useState(null);
+    const shopRegion = readStoredShopRegion('GLOBAL');
     const detailView = meal.detailView ?? {};
+    const cleanPickItems = Array.isArray(detailView.ingredientItems)
+        ? detailView.ingredientItems.filter((item) => item && typeof item === 'object' && item.cleanPick)
+        : [];
     const mealBlurb = String(detailView.shortDescription || detailView.description || '').trim();
     const scBadges = (meal.sickleCellHighlights ?? []).filter((badge) => badge !== G6PD_HIGHLIGHT_BADGE);
     const shoppingRows = useMemo(() => {
@@ -172,6 +179,21 @@ export default function CookMealCard({ meal, shoppingList, onToggleIngredient, f
                         <p className="mt-2 font-body text-xs text-[#6B7280]">
                             Check an ingredient to add it to your shopping list in My Tools.
                         </p>
+                        {cleanPickItems.length > 0 ? (
+                            <ul className="mt-3 flex flex-wrap gap-2">
+                                {cleanPickItems.map((item) => (
+                                    <li key={item.line}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCleanPickProduct(item.cleanPick)}
+                                            className="inline-flex rounded-full bg-[#6E8C47]/15 px-2 py-1 font-montserrat text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E8C47]"
+                                        >
+                                            Clean Pick · {item.cleanPick.name}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : null}
                     </section>
 
                     <section aria-labelledby={`cook-instructions-${meal.id}`}>
@@ -234,6 +256,11 @@ export default function CookMealCard({ meal, shoppingList, onToggleIngredient, f
                     <p className="font-body text-sm text-body">No nutrition data for this meal.</p>
                 )}
             </section>
+            <ProductDetailDrawer
+                product={cleanPickProduct}
+                region={shopRegion}
+                onClose={() => setCleanPickProduct(null)}
+            />
         </article>
     );
 }

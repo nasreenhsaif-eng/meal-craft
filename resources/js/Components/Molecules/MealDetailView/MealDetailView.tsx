@@ -8,6 +8,8 @@ import { mealInstructionStepsForDisplay } from '../../../meal-library/mealInstru
 import { G6PD_HIGHLIGHT_BADGE } from '../../../meal-library/mealSafetyAndSickle.ts';
 import { ShoppingIngredientCheckboxRow } from '../Customer/ShoppingIngredientChecklist.jsx';
 import { shoppingRowFromDisplayLine } from '../../../customer/customerShoppingList.js';
+import ProductDetailDrawer from '../../Shop/ProductDetailDrawer.jsx';
+import { readStoredShopRegion } from '../../Shop/shopRegion.js';
 
 export type { CyclePhase };
 export { CyclePhaseTag };
@@ -42,6 +44,7 @@ export type MealIngredientItem = {
     line: string;
     ingredientId?: number;
     isBaseRecipe?: boolean;
+    cleanPick?: Record<string, unknown> | null;
 };
 
 export type MealInstructionSection = {
@@ -168,7 +171,24 @@ function normalizeIngredientItem(item: string | MealIngredientItem): MealIngredi
         line: String(item.line ?? ''),
         ingredientId: item.ingredientId,
         isBaseRecipe: item.isBaseRecipe,
+        cleanPick: item.cleanPick ?? null,
     };
+}
+
+function CleanPickBadge({
+    onClick,
+}: {
+    onClick: () => void;
+}): ReactElement {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            className="ml-2 inline-flex rounded-full bg-[#6E8C47]/15 px-2 py-0.5 font-montserrat text-[10px] font-bold uppercase tracking-[0.12em] text-[#6E8C47]"
+        >
+            Clean Pick
+        </button>
+    );
 }
 
 function MealIngredientLine({
@@ -210,6 +230,8 @@ export default function MealDetailView({
     afterIngredients = null,
 }: MealDetailViewProps): ReactElement {
     const [mediaFailed, setMediaFailed] = useState(false);
+    const [cleanPickProduct, setCleanPickProduct] = useState<Record<string, unknown> | null>(null);
+    const shopRegion = readStoredShopRegion('GLOBAL');
     const {
         shortDescription,
         cyclePhases,
@@ -242,24 +264,41 @@ export default function MealDetailView({
 
     const renderIngredientContent = (item: string | MealIngredientItem, idSuffix: string) => {
         const normalized = normalizeIngredientItem(item);
+        const cleanPickBadge =
+            normalized.cleanPick && typeof normalized.cleanPick === 'object' ? (
+                <CleanPickBadge onClick={() => setCleanPickProduct(normalized.cleanPick ?? null)} />
+            ) : null;
 
         if (!shoppingEnabled || !onToggleShoppingIngredient) {
-            return <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />;
+            return (
+                <span className="inline-flex flex-wrap items-center gap-1">
+                    <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />
+                    {cleanPickBadge}
+                </span>
+            );
         }
 
         const row = shoppingRowFromDisplayLine(normalized.line, normalized.ingredientId);
 
         if (!row) {
-            return <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />;
+            return (
+                <span className="inline-flex flex-wrap items-center gap-1">
+                    <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />
+                    {cleanPickBadge}
+                </span>
+            );
         }
 
         return (
-            <ShoppingIngredientCheckboxRow
-                row={{ ...row, label: normalized.line }}
-                checked={shoppingCheckedKeys?.has(row.key) ?? false}
-                onToggle={onToggleShoppingIngredient}
-                checkboxId={`meal-shop-${idSuffix}-${row.key}`}
-            />
+            <span className="flex flex-wrap items-center gap-1">
+                <ShoppingIngredientCheckboxRow
+                    row={{ ...row, label: normalized.line }}
+                    checked={shoppingCheckedKeys?.has(row.key) ?? false}
+                    onToggle={onToggleShoppingIngredient}
+                    checkboxId={`meal-shop-${idSuffix}-${row.key}`}
+                />
+                {cleanPickBadge}
+            </span>
         );
     };
     const hasStructuredIngredientItems = Array.isArray(ingredientItems) && ingredientItems.length > 0;
@@ -556,6 +595,11 @@ export default function MealDetailView({
                     </aside>
                 ) : null}
             </div>
+            <ProductDetailDrawer
+                product={cleanPickProduct}
+                region={shopRegion}
+                onClose={() => setCleanPickProduct(null)}
+            />
         </div>
     );
 }
