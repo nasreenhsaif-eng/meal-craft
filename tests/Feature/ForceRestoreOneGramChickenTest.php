@@ -71,7 +71,7 @@ test('healer restores one-gram rosemary chicken on every weekday-style meal and 
     expect($ingredients)->toBeArray();
 
     $chickenLine = collect($ingredients)->first(
-        fn ($line): bool => is_string($line) && str_contains($line, 'Rosemary Garlic Chicken (Base)'),
+        fn ($line): bool => is_string($line) && str_contains($line, 'Rosemary Garlic Chicken'),
     );
 
     expect($chickenLine)->toBeString()

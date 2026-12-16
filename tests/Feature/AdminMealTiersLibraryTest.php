@@ -158,7 +158,7 @@ test('admins can store a one-size chia pudding in the meal tiers library', funct
 
     $this->actingAs($user)
         ->post(route('admin.meal-tiers-library.store'), [
-            'name' => 'Blueberry Walnut Chia Pudding',
+            'name' => 'Kitchen Test Chia Pudding',
             'category' => RecipeCategory::Dessert->value,
             'ingredients' => [
                 ['ingredient_id' => $chia->id, 'amount_grams' => 40],
@@ -166,7 +166,7 @@ test('admins can store a one-size chia pudding in the meal tiers library', funct
         ])
         ->assertRedirect(route('admin.meal-tiers-library'));
 
-    $meal = Meal::queryForMealTiersLibrary()->where('name', 'Blueberry Walnut Chia Pudding')->firstOrFail();
+    $meal = Meal::queryForMealTiersLibrary()->where('name', 'Kitchen Test Chia Pudding')->firstOrFail();
     expect($meal->library_key)->toBe(MealLibraryKey::Tiers)
         ->and($meal->calorieTiers)->toHaveCount(0)
         ->and($meal->ingredients)->toHaveCount(1);
@@ -190,6 +190,10 @@ test('copying the rosemary garlic chicken plate authors the kitchen oil plate', 
         'name' => 'Rosemary Garlic Chicken (Base)',
         'is_verified' => true,
         'usda_food_category' => 'Base Ingredient',
+        'calories' => 200,
+        'protein' => 24,
+        'carbs' => 3,
+        'fat' => 10,
     ]);
     $chicken = Ingredient::factory()->create([
         'name' => 'Chicken Breast',
@@ -200,10 +204,10 @@ test('copying the rosemary garlic chicken plate authors the kitchen oil plate', 
         'fat' => 2.6,
         'usda_food_category' => 'Proteins',
     ]);
-    $potato = Ingredient::factory()->create(['name' => 'Sweet Potato', 'is_verified' => true, 'usda_food_category' => 'Vegetables']);
-    $spinach = Ingredient::factory()->create(['name' => 'Spinach (Fresh)', 'is_verified' => true, 'usda_food_category' => 'Vegetables']);
-    $mushrooms = Ingredient::factory()->create(['name' => 'Mushrooms', 'is_verified' => true, 'usda_food_category' => 'Vegetables']);
-    $oil = Ingredient::factory()->create(['name' => 'Olive Oil (Extra Virgin)', 'is_verified' => true, 'usda_food_category' => 'Fats']);
+    $potato = Ingredient::factory()->create(['name' => 'Sweet Potato', 'is_verified' => true, 'usda_food_category' => 'Vegetables', 'calories' => 86, 'protein' => 1.6, 'carbs' => 20, 'fat' => 0.1]);
+    $spinach = Ingredient::factory()->create(['name' => 'Spinach (Fresh)', 'is_verified' => true, 'usda_food_category' => 'Vegetables', 'calories' => 23, 'protein' => 2.9, 'carbs' => 3.6, 'fat' => 0.4]);
+    $mushrooms = Ingredient::factory()->create(['name' => 'Mushrooms', 'is_verified' => true, 'usda_food_category' => 'Vegetables', 'calories' => 22, 'protein' => 3.1, 'carbs' => 3.3, 'fat' => 0.3]);
+    $oil = Ingredient::factory()->create(['name' => 'Olive Oil (Extra Virgin)', 'is_verified' => true, 'usda_food_category' => 'Fats', 'calories' => 884, 'protein' => 0, 'carbs' => 0, 'fat' => 100]);
     $garlic = Ingredient::factory()->create(['name' => 'Garlic (Raw)', 'is_verified' => true]);
     $rosemary = Ingredient::factory()->create(['name' => 'Rosemary (Fresh)', 'is_verified' => true]);
     $pepper = Ingredient::factory()->create(['name' => 'Black Pepper', 'is_verified' => true]);

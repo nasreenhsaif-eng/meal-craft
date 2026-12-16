@@ -540,8 +540,8 @@ Serve chilled.',
             'Walnuts' => 65.0,
             'Water (Filtered)' => 175.0,
         ],
-        'highlight' => 'Moist gluten-free carrot cake batch (8 slices) with house-milled almond flour, dates, pumpkin puree, walnuts, warm spices, grass-fed butter, and vanilla bean.',
-        'short_description' => 'Moist gluten-free carrot cake batch (8 slices) with house-milled almond flour, dates, pumpkin puree, walnuts, warm spices, grass-fed butter, and vanilla bean.',
+        'highlight' => 'Moist gluten-free carrot cake batch (16 slices) with house-milled almond flour, dates, pumpkin puree, walnuts, warm spices, grass-fed butter, and vanilla bean.',
+        'short_description' => 'Moist gluten-free carrot cake batch (16 slices) with house-milled almond flour, dates, pumpkin puree, walnuts, warm spices, grass-fed butter, and vanilla bean.',
         'instructions' => '1. Create the sweet date paste (15 min). Soak the pitted dates in boiling water for 10 minutes. Blend the dates and all the soaking water in a food processor until entirely smooth. Let it cool slightly so it does not cook the eggs.
 2. Prep your oven and vanilla bean (5 min). Preheat your oven to 350°F (175°C) and grease a 9×13-inch pan. Split the vanilla bean pod lengthwise and scrape out all the tiny black seeds.
 3. Whisk the dry base (2 min). In a large bowl, thoroughly whisk together the almond flour, cinnamon, ginger, nutmeg, baking soda, baking powder, and salt.

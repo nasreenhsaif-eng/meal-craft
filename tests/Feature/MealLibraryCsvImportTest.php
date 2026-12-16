@@ -405,7 +405,7 @@ test('meal library master csv import auto discovers image when photo_url is NO_P
         ->assertJsonPath('summary.imported', 1);
 
     expect(Meal::query()->where('name', 'Thai Red Curry Chicken w Roasted Pumpkin')->firstOrFail()->image_path)
-        ->toBe('images/meals/coconut-chicken-curry.png');
+        ->toBe('images/meals/thai_red_curry_chicken_roasted_pumpkin.png');
 });
 
 test('meal library csv import downloads photo_url from remote http into public images meals', function () {

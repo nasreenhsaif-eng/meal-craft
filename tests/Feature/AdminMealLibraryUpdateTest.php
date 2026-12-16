@@ -5,6 +5,7 @@ use App\Enums\RecipeCategory;
 use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Models\User;
+use App\Support\MenuDevelopmentCsv;
 
 test('authenticated user can update a meal from the meal library form', function () {
     $user = User::factory()->create();
@@ -294,7 +295,7 @@ test('meal library update persists meal type category changes and syncs meals cs
     expect($meal->category)->toBe(RecipeCategory::Dessert)
         ->and($meal->meal_type)->toBe(MealType::Dessert);
 
-    $csv = file_get_contents(database_path('data/menu/meals.csv')) ?: '';
+    $csv = file_get_contents(MenuDevelopmentCsv::mealsPath()) ?: '';
     expect($csv)->toContain('Category Change Bowl')
         ->and($csv)->toContain(',Dessert,');
 });

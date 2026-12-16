@@ -9,6 +9,7 @@ use App\Models\Meal;
 use App\Services\BalancedCanonicalMealRecipeRefiner;
 use App\Services\BalancedMealLibraryConfigurator;
 use App\Services\Nutrition\AdaptedMenuBuilder;
+use App\Support\MealFoodFilterCatalog;
 
 /**
  * @param  array{category?: RecipeCategory, meal_type?: MealType, calories?: float}  $overrides
@@ -152,6 +153,7 @@ test('adapted menu lists canonical breakfasts and mains before demoted library m
         'protein_percentage' => 40,
         'carb_percentage' => 30,
         'fat_percentage' => 30,
+        'allergies' => [MealFoodFilterCatalog::DAIRY],
     ]);
 
     $menu = AdaptedMenuBuilder::build($profile, ['snap_to_tier' => true]);

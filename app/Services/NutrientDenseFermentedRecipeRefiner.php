@@ -218,7 +218,7 @@ final class NutrientDenseFermentedRecipeRefiner
                 'meal_type' => MealType::Salad,
                 'ingredients' => [
                     'Purslane' => 60,
-                    'Bok Choy' => 40,
+                    'Bok Choy' => 30,
                     'Kimchi (Base)' => 30,
                     'Sesame Seeds' => 8,
                     'Tahini Miso Garlic Ginger Rice Vinegar Dressing (Base)' => 20,
@@ -231,7 +231,7 @@ final class NutrientDenseFermentedRecipeRefiner
                 'meal_type' => MealType::Salad,
                 'ingredients' => [
                     'Bell Pepper (Red)' => 50,
-                    'Lemon-Tahini Dressing (Base)' => 22,
+                    'Lemon-Tahini Dressing (Base)' => 20,
                     'Purslane' => 55,
                     'Pumpkin Seeds' => 8,
                     'Roasted Cherry Tomato (Base)' => 45,

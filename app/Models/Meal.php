@@ -401,7 +401,8 @@ class Meal extends Model
         }
 
         // Prefer live ingredient rollup so cooking fats cannot be hidden behind stale totals.
-        if ($this->ingredients()->exists()) {
+        // Unsaved meals used by day-budget math have no ingredient rows yet.
+        if ($this->exists && $this->ingredients()->exists()) {
             return RecipeNutritionCalculator::fromMeal(
                 $this->relationLoaded('ingredients') ? $this : $this->load('ingredients')
             );

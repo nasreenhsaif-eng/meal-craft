@@ -88,9 +88,9 @@ test('admin core high and low paths exclude soup and use two-extreme mains', fun
 
     $range = MealPlanSlotBasedDayNutrition::adminCorePathCalorieRange($resolve);
 
-    // High: 500 + 400 + 40 + 120 = 1060 (soup ignored)
-    expect($range['max'])->toBe(1060.0)
-        // Low: 100 + 400 + 40 + 80 = 620
+    // One breakfast slot (index 1 = 100) + two mains (400) + salad 40 + high dessert 120.
+    expect($range['max'])->toBe(660.0)
+        // Low dessert is 80; breakfast and mains stay the same.
         ->and($range['min'])->toBe(620.0);
 });
 

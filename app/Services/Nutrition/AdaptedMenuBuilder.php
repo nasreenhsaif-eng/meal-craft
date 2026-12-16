@@ -11,6 +11,7 @@ use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Models\MealCalorieTier;
 use App\Services\BalancedChiaDessertRecipeRefiner;
+use App\Services\CollapsedPrimaryProteinHealer;
 use App\Services\RecipeNutritionCalculator;
 use App\Support\ChiaDessertMeals;
 use App\Support\CraftLibraryTierMap;
@@ -22,6 +23,7 @@ use App\Support\MealPlanSlotBasedDayNutrition;
 use App\Support\MealTiersCalorieTabs;
 use App\Support\PureCookingFatNutrition;
 use App\Support\SavoryEggBreakfastMeals;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Builds the customer-facing menu with per-meal scaling for savory breakfasts and mains,
@@ -29,6 +31,8 @@ use App\Support\SavoryEggBreakfastMeals;
  */
 final class AdaptedMenuBuilder
 {
+    public const COLLAPSED_PROTEIN_HEAL_CACHE_KEY = 'collapsed-primary-protein-adapted-menu-heal:v1';
+
     /**
      * @param  array{
      *     include_soup?: bool,
@@ -49,6 +53,8 @@ final class AdaptedMenuBuilder
      */
     public static function build(CustomerProfile $profile, array $options = []): array
     {
+        self::healCollapsedProteinWhenEnabled();
+
         $plan = UserPlanCalculator::calculateUserPlan($profile, $options);
 
         $craftKey = isset($options['craft_key']) ? (string) $options['craft_key'] : '';
@@ -70,6 +76,7 @@ final class AdaptedMenuBuilder
         $scalableMeals = [];
 
         foreach ($meals as $meal) {
+            $meal = app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
             $slot = self::resolveSlot($meal);
 
             if ($slot === null) {
@@ -160,6 +167,7 @@ final class AdaptedMenuBuilder
      */
     public static function adaptMealForProfile(CustomerProfile $profile, Meal $meal, array $options = []): ?array
     {
+        $meal = app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
         $meal->loadMissing('ingredients');
         $slot = self::resolveAdaptationSlot($meal, $options);
 
@@ -1984,5 +1992,21 @@ final class AdaptedMenuBuilder
         }
 
         return $out;
+    }
+
+    /**
+     * Library-wide heal is on outside tests. Tests opt in with the config flag.
+     */
+    private static function healCollapsedProteinWhenEnabled(): void
+    {
+        $flag = config('customer_nutrition.heal_collapsed_protein_on_adapted_menu_build');
+
+        if (app()->runningUnitTests() && $flag !== true) {
+            return;
+        }
+
+        Cache::remember(self::COLLAPSED_PROTEIN_HEAL_CACHE_KEY, now()->addMinutes(5), static function (): int {
+            return count(app(CollapsedPrimaryProteinHealer::class)->healAll());
+        });
     }
 }

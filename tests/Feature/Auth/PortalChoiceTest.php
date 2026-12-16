@@ -38,8 +38,7 @@ test('admins choosing customer experience land on welcome back', function () {
 
     $this->actingAs($admin)
         ->get(route('app.home'))
-        ->assertSuccessful()
-        ->assertInertia(fn ($page) => $page->component('App/Home'));
+        ->assertRedirect(route('consultation.crafted-for-you'));
 });
 
 test('admins can still preview the onboarding wizard directly', function () {

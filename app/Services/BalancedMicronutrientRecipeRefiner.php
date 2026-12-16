@@ -22,7 +22,7 @@ final class BalancedMicronutrientRecipeRefiner
 
     private const GRAM_STEP = 8.0;
 
-    private const CALORIE_TOLERANCE = 0.5;
+    private const CALORIE_TOLERANCE = 1.0;
 
     /** @var list<string> */
     private const SIDE_SALAD_PRIORITY_KEYS = [
@@ -463,10 +463,6 @@ final class BalancedMicronutrientRecipeRefiner
 
         foreach ($ingredientGrams as $name => $grams) {
             if ($grams <= self::GRAM_STEP || MicronutrientBoostCatalog::isAnchorIngredient($name)) {
-                continue;
-            }
-
-            if (MainMealVegetablePortionFloor::minimumGrams($meal, $name) !== null) {
                 continue;
             }
 
