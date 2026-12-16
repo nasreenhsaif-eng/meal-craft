@@ -83,6 +83,53 @@ export function isPublicNavActive(item, { variant = 'page', pathname = '', activ
 }
 
 /**
+ * @returns {string}
+ */
+export function landingNavigationType() {
+    if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') {
+        return 'navigate';
+    }
+
+    return performance.getEntriesByType('navigation')[0]?.type ?? 'navigate';
+}
+
+/**
+ * @returns {boolean}
+ */
+export function isLandingReload() {
+    return landingNavigationType() === 'reload';
+}
+
+export function disableLandingScrollRestoration() {
+    if (typeof window === 'undefined' || !('scrollRestoration' in window.history)) {
+        return;
+    }
+
+    window.history.scrollRestoration = 'manual';
+}
+
+/**
+ * Reloading the marketing landing should start at the hero, not restore Journey.
+ *
+ * @returns {boolean}
+ */
+export function resetLandingScrollOnReload() {
+    if (typeof window === 'undefined' || !isLandingReload()) {
+        return false;
+    }
+
+    disableLandingScrollRestoration();
+
+    if (window.location.hash !== '') {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+
+    window.scrollTo(0, 0);
+
+    return true;
+}
+
+/**
  * Scroll so the section top clears the sticky public header.
  *
  * @param {string} href

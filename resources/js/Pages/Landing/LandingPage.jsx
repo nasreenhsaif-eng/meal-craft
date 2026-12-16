@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
 import {
@@ -16,7 +16,12 @@ import {
 } from '../../Components/Molecules/Onboarding/DietProtocolIcons.jsx';
 import PublicSiteFooter from '../../Layouts/PublicSiteFooter.jsx';
 import PublicSiteHeader from '../../Layouts/PublicSiteHeader.jsx';
-import { PUBLIC_SITE_SHELL, scrollToSection } from '../../Layouts/publicSiteNav.js';
+import {
+    PUBLIC_SITE_SHELL,
+    isLandingReload,
+    resetLandingScrollOnReload,
+    scrollToSection,
+} from '../../Layouts/publicSiteNav.js';
 
 const SMART_KITCHEN = [
     {
@@ -127,6 +132,32 @@ export default function LandingPage({
     onStartNow,
 }) {
     const [activeHref, setActiveHref] = useState('#top');
+
+    useLayoutEffect(() => {
+        if (isLandingReload()) {
+            resetLandingScrollOnReload();
+            const frame = window.requestAnimationFrame(() => {
+                resetLandingScrollOnReload();
+            });
+            const timeout = window.setTimeout(() => {
+                resetLandingScrollOnReload();
+            }, 50);
+
+            return () => {
+                window.cancelAnimationFrame(frame);
+                window.clearTimeout(timeout);
+            };
+        }
+
+        const hash = window.location.hash;
+
+        if (hash !== '' && hash !== '#top') {
+            setActiveHref(hash);
+            scrollToSection(hash);
+        }
+
+        return undefined;
+    }, []);
 
     /**
      * @param {string} href

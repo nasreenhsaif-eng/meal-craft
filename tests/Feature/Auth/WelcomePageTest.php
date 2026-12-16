@@ -46,6 +46,8 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
     $page = (string) file_get_contents(resource_path('js/Pages/Landing/LandingPage.jsx'));
     $header = (string) file_get_contents(resource_path('js/Layouts/PublicSiteHeader.jsx'));
     $welcome = (string) file_get_contents(resource_path('views/welcome.blade.php'));
+    $boot = (string) file_get_contents(resource_path('js/auth-welcome.jsx'));
+    $nav = (string) file_get_contents(resource_path('js/Layouts/publicSiteNav.js'));
 
     expect($page)
         ->toContain('overflow-x-clip')
@@ -79,6 +81,27 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
     expect($welcome)
         ->toContain('overflow-x-clip')
         ->toContain('mc-auth-welcome-root')
+        ->toContain('scrollRestoration')
+        ->toContain("landingNav.type === 'reload'")
         ->and($welcome)->not->toContain('max-w-[430px]')
         ->and($welcome)->not->toContain('rounded-[36px]');
+
+    expect($page)
+        ->toContain('resetLandingScrollOnReload')
+        ->toContain('isLandingReload');
+
+    expect($boot)
+        ->toContain('resetLandingScrollOnReload')
+        ->toContain('disableLandingScrollRestoration');
+
+    expect($nav)
+        ->toContain('export function resetLandingScrollOnReload')
+        ->toContain("window.history.scrollRestoration = 'manual'");
+});
+
+test('reloading the marketing landing starts at the hero instead of restoring a section', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('scrollRestoration', false)
+        ->assertSee("landingNav.type === 'reload'", false);
 });
