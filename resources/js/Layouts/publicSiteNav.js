@@ -13,6 +13,23 @@ export const PUBLIC_NAV = [
 
 export const FOOTER_MEAL_PLAN_NAMES = ['Balanced', 'Ketobiotic', 'Cycle Sync', 'Sickle Cell Warrior'];
 
+export const SHOP_NAV_CATEGORIES = [
+    { slug: 'all', label: 'Shop All' },
+    { slug: 'ingredients', label: 'Pantry & Ingredients' },
+    { slug: 'supplements', label: 'Clean Supplements' },
+    { slug: 'kitchenware', label: 'Non-Toxic Kitchenware' },
+    { slug: 'textiles', label: 'Natural Textiles' },
+    { slug: 'beauty_scents', label: 'Clean Beauty & Scents' },
+];
+
+/**
+ * @param {string} slug
+ * @returns {string}
+ */
+export function shopCategoryHref(slug) {
+    return slug === 'all' ? '/shop' : `/shop?category=${encodeURIComponent(slug)}`;
+}
+
 /**
  * Blog shares the My Journey story block until a dedicated blog page exists.
  *
@@ -63,6 +80,53 @@ export function isPublicNavActive(item, { variant = 'page', pathname = '', activ
     }
 
     return false;
+}
+
+/**
+ * @returns {string}
+ */
+export function landingNavigationType() {
+    if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') {
+        return 'navigate';
+    }
+
+    return performance.getEntriesByType('navigation')[0]?.type ?? 'navigate';
+}
+
+/**
+ * @returns {boolean}
+ */
+export function isLandingReload() {
+    return landingNavigationType() === 'reload';
+}
+
+export function disableLandingScrollRestoration() {
+    if (typeof window === 'undefined' || !('scrollRestoration' in window.history)) {
+        return;
+    }
+
+    window.history.scrollRestoration = 'manual';
+}
+
+/**
+ * Reloading the marketing landing should start at the hero, not restore Journey.
+ *
+ * @returns {boolean}
+ */
+export function resetLandingScrollOnReload() {
+    if (typeof window === 'undefined' || !isLandingReload()) {
+        return false;
+    }
+
+    disableLandingScrollRestoration();
+
+    if (window.location.hash !== '') {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+
+    window.scrollTo(0, 0);
+
+    return true;
 }
 
 /**

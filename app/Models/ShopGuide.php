@@ -20,6 +20,7 @@ class ShopGuide extends Model
      */
     protected $attributes = [
         'is_published' => false,
+        'reading_time_minutes' => 4,
     ];
 
     protected $fillable = [
@@ -29,6 +30,7 @@ class ShopGuide extends Model
         'summary',
         'content_markdown',
         'hero_image_url',
+        'reading_time_minutes',
         'comparison_matrix',
         'is_published',
         'published_at',
@@ -41,6 +43,7 @@ class ShopGuide extends Model
     {
         return [
             'pillar' => ShopPillar::class,
+            'reading_time_minutes' => 'integer',
             'comparison_matrix' => 'array',
             'is_published' => 'boolean',
             'published_at' => 'datetime',

@@ -4,8 +4,10 @@ import { IconClose, IconMenu, IconPerson } from '../Components/Atoms/SvgIcons.js
 import {
     PUBLIC_NAV,
     PUBLIC_SITE_SHELL,
+    SHOP_NAV_CATEGORIES,
     isPublicNavActive,
     resolvePublicNavHref,
+    shopCategoryHref,
 } from './publicSiteNav.js';
 
 /**
@@ -108,7 +110,7 @@ export default function PublicSiteHeader({
     return (
         <header
             data-landing-header
-            className="sticky top-0 z-20 overflow-x-clip border-b border-border-light bg-white/95 backdrop-blur-sm"
+            className="sticky top-0 z-20 overflow-visible border-b border-border-light bg-white/95 backdrop-blur-sm"
         >
             <div className={`${PUBLIC_SITE_SHELL} flex items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-5 sm:py-2.5`}>
                 {variant === 'landing' ? (
@@ -135,6 +137,38 @@ export default function PublicSiteHeader({
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <nav aria-label="Primary" className="hidden items-center gap-4 md:flex lg:gap-6">
                         {PUBLIC_NAV.map((item) => {
+                            if (item.id === 'shop') {
+                                return (
+                                    <div key={item.id} className="group relative">
+                                        <a
+                                            href={itemHref(item)}
+                                            className={navItemClassName(item, 'desktop')}
+                                            aria-haspopup="true"
+                                        >
+                                            {item.label}
+                                        </a>
+                                        <div className="invisible absolute left-1/2 top-full z-30 w-64 -translate-x-1/2 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                                            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_18px_40px_-24px_rgba(16,24,40,0.45)]">
+                                                <p className="text-xs tracking-widest uppercase text-neutral-400">
+                                                    Featured
+                                                </p>
+                                                <nav className="mt-3 flex flex-col gap-2" aria-label="Shop categories">
+                                                    {SHOP_NAV_CATEGORIES.map((category) => (
+                                                        <a
+                                                            key={category.slug}
+                                                            href={shopCategoryHref(category.slug)}
+                                                            className="font-montserrat text-sm font-medium text-heading transition-colors hover:text-[#6E8C47]"
+                                                        >
+                                                            {category.label}
+                                                        </a>
+                                                    ))}
+                                                </nav>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            }
+
                             if (itemIsPageLink(item)) {
                                 return (
                                     <a
@@ -189,7 +223,24 @@ export default function PublicSiteHeader({
                     <ul className={`${PUBLIC_SITE_SHELL} flex flex-col px-4 py-2 sm:px-5`}>
                         {PUBLIC_NAV.map((item) => (
                             <li key={item.id}>
-                                {itemIsPageLink(item) ? (
+                                {item.id === 'shop' ? (
+                                    <div className="flex flex-col">
+                                        <a href={itemHref(item)} className={navItemClassName(item, 'mobile')}>
+                                            {item.label}
+                                        </a>
+                                        <nav className="mb-2 flex flex-col gap-1 pl-3" aria-label="Shop categories">
+                                            {SHOP_NAV_CATEGORIES.map((category) => (
+                                                <a
+                                                    key={category.slug}
+                                                    href={shopCategoryHref(category.slug)}
+                                                    className="py-1.5 font-montserrat text-sm text-body hover:text-[#6E8C47]"
+                                                >
+                                                    {category.label}
+                                                </a>
+                                            ))}
+                                        </nav>
+                                    </div>
+                                ) : itemIsPageLink(item) ? (
                                     <a href={itemHref(item)} className={navItemClassName(item, 'mobile')}>
                                         {item.label}
                                     </a>

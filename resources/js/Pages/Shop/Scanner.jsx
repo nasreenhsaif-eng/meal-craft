@@ -17,6 +17,19 @@ const VERDICT_STYLES = {
 };
 
 /**
+ * @param {{ matched_term?: string, code_or_identifier?: string|null }} flag
+ */
+function flagCode(flag) {
+    const matched = typeof flag.matched_term === 'string' ? flag.matched_term.trim() : '';
+
+    if (/^e\d{3,4}[a-z]*$/i.test(matched)) {
+        return matched.toUpperCase();
+    }
+
+    return flag.code_or_identifier || '';
+}
+
+/**
  * @param {object} props
  * @param {string} props.barcode
  * @param {(value: string) => void} props.setBarcode
@@ -282,6 +295,12 @@ export default function ShopScanner({
                                     <li key={flag.canonical_name} className="rounded-[12px] bg-[#C44F5D]/5 p-3">
                                         <p className="font-montserrat text-sm font-semibold text-[#C44F5D]">
                                             {flag.canonical_name}
+                                            {flagCode(flag) ? (
+                                                <span className="ml-2 font-body text-xs font-semibold uppercase tracking-wider">
+                                                    {' '}
+                                                    {flagCode(flag)}
+                                                </span>
+                                            ) : null}
                                         </p>
                                         <p className="mt-1 font-body text-sm text-body">{flag.reason}</p>
                                     </li>

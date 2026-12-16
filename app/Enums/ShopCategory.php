@@ -23,7 +23,7 @@ enum ShopCategory: string
         return match ($this) {
             self::Ingredients => 'Pantry & Ingredients',
             self::Supplements => 'Clean Supplements',
-            self::Kitchenware => 'Non-Plastic Kitchenware',
+            self::Kitchenware => 'Non-Toxic Kitchenware',
             self::Textiles => 'Natural Textiles',
             self::BeautyScents => 'Clean Beauty & Scents',
         };

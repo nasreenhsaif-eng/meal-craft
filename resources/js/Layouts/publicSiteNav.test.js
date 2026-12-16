@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
     PUBLIC_NAV,
+    SHOP_NAV_CATEGORIES,
     isPublicNavActive,
     resolvePublicNavHref,
+    shopCategoryHref,
 } from './publicSiteNav.js';
 
 describe('public site nav', () => {
@@ -33,5 +35,20 @@ describe('public site nav', () => {
         expect(isPublicNavActive(shop, { pathname: '/shop/scanner' })).toBe(false);
         expect(isPublicNavActive(scanner, { pathname: '/shop/scanner' })).toBe(true);
         expect(isPublicNavActive(scanner, { pathname: '/shop' })).toBe(false);
+    });
+
+    it('lists Title Case shop categories for the mega menu', () => {
+        const labels = SHOP_NAV_CATEGORIES.map((category) => category.label);
+
+        expect(labels).toEqual([
+            'Shop All',
+            'Pantry & Ingredients',
+            'Clean Supplements',
+            'Non-Toxic Kitchenware',
+            'Natural Textiles',
+            'Clean Beauty & Scents',
+        ]);
+        expect(shopCategoryHref('all')).toBe('/shop');
+        expect(shopCategoryHref('kitchenware')).toBe('/shop?category=kitchenware');
     });
 });

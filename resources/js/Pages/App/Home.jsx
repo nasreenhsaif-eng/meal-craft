@@ -6,7 +6,7 @@ import FulfillmentOptionCards from '../../Components/Molecules/Customer/Fulfillm
 import CustomerInertiaShell from '../../Layouts/CustomerInertiaShell.jsx';
 import { formatCalorieRange } from '../../meal-craft/dailyTargetsCalculator.js';
 
-/** @type {Array<{ title: string; description: string; ctaHint?: string }>} */
+/** @type {Array<{ title: string; description: string; ctaHint?: string; ctaHref?: string }>} */
 const HOME_FEATURE_TEASERS = [
     {
         title: 'Ingredient Scanner',
@@ -18,7 +18,8 @@ const HOME_FEATURE_TEASERS = [
         title: 'Non-Toxic Kitchen Guide',
         description:
             'Audit your kitchen tools and discover which items may be leaching harmful chemicals into your food.',
-        ctaHint: 'Take the Quiz — Coming soon',
+        ctaHint: 'Take the Quiz ›',
+        ctaHref: '/non-toxic-kitchen-guide',
     },
     {
         title: 'Health Tracking',
@@ -208,9 +209,18 @@ export function WelcomeBackInner({
                                 <p className="mt-2 font-body text-sm leading-relaxed text-body">
                                     {feature.description}
                                 </p>
-                                <p className="mt-3 font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-[#5A6B44]">
-                                    {feature.ctaHint}
-                                </p>
+                                {feature.ctaHref ? (
+                                    <Link
+                                        href={feature.ctaHref}
+                                        className="mt-3 inline-flex font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-[#5A6B44] hover:underline"
+                                    >
+                                        {feature.ctaHint}
+                                    </Link>
+                                ) : (
+                                    <p className="mt-3 font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-[#5A6B44]">
+                                        {feature.ctaHint}
+                                    </p>
+                                )}
                             </li>
                         ))}
                     </ul>

@@ -4,9 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\AffiliateNetwork;
 use App\Enums\ShopCategory;
-use App\Enums\ShopPillar;
 use App\Enums\ShopRegion;
-use App\Enums\ToxicityDomain;
 use App\Enums\ToxicityVerdict;
 use App\Models\ProductAffiliateLink;
 use App\Models\ShopGuide;
@@ -28,67 +26,9 @@ class ShopAndScannerSeeder extends Seeder
      */
     private function seedGuides(): array
     {
-        $definitions = [
-            [
-                'pillar' => ShopPillar::Ingredients,
-                'slug' => 'whole-food-pantry-guide',
-                'title' => 'Whole-Food Pantry Guide',
-                'summary' => 'How Meal Craft chooses oils, salts, vinegars, spices, and pantry staples without industrial additives.',
-                'content_markdown' => "## Whole-food pantry standard\n\nMeal Craft pantry picks stay close to the original plant or animal food. We look for single-ingredient oils in dark glass, unrefined salts, raw vinegars, and wild-caught fish packed in water or extra virgin olive oil.\n\nWe leave out hydrogenated fats, refined seed oils, refined sugar, gums, and commercial nut milks.\n",
-                'comparison_matrix' => [
-                    ['toxic' => 'Refined canola oil', 'safe' => 'Cold-pressed extra virgin olive oil', 'reason' => 'Unrefined oils keep their original fatty-acid profile.'],
-                    ['toxic' => 'Table salt with anti-caking agents', 'safe' => 'Unrefined sea salt', 'reason' => 'A single-ingredient mineral salt needs no flow agents.'],
-                ],
-            ],
-            [
-                'pillar' => ShopPillar::Supplements,
-                'slug' => 'clean-supplements-guide',
-                'title' => 'Clean Supplements Guide',
-                'summary' => 'Bioavailable vitamins and minerals without synthetic fillers, dyes, or proprietary blends.',
-                'content_markdown' => "## Clean supplement standard\n\nWe prefer methylated B vitamins, magnesium glycinate, and oil-suspended D3 with K2. Labels should list exact dosages.\n\nWe leave out folic acid, cyanocobalamin, magnesium oxide, magnesium stearate, titanium dioxide, and proprietary blends.\n",
-                'comparison_matrix' => [
-                    ['toxic' => 'Folic acid', 'safe' => 'Methylfolate', 'reason' => 'The methylated form is the body-ready folate.'],
-                    ['toxic' => 'Magnesium oxide', 'safe' => 'Magnesium glycinate', 'reason' => 'Glycinate is gentler and more absorbable.'],
-                ],
-            ],
-            [
-                'pillar' => ShopPillar::Kitchenware,
-                'slug' => 'non-toxic-kitchen-tools-guide',
-                'title' => 'Non-Toxic Kitchen Tools Guide',
-                'summary' => 'Cookware and food-contact materials that stay inert under heat, acid, and daily washing.',
-                'content_markdown' => "## Kitchenware standard\n\nApproved surfaces include raw or enameled cast iron, 18/10 stainless steel, carbon steel, borosilicate glass, and untreated hardwood.\n\nWe leave out PTFE non-stick, unspecified coatings, plastic boards, PVC, polystyrene, and melamine.\n",
-                'comparison_matrix' => [
-                    ['toxic' => 'PTFE non-stick pan', 'safe' => 'Cast iron skillet', 'reason' => 'Cast iron has no fluoropolymer coating to degrade.'],
-                    ['toxic' => 'Plastic cutting board', 'safe' => 'Untreated hardwood board', 'reason' => 'Wood does not shed microplastics into food.'],
-                ],
-            ],
-            [
-                'pillar' => ShopPillar::Textiles,
-                'slug' => 'synthetic-free-fabric-guide',
-                'title' => 'Synthetic-Free Fabric Guide',
-                'summary' => 'Natural fibers and fragrance-free laundry care without polyester blends or PFAS finishes.',
-                'content_markdown' => "## Textile standard\n\nChoose 100% organic cotton, linen, hemp, merino, or closed-loop Tencel. Laundry products should be enzyme-free and fragrance-free.\n\nWe leave out polyester, nylon, acrylic, elastane blends, wrinkle-free finishes, and scented pods.\n",
-                'comparison_matrix' => [
-                    ['toxic' => 'Polyester bedding', 'safe' => 'Organic cotton sheets', 'reason' => 'Natural fibers avoid plastic microfiber shedding.'],
-                    ['toxic' => 'Scented laundry pods', 'safe' => 'Fragrance-free detergent', 'reason' => 'Unspecified fragrance can hide phthalates.'],
-                ],
-            ],
-            [
-                'pillar' => ShopPillar::BeautyScents,
-                'slug' => 'clean-candles-inci-decoder',
-                'title' => 'Clean Candles & INCI Decoder',
-                'summary' => 'How to read cosmetic INCI lists and choose candles made with plant or beeswax and cotton wicks.',
-                'content_markdown' => "## Beauty and scent standard\n\nLook for transparent INCI lists, cold-pressed botanical oils, mineral pigments, and beeswax or coconut-wax candles with cotton or wood wicks.\n\nWe leave out paraffin, unspecified Parfum, phthalates, parabens, PEGs, talc, silicones, and PFAS waterproof makeup.\n",
-                'comparison_matrix' => [
-                    ['toxic' => 'Paraffin candle with Parfum', 'safe' => 'Beeswax candle with essential oils', 'reason' => 'Beeswax and steam-distilled oils keep the burn simple.'],
-                    ['toxic' => 'Parfum on a cosmetic label', 'safe' => 'Named essential oil on the INCI list', 'reason' => 'Named botanicals can be evaluated; Parfum cannot.'],
-                ],
-            ],
-        ];
-
         $guides = [];
 
-        foreach ($definitions as $definition) {
+        foreach (ShopGuideCatalog::definitions() as $definition) {
             $guides[$definition['pillar']->value] = ShopGuide::query()->updateOrCreate(
                 ['slug' => $definition['slug']],
                 [
@@ -96,13 +36,21 @@ class ShopAndScannerSeeder extends Seeder
                     'pillar' => $definition['pillar'],
                     'summary' => $definition['summary'],
                     'content_markdown' => $definition['content_markdown'],
-                    'hero_image_url' => null,
+                    'hero_image_url' => $definition['hero_image_url'],
+                    'reading_time_minutes' => $definition['reading_time_minutes'],
                     'comparison_matrix' => $definition['comparison_matrix'],
                     'is_published' => true,
                     'published_at' => now(),
                 ],
             );
         }
+
+        ShopGuide::query()
+            ->whereIn('slug', [
+                'non-toxic-kitchen-tools-guide',
+                'synthetic-free-fabric-guide',
+            ])
+            ->delete();
 
         return $guides;
     }
@@ -203,6 +151,32 @@ class ShopAndScannerSeeder extends Seeder
                 'made_with_tags' => ['100% Cast Iron'],
                 'ingredients_or_materials' => ['Cast iron'],
                 'sort_order' => 70,
+            ],
+            [
+                'guide' => 'kitchenware',
+                'name' => 'Wooden Utensil Set',
+                'slug' => 'wooden-utensil-set',
+                'brand_name' => 'Hearth & Pan',
+                'category_slug' => ShopCategory::Kitchenware,
+                'swap_key' => 'wooden-utensils',
+                'description' => 'Heat-safe wooden utensils with no nylon or melamine.',
+                'free_from_tags' => ['Nylon', 'Melamine'],
+                'made_with_tags' => ['Wood'],
+                'ingredients_or_materials' => ['Wood'],
+                'sort_order' => 72,
+            ],
+            [
+                'guide' => 'kitchenware',
+                'name' => 'Wood Bamboo Cutting Board',
+                'slug' => 'wood-bamboo-cutting-board',
+                'brand_name' => 'Hearth & Pan',
+                'category_slug' => ShopCategory::Kitchenware,
+                'swap_key' => 'cutting-board',
+                'description' => 'Untreated wood and bamboo board that does not shed plastic.',
+                'free_from_tags' => ['Plastic', 'Melamine'],
+                'made_with_tags' => ['Wood', 'Bamboo'],
+                'ingredients_or_materials' => ['Wood', 'Bamboo'],
+                'sort_order' => 74,
             ],
             [
                 'guide' => 'kitchenware',
@@ -322,7 +296,7 @@ class ShopAndScannerSeeder extends Seeder
                     'category_slug' => $definition['category_slug'],
                     'swap_key' => $definition['swap_key'],
                     'description' => $definition['description'],
-                    'image_url' => null,
+                    'image_url' => '/images/shop/products/'.$definition['slug'].'.jpg',
                     'free_from_tags' => $definition['free_from_tags'],
                     'made_with_tags' => $definition['made_with_tags'],
                     'ingredients_or_materials' => $definition['ingredients_or_materials'],
@@ -413,33 +387,19 @@ class ShopAndScannerSeeder extends Seeder
 
     private function seedRules(): void
     {
-        $rules = [
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Canola oil', 'aliases' => ['rapeseed oil', 'vegetable oil'], 'code' => null, 'reason' => 'Refined industrial seed oils are outside the Meal Craft pantry standard.', 'swap' => 'olive-oil', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Hydrogenated oil', 'aliases' => ['partially hydrogenated oil', 'shortening'], 'code' => null, 'reason' => 'Hydrogenated fats are banned from the whole-food pantry.', 'swap' => 'olive-oil', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'High fructose corn syrup', 'aliases' => ['hfcs', 'corn syrup'], 'code' => null, 'reason' => 'Refined sugars are excluded from Meal Craft ingredients.', 'swap' => 'olive-oil', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Sunflower lecithin', 'aliases' => ['soy lecithin', 'lecithin'], 'code' => 'E322', 'reason' => 'Emulsifiers such as lecithin are not allowed in pantry picks.', 'swap' => 'olive-oil', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Carrageenan', 'aliases' => ['irish moss extract'], 'code' => 'E407', 'reason' => 'Gums and thickeners fail the whole-food ingredient standard.', 'swap' => 'sardines', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Folic acid', 'aliases' => ['pteroylmonoglutamic acid'], 'code' => null, 'reason' => 'Synthetic folic acid is not the preferred folate form.', 'swap' => 'b12', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Cyanocobalamin', 'aliases' => ['cyanocobalamin b12'], 'code' => null, 'reason' => 'Cyanocobalamin is a synthetic B12 form.', 'swap' => 'b12', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Magnesium oxide', 'aliases' => ['mag oxide'], 'code' => null, 'reason' => 'Magnesium oxide is poorly absorbed compared with glycinate.', 'swap' => 'magnesium', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Magnesium stearate', 'aliases' => ['stearic acid magnesium'], 'code' => null, 'reason' => 'Flow agents are excluded from clean supplements.', 'swap' => 'magnesium', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Titanium dioxide', 'aliases' => ['ci 77891'], 'code' => 'E171', 'reason' => 'Titanium dioxide is a banned colorant in Meal Craft supplements.', 'swap' => 'creatine', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Silicon dioxide', 'aliases' => ['silica', 'synthetic silicon dioxide'], 'code' => 'E551', 'reason' => 'Synthetic silicon dioxide is a banned anti-caking additive.', 'swap' => 'sea-salt', 'category' => 'ingredients'],
-            ['domain' => ToxicityDomain::FoodSupplements, 'canonical_name' => 'Aspartame', 'aliases' => ['nutrasweet'], 'code' => 'E951', 'reason' => 'Artificial sweeteners are excluded from food and supplements.', 'swap' => 'creatine', 'category' => 'supplements'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'PTFE', 'aliases' => ['teflon', 'polytetrafluoroethylene'], 'code' => 'PTFE', 'reason' => 'PTFE non-stick coatings can degrade under high heat.', 'swap' => 'cookware', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'PFOA', 'aliases' => ['pfos', 'c8'], 'code' => 'PFOA', 'reason' => 'PFOA and PFOS are persistent fluorinated chemicals.', 'swap' => 'cookware', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'PVC', 'aliases' => ['polyvinyl chloride', 'vinyl'], 'code' => '#3', 'reason' => 'PVC resin code #3 is not approved for food contact.', 'swap' => 'food-storage', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'Polystyrene', 'aliases' => ['styrofoam'], 'code' => '#6', 'reason' => 'Polystyrene resin code #6 is banned for food contact.', 'swap' => 'food-storage', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'Polycarbonate', 'aliases' => ['bpa plastic'], 'code' => '#7', 'reason' => 'Polycarbonate resin code #7 can leach BPA.', 'swap' => 'food-storage', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::PackagingCookware, 'canonical_name' => 'Melamine', 'aliases' => ['melamine resin'], 'code' => null, 'reason' => 'Melamine can migrate into hot or acidic food.', 'swap' => 'stainless-cookware', 'category' => 'kitchenware'],
-            ['domain' => ToxicityDomain::ClothingTextiles, 'canonical_name' => 'Polyester', 'aliases' => ['pet fiber', 'polyethylene terephthalate'], 'code' => null, 'reason' => 'Polyester is a plastic fiber that sheds microplastics.', 'swap' => 'bedding', 'category' => 'textiles'],
-            ['domain' => ToxicityDomain::ClothingTextiles, 'canonical_name' => 'Nylon', 'aliases' => ['polyamide', 'nylon 6'], 'code' => null, 'reason' => 'Nylon and polyamide are synthetic plastic fibers.', 'swap' => 'kitchen-textiles', 'category' => 'textiles'],
-            ['domain' => ToxicityDomain::ClothingTextiles, 'canonical_name' => 'Elastane', 'aliases' => ['spandex', 'lycra'], 'code' => null, 'reason' => 'Elastane blends fail the synthetic-free textile standard.', 'swap' => 'bedding', 'category' => 'textiles'],
-            ['domain' => ToxicityDomain::ClothingTextiles, 'canonical_name' => 'Wrinkle-free finish', 'aliases' => ['permanent press', 'formaldehyde finish'], 'code' => null, 'reason' => 'Wrinkle-free finishes often use formaldehyde resins.', 'swap' => 'bedding', 'category' => 'textiles'],
-            ['domain' => ToxicityDomain::BeautyScents, 'canonical_name' => 'Paraffin', 'aliases' => ['paraffin wax', 'petroleum wax'], 'code' => null, 'reason' => 'Paraffin is a petroleum wax excluded from clean candles.', 'swap' => 'candle', 'category' => 'beauty_scents'],
-            ['domain' => ToxicityDomain::BeautyScents, 'canonical_name' => 'Parfum', 'aliases' => ['fragrance', 'parfum/fragrance'], 'code' => null, 'reason' => 'Unspecified Parfum can hide phthalates and synthetic scent chemicals.', 'swap' => 'face-oil', 'category' => 'beauty_scents'],
-            ['domain' => ToxicityDomain::BeautyScents, 'canonical_name' => 'Methylparaben', 'aliases' => ['propylparaben', 'paraben'], 'code' => null, 'reason' => 'Parabens are banned preservatives in Meal Craft cosmetics.', 'swap' => 'sunscreen', 'category' => 'beauty_scents'],
-        ];
+        $rules = ToxicityRuleCatalog::definitions();
+        $namesByDomain = [];
+
+        foreach ($rules as $rule) {
+            $namesByDomain[$rule['domain']->value][] = $rule['canonical_name'];
+        }
+
+        foreach ($namesByDomain as $domain => $names) {
+            ToxicityRule::query()
+                ->where('domain', $domain)
+                ->whereNotIn('canonical_name', $names)
+                ->delete();
+        }
 
         foreach ($rules as $rule) {
             ToxicityRule::query()->updateOrCreate(
