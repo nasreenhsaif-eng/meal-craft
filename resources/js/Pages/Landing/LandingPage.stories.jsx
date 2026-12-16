@@ -9,7 +9,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Public marketing landing: full intro clip (`/videos/landing/intro.mp4`) then the `marketing-animated` splash, then a centered-CTA hero. Four meal plans, journey, heritage foods, zero-tolerance standard, and footer. Get Started opens join. The person icon at the top right opens login.',
+                    'Public marketing landing with no intro overlay: split hero (copy left, `vertical-marketing` logo right), then four meal plans, journey, heritage foods, zero-tolerance standard, and footer. Get Started opens join. The person icon at the top right opens login.',
             },
         },
     },
@@ -22,23 +22,13 @@ function herdHrefs() {
     return {
         loginHref: useHerd ? 'https://meal-craft.test/login' : '/login',
         joinHref: useHerd ? 'https://meal-craft.test/join' : '/join',
+        shopHref: useHerd ? 'https://meal-craft.test/shop' : '/shop',
+        scannerHref: useHerd ? 'https://meal-craft.test/shop/scanner' : '/shop/scanner',
     };
 }
 
-/** Full sequence: entire intro clip (or poster fallback) → animated splash → hero. */
+/** Split hero — copy on the left, Meal Craft lockup on the right. No intro video or seal overlay. */
 export const Default = {
     name: 'Default',
     render: () => <LandingPage {...herdHrefs()} />,
-};
-
-/** Hero only — centered Get Started, no intro overlay. */
-export const Hero = {
-    name: 'Hero',
-    render: () => <LandingPage {...herdHrefs()} introStage="hero" />,
-};
-
-/** Starts on the marketing-animated splash. */
-export const AnimatedLogo = {
-    name: 'Animated logo',
-    render: () => <LandingPage {...herdHrefs()} introStage="logo" />,
 };

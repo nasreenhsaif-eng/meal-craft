@@ -44,12 +44,11 @@ test('authenticated users visiting welcome are redirected to home then their hom
 
 test('marketing landing page source stacks on mobile without phone-frame chrome', function () {
     $page = (string) file_get_contents(resource_path('js/Pages/Landing/LandingPage.jsx'));
-    $intro = (string) file_get_contents(resource_path('js/Pages/Landing/LandingIntro.jsx'));
+    $header = (string) file_get_contents(resource_path('js/Layouts/PublicSiteHeader.jsx'));
     $welcome = (string) file_get_contents(resource_path('views/welcome.blade.php'));
 
     expect($page)
         ->toContain('overflow-x-clip')
-        ->toContain('landing-mobile-nav')
         ->toContain('font-montserrat')
         ->toContain('#6E8C47')
         ->toContain('#C44F5D')
@@ -57,26 +56,24 @@ test('marketing landing page source stacks on mobile without phone-frame chrome'
         ->toContain('#D8A933')
         ->toContain('#2F4C9B')
         ->toContain('grid-cols-1')
+        ->toContain('lg:grid-cols-[1.15fr_0.85fr]')
+        ->toContain('lg:justify-end')
+        ->toContain('vertical-marketing')
         ->toContain('w-full min-w-0 max-w-[min(25rem,100%)]')
-        ->toContain('items-center justify-center')
-        ->toContain('LandingIntro')
+        ->and($page)->not->toContain('LandingIntro')
+        ->and($page)->not->toContain('intro.mp4')
+        ->and($page)->not->toContain('marketing-animated')
         ->and($page)->not->toContain('max-w-[430px]')
         ->and($page)->not->toContain('rounded-[36px]')
         ->and($page)->not->toContain('rounded-[28px]')
         ->and($page)->not->toContain('CustomerOnboardingPhoneFrame')
         ->and($page)->not->toContain('h-[min(844px');
 
-    expect($intro)
-        ->toContain('/videos/landing/intro.mp4')
-        ->toContain('LANDING_INTRO_PLAYBACK_RATE = 1')
-        ->toContain('onEnded')
-        ->toContain('marketing-animated')
-        ->toContain('MealCraftLogo')
-        ->toContain('createPortal')
-        ->toContain('h-dvh')
-        ->toContain('object-center')
-        ->and($intro)->not->toContain('rounded-[36px]')
-        ->and($intro)->not->toContain('CustomerOnboardingPhoneFrame');
+    expect($header)
+        ->toContain('public-mobile-nav')
+        ->toContain('font-montserrat')
+        ->and($header)->not->toContain('rounded-[36px]')
+        ->and($header)->not->toContain('CustomerOnboardingPhoneFrame');
 
     expect($welcome)
         ->toContain('overflow-x-clip')
