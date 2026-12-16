@@ -41,6 +41,8 @@ Route::get('/', [WelcomeController::class, 'show'])->name('home');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/scanner', [ShopController::class, 'scanner'])->name('shop.scanner');
+Route::redirect('/shop/kitchen-guide', '/non-toxic-kitchen-guide', 301);
+Route::get('/non-toxic-kitchen-guide', [ShopController::class, 'kitchenGuide'])->name('kitchen-guide');
 Route::get('/shop/guides/{slug}', [ShopController::class, 'showGuide'])->name('shop.guides.show');
 Route::post('/api/scanner/analyze', [ScannerController::class, 'analyze'])
     ->middleware('throttle:20,1')

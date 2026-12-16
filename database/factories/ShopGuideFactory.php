@@ -28,6 +28,7 @@ class ShopGuideFactory extends Factory
             'summary' => fake()->sentence(12),
             'content_markdown' => fake()->paragraphs(3, true),
             'hero_image_url' => null,
+            'reading_time_minutes' => 4,
             'comparison_matrix' => [
                 ['toxic' => 'Seed oil', 'safe' => 'Olive oil', 'reason' => 'Unrefined fats stay closer to the whole food.'],
             ],

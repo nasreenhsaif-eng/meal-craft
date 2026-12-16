@@ -17,4 +17,15 @@ enum ShopPillar: string
     {
         return array_column(self::cases(), 'value');
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Ingredients => 'Pantry & Ingredients',
+            self::Supplements => 'Clean Supplements',
+            self::Kitchenware => 'Non-Toxic Kitchenware',
+            self::Textiles => 'Natural Textiles',
+            self::BeautyScents => 'Clean Beauty & Scents',
+        };
+    }
 }

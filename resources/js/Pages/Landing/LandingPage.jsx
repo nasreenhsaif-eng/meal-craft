@@ -114,6 +114,7 @@ function SmartKitchenGlyph({ name }) {
  *   joinHref?: string;
  *   shopHref?: string;
  *   scannerHref?: string;
+ *   quizHref?: string;
  *   onStartNow?: () => void;
  * }} props
  */
@@ -122,6 +123,7 @@ export default function LandingPage({
     joinHref = '/join',
     shopHref = '/shop',
     scannerHref = '/shop/scanner',
+    quizHref = '/non-toxic-kitchen-guide',
     onStartNow,
 }) {
     const [activeHref, setActiveHref] = useState('#top');
@@ -389,7 +391,7 @@ export default function LandingPage({
                                     <p className="mt-2 text-xs leading-relaxed text-body lg:text-sm">{item.body}</p>
                                     {item.link ? (
                                         <a
-                                            href={loginHref}
+                                            href={quizHref}
                                             className="mt-3 inline-flex font-montserrat text-xs font-semibold text-[#2F4C9B] lg:text-sm"
                                         >
                                             {item.link} ›

@@ -13,6 +13,23 @@ export const PUBLIC_NAV = [
 
 export const FOOTER_MEAL_PLAN_NAMES = ['Balanced', 'Ketobiotic', 'Cycle Sync', 'Sickle Cell Warrior'];
 
+export const SHOP_NAV_CATEGORIES = [
+    { slug: 'all', label: 'Shop All' },
+    { slug: 'ingredients', label: 'Pantry & Ingredients' },
+    { slug: 'supplements', label: 'Clean Supplements' },
+    { slug: 'kitchenware', label: 'Non-Toxic Kitchenware' },
+    { slug: 'textiles', label: 'Natural Textiles' },
+    { slug: 'beauty_scents', label: 'Clean Beauty & Scents' },
+];
+
+/**
+ * @param {string} slug
+ * @returns {string}
+ */
+export function shopCategoryHref(slug) {
+    return slug === 'all' ? '/shop' : `/shop?category=${encodeURIComponent(slug)}`;
+}
+
 /**
  * Blog shares the My Journey story block until a dedicated blog page exists.
  *
