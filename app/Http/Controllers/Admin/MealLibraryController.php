@@ -791,7 +791,10 @@ class MealLibraryController extends Controller
      */
     public function presentMealRowForUi(Meal $meal): array
     {
-        if (MealLibraryEditGuard::mealHasCollapsedOrMissingPrimaryMeat($meal)) {
+        if (
+            MealLibraryEditGuard::mealHasCollapsedOrMissingPrimaryMeat($meal)
+            && $this->collapsedProteinHealMayPersist()
+        ) {
             $meal = app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
         }
 
@@ -799,10 +802,23 @@ class MealLibraryController extends Controller
     }
 
     /**
+     * Persist collapsed-protein heals only from CLI. HTTP GET reads stay dry.
+     */
+    private function collapsedProteinHealMayPersist(): bool
+    {
+        if (app()->bound('request') && request()->isMethod('GET')) {
+            return false;
+        }
+
+        return app()->runningInConsole();
+    }
+
+    /**
      * Authored Meal Tiers Library tabs for plan preview — lookup only, no scaling.
      *
      * @return list<array{
      *     calorie_tier: int,
+     *     library_calorie_tier_id: int,
      *     macros: array{calories: int, protein: float, carbs: float, fat: float},
      *     nutrition: array<string, float>,
      *     nutritionalData: array<string, mixed>,
@@ -839,6 +855,7 @@ class MealLibraryController extends Controller
 
             $tiers[] = [
                 'calorie_tier' => (int) $tier->calorie_tier,
+                'library_calorie_tier_id' => (int) $tier->id,
                 'macros' => [
                     'calories' => (int) round((float) ($nutritionFloats['calories'] ?? 0)),
                     'protein' => round((float) ($nutritionFloats['protein'] ?? 0), 1),

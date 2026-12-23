@@ -4,9 +4,7 @@ use App\Enums\MealCyclePhaseTag;
 use App\Enums\MealPlanLibraryCategory;
 use App\Enums\MealPlanSchemaType;
 use App\Enums\MealPlanSlotType;
-use App\Enums\MealType;
 use App\Enums\RecipeAmountUnit;
-use App\Enums\RecipeCategory;
 use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Models\MealPlan;
@@ -659,10 +657,8 @@ new #[Title('Meal Plans')] class extends Component {
             return collect();
         }
 
-        $query = Meal::query()
+        $query = Meal::queryForMealTiersLibrary()
             ->where('meal_type', $type->mealType()->value)
-            ->where('meal_type', '!=', MealType::BaseRecipe->value)
-            ->where('category', '!=', RecipeCategory::BaseRecipe)
             ->orderBy('name');
 
         $term = trim($this->editMealSearch);

@@ -48,6 +48,7 @@ function seedComplexCarbRefinerFixtures(): void
         'Ratatouille (Base)' => ['calories' => 99.67, 'protein' => 2.29, 'carbs' => 17.34, 'fat' => 5.39],
         'Cannellini Beans' => ['calories' => 139, 'protein' => 9.7, 'carbs' => 25.1, 'fat' => 0.4],
         'Fermented Chimichurri (Base)' => ['calories' => 104.83, 'protein' => 1.62, 'carbs' => 8.16, 'fat' => 8.09],
+        'Citrus Herb Sauce (Base)' => ['calories' => 90, 'protein' => 1, 'carbs' => 4, 'fat' => 8],
         'Asparagus' => ['calories' => 20, 'protein' => 2.2, 'carbs' => 3.9, 'fat' => 0.1],
         'Broccoli' => ['calories' => 34, 'protein' => 2.8, 'carbs' => 6.6, 'fat' => 0.4],
         'Mango' => ['calories' => 60, 'protein' => 0.82, 'carbs' => 15, 'fat' => 0.38],
@@ -88,6 +89,20 @@ function seedComplexCarbRefinerFixtures(): void
 
     foreach ($ingredientMacros as $name => $macros) {
         complexCarbIngredient($name, $macros);
+    }
+
+    $definitions = (new ReflectionClass(BalancedComplexCarbRecipeRefiner::class))
+        ->getMethod('recipeDefinitions')
+        ->invoke(new BalancedComplexCarbRecipeRefiner);
+
+    foreach ($definitions as $definition) {
+        foreach (array_keys($definition['ingredients'] ?? []) as $ingredientName) {
+            if (Ingredient::query()->where('name', $ingredientName)->exists()) {
+                continue;
+            }
+
+            complexCarbIngredient($ingredientName, ['calories' => 50, 'protein' => 5, 'carbs' => 5, 'fat' => 2]);
+        }
     }
 
     foreach ([

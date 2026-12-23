@@ -57,7 +57,10 @@ final class SaladDressingMealRefiner
                     continue;
                 }
 
-                if (MealLibraryEditGuard::shouldSkipMealRefinement($meal)) {
+                if (
+                    MealLibraryEditGuard::shouldSkipMealRefinement($meal)
+                    && ! MealLibraryEditGuard::mealHasCollapsedOrMissingPrimaryMeat($meal)
+                ) {
                     continue;
                 }
 

@@ -23,5 +23,5 @@ test('instruction refiner backfills placeholder instructions on tiers library me
     $meal->refresh();
 
     expect(MealInstructionsText::needsBackfill($meal->instructions, $meal->description))->toBeFalse()
-        ->and(MealInstructionsText::linesFromRaw($meal->instructions))->toContain('Spiralize zucchini into noodles (or cut thin ribbons with a peeler). Pat dry.');
+        ->and(MealInstructionsText::linesFromRaw($meal->instructions))->toContain('Spiralize zucchini into koosa noodles (or cut thin ribbons with a peeler). Pat dry.');
 });

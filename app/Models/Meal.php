@@ -10,6 +10,7 @@ use App\Enums\RecipeCategory;
 use App\Services\RecipeNutritionCalculator;
 use App\Support\MealImagePath;
 use App\Support\MealLibraryBulkNutrition;
+use App\Support\MealTiersCalorieTabs;
 use App\Support\MealTiersLibraryExclusions;
 use App\Support\RecipeMacroRounding;
 use Database\Factories\MealFactory;
@@ -220,20 +221,26 @@ class Meal extends Model
 
     public static function libraryRevisionTimestamp(): int
     {
-        $updatedAt = static::queryForMealLibrary()
+        $mealUpdatedAt = static::queryForMealTiersLibrary()
             ->reorder()
             ->orderByDesc('updated_at')
             ->value('updated_at');
 
-        if ($updatedAt === null) {
-            return 0;
+        $tierUpdatedAt = MealCalorieTier::query()->max('updated_at');
+
+        $timestamps = [];
+
+        foreach ([$mealUpdatedAt, $tierUpdatedAt] as $updatedAt) {
+            if ($updatedAt === null) {
+                continue;
+            }
+
+            $timestamps[] = $updatedAt instanceof \DateTimeInterface
+                ? $updatedAt->getTimestamp()
+                : (int) Carbon::parse((string) $updatedAt)->getTimestamp();
         }
 
-        if ($updatedAt instanceof \DateTimeInterface) {
-            return $updatedAt->getTimestamp();
-        }
-
-        return (int) Carbon::parse($updatedAt)->getTimestamp();
+        return $timestamps === [] ? 0 : max($timestamps);
     }
 
     /**
@@ -314,6 +321,35 @@ class Meal extends Model
     public function isTiersLibrary(): bool
     {
         return $this->library_key === MealLibraryKey::Tiers;
+    }
+
+    /**
+     * Resolve the authored calorie-tier row for a requested tab.
+     * Missing or empty tabs snap to the nearest authored row; ties prefer the lower kcal tab.
+     */
+    public function resolveAuthoredCalorieTier(int $requestedTab): ?MealCalorieTier
+    {
+        $this->loadMissing('calorieTiers.ingredients');
+
+        $authoredTabs = [];
+
+        foreach ($this->calorieTiers as $tier) {
+            if (! $tier instanceof MealCalorieTier || $tier->ingredients->isEmpty()) {
+                continue;
+            }
+
+            $authoredTabs[] = (int) $tier->calorie_tier;
+        }
+
+        $resolvedTab = MealTiersCalorieTabs::nearestAuthoredTab($requestedTab, $authoredTabs);
+
+        if ($resolvedTab === null) {
+            return null;
+        }
+
+        $resolved = $this->calorieTiers->firstWhere('calorie_tier', $resolvedTab);
+
+        return $resolved instanceof MealCalorieTier ? $resolved : null;
     }
 
     public function derivedLibraryIngredient(): HasOne
@@ -401,7 +437,8 @@ class Meal extends Model
         }
 
         // Prefer live ingredient rollup so cooking fats cannot be hidden behind stale totals.
-        if ($this->ingredients()->exists()) {
+        // Unsaved meals used by day-budget math have no ingredient rows yet.
+        if ($this->exists && $this->ingredients()->exists()) {
             return RecipeNutritionCalculator::fromMeal(
                 $this->relationLoaded('ingredients') ? $this : $this->load('ingredients')
             );

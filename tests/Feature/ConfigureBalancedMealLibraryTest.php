@@ -9,13 +9,14 @@ use App\Models\Meal;
 use App\Services\BalancedCanonicalMealRecipeRefiner;
 use App\Services\BalancedMealLibraryConfigurator;
 use App\Services\Nutrition\AdaptedMenuBuilder;
+use App\Support\MealFoodFilterCatalog;
 
 /**
  * @param  array{category?: RecipeCategory, meal_type?: MealType, calories?: float}  $overrides
  */
 function balancedDeckMeal(string $name, array $overrides = []): Meal
 {
-    return Meal::factory()->create(array_merge([
+    $attributes = array_merge([
         'name' => $name,
         'category' => RecipeCategory::Meal,
         'meal_type' => MealType::Main,
@@ -24,7 +25,12 @@ function balancedDeckMeal(string $name, array $overrides = []): Meal
         'total_carbs' => 35,
         'total_fat' => 12,
         'library_sort_order' => 500,
-    ], $overrides));
+    ], $overrides);
+
+    $classic = Meal::factory()->create($attributes);
+    Meal::factory()->tiers()->create($attributes);
+
+    return $classic;
 }
 
 function seedBalancedDeckMealsForTest(): void
@@ -152,7 +158,14 @@ test('adapted menu lists canonical breakfasts and mains before demoted library m
         'protein_percentage' => 40,
         'carb_percentage' => 30,
         'fat_percentage' => 30,
+        'allergies' => [MealFoodFilterCatalog::DAIRY],
     ]);
+
+    foreach (Meal::queryForMealLibrary()->get(['id', 'name', 'library_sort_order']) as $classicMeal) {
+        Meal::queryForMealTiersLibrary()
+            ->where('name', $classicMeal->name)
+            ->update(['library_sort_order' => $classicMeal->library_sort_order]);
+    }
 
     $menu = AdaptedMenuBuilder::build($profile, ['snap_to_tier' => true]);
 

@@ -7,6 +7,7 @@ const libraryMeal = (id, tabs) => ({
     macros: { calories: 500, protein: 40, carbs: 20, fat: 20 },
     calorieTiers: tabs.map((calorie_tier) => ({
         calorie_tier,
+        library_calorie_tier_id: Number(id.replace(/\D/g, '') || 1) * 1000 + calorie_tier,
         macros: { calories: calorie_tier, protein: 30, carbs: 10, fat: 12 },
         nutrition: { calories: calorie_tier, iron: calorie_tier / 10 },
         kitchenIngredientRows: [{ ingredientId: 1, selectedName: 'Chicken', amount: String(calorie_tier / 5), unit: 'g' }],
@@ -40,6 +41,8 @@ describe('applyLibraryTierPortions', () => {
         expect(day.categories.meals[0].macros.calories).toBe(500);
         expect(day.categories.breakfasts[0].isScaled).toBe(false);
         expect(day.categories.meals[0].libraryCalorieTier).toBe(500);
+        expect(day.categories.meals[0].library_calorie_tier).toBe(500);
+        expect(day.categories.meals[0].library_calorie_tier_id).toBe(1500);
         expect(day.categories.desserts).toHaveLength(1);
         expect(day.categories.soup).toHaveLength(0);
     });
@@ -60,5 +63,28 @@ describe('applyLibraryTierPortions', () => {
         expect(day.categories.meals[0].macros.calories).toBe(400);
         expect(day.categories.desserts).toHaveLength(1);
         expect(day.categories.sideSalads[0].macros.calories).toBe(150);
+    });
+
+    it('snaps a missing tab to the nearest authored tab and prefers the lower tab on a tie', () => {
+        const missingTabDays = [
+            {
+                dayNumber: 1,
+                categories: {
+                    breakfasts: [libraryMeal('b1', [300, 400, 500])],
+                    meals: [libraryMeal('m1', [400, 600])],
+                    sideSalads: [{ id: 's1', macros: { calories: 150 } }],
+                    desserts: [{ id: 'd1', macros: { calories: 150 } }],
+                    soup: [],
+                },
+            },
+        ];
+
+        const [day] = applyLibraryTierPortions(missingTabDays, 1800);
+
+        expect(day.categories.meals[0].macros.calories).toBe(400);
+        expect(day.categories.meals[0].libraryCalorieTier).toBe(400);
+        expect(day.categories.meals[0].library_calorie_tier).toBe(400);
+        expect(day.categories.meals[0].library_calorie_tier_id).toBe(1400);
+        expect(day.categories.meals[0].macros.calories).not.toBe(500);
     });
 });

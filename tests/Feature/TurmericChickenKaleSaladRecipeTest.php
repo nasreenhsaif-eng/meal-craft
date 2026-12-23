@@ -32,6 +32,8 @@ test('turmeric chicken kale salad restores chicken dressing and seeds on a ui-lo
         'Avocado' => ['calories' => 160, 'protein' => 2, 'carbs' => 8.5, 'fat' => 14.7],
         'Fresh Coriander' => ['calories' => 23, 'protein' => 2.1, 'carbs' => 3.7, 'fat' => 0.5],
         'Pumpkin Seeds' => ['calories' => 559, 'protein' => 30.2, 'carbs' => 10.7, 'fat' => 49.1],
+        'Sesame Seeds' => ['calories' => 573, 'protein' => 17.7, 'carbs' => 23.4, 'fat' => 49.7],
+        'Turmeric Chicken (Base)' => ['calories' => 165, 'protein' => 31, 'carbs' => 0, 'fat' => 3.6],
         'Turmeric Lemon Dressing (Base)' => ['calories' => 422, 'protein' => 1, 'carbs' => 7.8, 'fat' => 44.5],
     ] as $name => $macros) {
         turmericKaleIngredient($name, $macros);
@@ -65,18 +67,21 @@ test('turmeric chicken kale salad restores chicken dressing and seeds on a ui-lo
     $names = $meal->ingredients->pluck('name')->all();
 
     expect($updated)->toContain('Turmeric Chicken Kale Salad')
-        ->and($names)->toContain('Chicken Breast')
+        ->and($names)->toContain('Turmeric Chicken (Base)')
         ->and($names)->toContain('Turmeric Lemon Dressing (Base)')
         ->and($names)->toContain('Pumpkin Seeds')
+        ->and($names)->toContain('Sesame Seeds')
         ->and($names)->toContain('Avocado')
         ->and($names)->toContain('Broccoli')
         ->and($names)->toContain('Kale')
-        ->and((float) $meal->ingredients->firstWhere('name', 'Chicken Breast')->pivot->amount_grams)
+        ->and((float) $meal->ingredients->firstWhere('name', 'Turmeric Chicken (Base)')->pivot->amount_grams)
         ->toBe(StandardMeatPortion::GRAMS)
         ->and((float) $meal->ingredients->firstWhere('name', 'Turmeric Lemon Dressing (Base)')->pivot->amount_grams)
-        ->toBe(20.0)
+        ->toBe(15.0)
         ->and((float) $meal->ingredients->firstWhere('name', 'Pumpkin Seeds')->pivot->amount_grams)
-        ->toBe(10.0);
+        ->toBe(10.0)
+        ->and((float) $meal->ingredients->firstWhere('name', 'Sesame Seeds')->pivot->amount_grams)
+        ->toBe(5.0);
 });
 
 test('healAll restores screenshot bug shapes for rosemary plates and turmeric salad', function () {
@@ -91,7 +96,7 @@ test('healAll restores screenshot bug shapes for rosemary plates and turmeric sa
     foreach ([
         'Sweet Potato', 'Garlic (Raw)', 'Mushrooms', 'Spinach (Fresh)', 'Black Pepper',
         'Quinoa Flatbread (Base)', 'Beetroot', 'Broccoli', 'Kale', 'Fresh Coriander', 'Avocado',
-        'Chicken Breast', 'Pumpkin Seeds', 'Turmeric Lemon Dressing (Base)',
+        'Chicken Breast', 'Pumpkin Seeds', 'Sesame Seeds', 'Turmeric Chicken (Base)', 'Turmeric Lemon Dressing (Base)',
     ] as $name) {
         Ingredient::factory()->create([
             'name' => $name,
@@ -157,7 +162,7 @@ test('healAll restores screenshot bug shapes for rosemary plates and turmeric sa
         ->toBe(StandardMeatPortion::GRAMS)
         ->and((float) $pomegranate->fresh(['ingredients'])->ingredients->firstWhere('name', 'Rosemary Garlic Chicken (Base)')->pivot->amount_grams)
         ->toBe(StandardMeatPortion::GRAMS)
-        ->and((float) $turmeric->fresh(['ingredients'])->ingredients->firstWhere('name', 'Chicken Breast')->pivot->amount_grams)
+        ->and((float) $turmeric->fresh(['ingredients'])->ingredients->firstWhere('name', 'Turmeric Chicken (Base)')->pivot->amount_grams)
         ->toBe(StandardMeatPortion::GRAMS);
 });
 

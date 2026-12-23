@@ -11,10 +11,12 @@ test('tahini purslane pepper salad uses sesame seeds without pumpkin seeds', fun
     $ingredients = $definitions[$name]['ingredients'];
 
     expect($ingredients)->toHaveKey('Sesame Seeds')
-        ->and($ingredients)->not->toHaveKey('Pumpkin Seeds')
-        ->and((float) $ingredients['Sesame Seeds'])->toBe(10.0)
+        ->and($ingredients)->toHaveKey('Pumpkin Seeds')
+        ->and((float) $ingredients['Sesame Seeds'])->toBe(8.0)
+        ->and((float) $ingredients['Pumpkin Seeds'])->toBe(8.0)
+        ->and((float) $ingredients['Lemon-Tahini Dressing (Base)'])->toBe(20.0)
         ->and($definitions[$name]['highlight'])
-        ->toContain('sesame seeds')
+        ->toContain('sesame')
         ->and($definitions[$name]['highlight'])
-        ->not->toContain('pumpkin');
+        ->toContain('pumpkin');
 });

@@ -78,9 +78,33 @@ export function mapAdaptedApiMealToConsultationMeal(apiMeal) {
     const adapted = /** @type {Record<string, number>} */ (apiMeal.adapted_nutrition ?? {});
     const calories = Number(adapted.calories ?? 0);
     const nutritionalData = buildNutritionalDataFromNutrition(adapted);
-    const ingredientLines = buildAdaptedIngredientLines(
-        Array.isArray(apiMeal.ingredients) ? apiMeal.ingredients : [],
-    );
+    const adaptedIngredients = Array.isArray(apiMeal.ingredients)
+        ? apiMeal.ingredients.map((row) => {
+              if (!row || typeof row !== 'object') {
+                  return row;
+              }
+
+              const grams = Number(/** @type {{ adapted_amount_grams?: unknown }} */ (row).adapted_amount_grams);
+
+              return {
+                  ...row,
+                  adapted_amount_grams: Number.isFinite(grams)
+                      ? grams
+                      : /** @type {{ adapted_amount_grams?: unknown }} */ (row).adapted_amount_grams,
+              };
+          })
+        : [];
+    const ingredientLines = buildAdaptedIngredientLines(adaptedIngredients);
+    const libraryCalorieTier = Number(apiMeal.library_calorie_tier);
+    const hasLibraryCalorieTier =
+        apiMeal.library_calorie_tier != null &&
+        apiMeal.library_calorie_tier !== '' &&
+        Number.isFinite(libraryCalorieTier);
+    const libraryCalorieTierId = Number(apiMeal.library_calorie_tier_id);
+    const hasLibraryCalorieTierId =
+        apiMeal.library_calorie_tier_id != null &&
+        apiMeal.library_calorie_tier_id !== '' &&
+        Number.isFinite(libraryCalorieTierId);
 
     return {
         id: String(apiMeal.id ?? ''),
@@ -107,6 +131,19 @@ export function mapAdaptedApiMealToConsultationMeal(apiMeal) {
         isVegan: Boolean(apiMeal.is_vegan),
         savoryEggCount:
             typeof apiMeal.savory_egg_count === 'number' ? apiMeal.savory_egg_count : undefined,
+        ...(hasLibraryCalorieTier
+            ? {
+                  library_calorie_tier: libraryCalorieTier,
+                  libraryCalorieTier,
+              }
+            : {}),
+        ...(hasLibraryCalorieTierId
+            ? {
+                  library_calorie_tier_id: libraryCalorieTierId,
+                  libraryCalorieTierId,
+              }
+            : {}),
+        ...(adaptedIngredients.length > 0 ? { adaptedIngredients } : {}),
         baselineCalories: Number(
             /** @type {Record<string, number>} */ (apiMeal.baseline_nutrition ?? {}).calories ?? 0,
         ),
@@ -279,7 +316,7 @@ export function scheduledFullCraftCategoryMealsForDay(schedule, dayOfWeek) {
 }
 
 /**
- * @param {{ includeSoup?: boolean; selectedFixedSlots?: string[]; craftKey?: string; soupCalories?: number; sideSaladCalories?: number; dessertCalories?: number; dayOfWeek?: number; planTier?: number; selectedMainMealIds?: string[]; selectedBreakfastMealIds?: string[] }} [options]
+ * @param {{ includeSoup?: boolean; selectedFixedSlots?: string[]; craftKey?: string; soupCalories?: number; sideSaladCalories?: number; dessertCalories?: number; dayOfWeek?: number; selectedMainMealIds?: string[]; selectedBreakfastMealIds?: string[] }} [options]
  */
 export function buildAdaptedMenuQueryString(options = {}) {
     const params = new URLSearchParams();
@@ -309,9 +346,6 @@ export function buildAdaptedMenuQueryString(options = {}) {
     }
     if (options.craftKey) {
         params.set('craft_key', options.craftKey);
-    }
-    if (typeof options.planTier === 'number' && options.planTier > 0) {
-        params.set('plan_tier', String(Math.round(options.planTier)));
     }
 
     return params.toString();
@@ -345,7 +379,7 @@ function appendPositiveIntegerIds(params, key, ids) {
 
 /**
  * @param {string} url
- * @param {{ includeSoup?: boolean; craftKey?: string; soupCalories?: number; sideSaladCalories?: number; dessertCalories?: number; dayOfWeek?: number; planTier?: number; selectedMainMealIds?: string[] }} [options]
+ * @param {{ includeSoup?: boolean; craftKey?: string; soupCalories?: number; sideSaladCalories?: number; dessertCalories?: number; dayOfWeek?: number; selectedMainMealIds?: string[] }} [options]
  */
 export async function fetchAdaptedMenu(url, options = {}) {
     const query = buildAdaptedMenuQueryString(options);

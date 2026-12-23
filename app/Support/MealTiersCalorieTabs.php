@@ -74,6 +74,51 @@ final class MealTiersCalorieTabs
         return self::forMeal($meal) !== [];
     }
 
+    /**
+     * Snap a requested tab to an authored calorie value.
+     * Exact matches win; otherwise nearest kcal, with ties preferring the lower tab.
+     *
+     * @param  list<int>  $authoredTabs
+     */
+    public static function nearestAuthoredTab(int $requestedTab, array $authoredTabs): ?int
+    {
+        $tabs = [];
+
+        foreach ($authoredTabs as $tab) {
+            $normalized = (int) $tab;
+
+            if ($normalized > 0) {
+                $tabs[$normalized] = $normalized;
+            }
+        }
+
+        if ($tabs === []) {
+            return null;
+        }
+
+        if (isset($tabs[$requestedTab])) {
+            return $requestedTab;
+        }
+
+        $nearest = null;
+        $smallestDistance = null;
+
+        foreach ($tabs as $tab) {
+            $distance = abs($tab - $requestedTab);
+
+            if (
+                $nearest === null
+                || $distance < $smallestDistance
+                || ($distance === $smallestDistance && $tab < $nearest)
+            ) {
+                $nearest = $tab;
+                $smallestDistance = $distance;
+            }
+        }
+
+        return $nearest;
+    }
+
     public static function eggCountForBreakfastTier(int $calorieTier): ?int
     {
         $counts = config('meal_tiers_library.savory_egg_counts', []);

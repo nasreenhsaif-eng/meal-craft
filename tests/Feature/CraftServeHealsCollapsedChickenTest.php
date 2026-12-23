@@ -86,7 +86,7 @@ test('craft menu build heals collapsed mediterranean crunch salad chicken', func
         'fat' => 0.4,
     ]);
 
-    $meal = Meal::factory()->create([
+    $meal = Meal::factory()->tiers()->create([
         'name' => 'Mediterranean Crunch Salad',
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,

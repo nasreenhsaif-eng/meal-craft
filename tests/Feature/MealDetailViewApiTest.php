@@ -436,3 +436,33 @@ test('meal detail view api uses reconciled weekday schedule when craft and day a
     expect($chickenLine)->toBeString()
         ->and($chickenLine)->toContain((string) $expectedChickenGrams);
 });
+
+test('meal detail view get does not persist collapsed protein heals', function (): void {
+    $user = User::factory()->create();
+
+    $chicken = Ingredient::factory()->create([
+        'name' => 'Rosemary Garlic Chicken (Base)',
+        'calories' => 200,
+        'protein' => 24,
+        'carbs' => 3,
+        'fat' => 10,
+    ]);
+    $meal = Meal::factory()->create([
+        'name' => 'Rosemary Chicken Rocca Salad',
+        'meal_type' => MealType::Main,
+        'category' => RecipeCategory::Meal,
+        'library_edited_at' => now(),
+    ]);
+    $meal->ingredients()->sync([
+        $chicken->id => ['amount_grams' => 1.0, 'amount' => 1.0, 'unit' => 'g'],
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('api.meals.detail-view', $meal))
+        ->assertOk();
+
+    $meal->refresh()->load('ingredients');
+
+    expect((float) $meal->ingredients->firstWhere('name', 'Rosemary Garlic Chicken (Base)')->pivot->amount_grams)
+        ->toBe(1.0);
+});
