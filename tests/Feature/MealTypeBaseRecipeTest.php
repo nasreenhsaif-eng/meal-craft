@@ -15,7 +15,7 @@ test('base recipe meal type maps to Base Recipe recipe category', function () {
 test('meal plan slot picker excludes base recipe meals even if mis-tagged', function () {
     $this->actingAs(User::factory()->create());
 
-    Meal::query()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Misassigned Base',
         'category' => RecipeCategory::Meal,
         'meal_type' => MealType::BaseRecipe,
@@ -26,8 +26,19 @@ test('meal plan slot picker excludes base recipe meals even if mis-tagged', func
         'total_fat' => 3,
     ]);
 
-    Meal::query()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Real Main',
+        'category' => RecipeCategory::Meal,
+        'meal_type' => MealType::Main,
+        'description' => null,
+        'total_calories' => 400,
+        'total_protein' => 30,
+        'total_carbs' => 40,
+        'total_fat' => 15,
+    ]);
+
+    Meal::factory()->create([
+        'name' => 'Classic Main',
         'category' => RecipeCategory::Meal,
         'meal_type' => MealType::Main,
         'description' => null,
@@ -45,7 +56,8 @@ test('meal plan slot picker excludes base recipe meals even if mis-tagged', func
         ->all();
 
     expect($names)->toContain('Real Main')
-        ->not->toContain('Misassigned Base');
+        ->not->toContain('Misassigned Base')
+        ->not->toContain('Classic Main');
 });
 
 test('livewire meal builder rejects base recipe meal type with ingredient library guidance', function () {

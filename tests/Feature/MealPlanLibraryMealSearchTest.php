@@ -7,15 +7,15 @@ use App\Models\User;
 test('meal plan library meal search filters by category and query', function () {
     $user = User::factory()->create();
 
-    $breakfast = Meal::factory()->create([
+    $breakfast = Meal::factory()->tiers()->create([
         'name' => 'Sunrise oats',
         'category' => RecipeCategory::Breakfast,
     ]);
-    $main = Meal::factory()->create([
+    $main = Meal::factory()->tiers()->create([
         'name' => 'Herb chicken plate',
         'category' => RecipeCategory::Meal,
     ]);
-    $soup = Meal::factory()->create([
+    $soup = Meal::factory()->tiers()->create([
         'name' => 'Sunrise tomato soup',
         'category' => RecipeCategory::Soup,
     ]);
@@ -54,7 +54,7 @@ test('meal plan library meal search filters by category and query', function () 
         ->assertJsonCount(1, 'meals');
 });
 
-test('meal plan library meal search prefers the Meal Tiers Library copy when both exist', function (): void {
+test('meal plan library meal search returns only the Meal Tiers Library copy when both exist', function (): void {
     $user = User::factory()->create();
 
     Meal::factory()->create([
@@ -74,6 +74,23 @@ test('meal plan library meal search prefers the Meal Tiers Library copy when bot
         ->assertOk()
         ->assertJsonPath('meals.0.id', $tiers->id)
         ->assertJsonCount(1, 'meals');
+});
+
+test('meal plan library meal search omits classic meals that have no tiers copy', function (): void {
+    $user = User::factory()->create();
+
+    Meal::factory()->create([
+        'name' => 'Classic Only Salmon Plate',
+        'category' => RecipeCategory::Meal,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('admin.meal-plan-library.meals.search', [
+            'q' => 'salmon',
+            'categories' => [RecipeCategory::Meal->value],
+        ]))
+        ->assertOk()
+        ->assertJsonCount(0, 'meals');
 });
 
 test('meal plan library meal search omits meals excluded from the Meal Tiers Library', function (): void {

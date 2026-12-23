@@ -518,3 +518,110 @@ test('day macro reconciliation preserves recommended slot metadata on merged mai
         ->and($byId->get($mainB->id)['is_recommended'] ?? null)->toBeTrue()
         ->and($byId->get($mainB->id)['plan_slot_index'] ?? null)->toBe(5);
 });
+
+test('day macro reconciliation keeps authored library plates when a one-size salad shares the main carousel', function () {
+    $user = User::factory()->create();
+    $profile = CustomerProfile::factory()->for($user)->create([
+        'daily_calorie_target' => 1500,
+        'protein_percentage' => 35,
+        'carb_percentage' => 35,
+        'fat_percentage' => 30,
+    ]);
+
+    $ingredient = Ingredient::factory()->create([
+        'name' => 'Library Plate Protein',
+        'calories' => 120,
+        'protein' => 18,
+        'carbs' => 4,
+        'fat' => 4,
+        'usda_food_category' => 'Proteins',
+    ]);
+
+    $mainA = Meal::factory()->tiers()->create([
+        'name' => 'Authored Library Main A',
+        'meal_type' => MealType::Main,
+        'category' => RecipeCategory::Meal,
+        'total_calories' => 720,
+        'total_protein' => 42,
+        'total_carbs' => 58,
+        'total_fat' => 28,
+    ]);
+    $mainA->ingredients()->attach($ingredient->id, ['amount_grams' => 260]);
+    $tierA = $mainA->calorieTiers()->create([
+        'calorie_tier' => 400,
+        'designed_calories' => 400,
+        'total_calories' => 400,
+        'total_protein' => 36,
+        'total_carbs' => 32,
+        'total_fat' => 14,
+        'nutrition' => ['calories' => 400, 'protein' => 36, 'carbs' => 32, 'fat' => 14],
+    ]);
+    $tierA->ingredients()->attach($ingredient->id, ['amount_grams' => 180]);
+
+    $mainB = Meal::factory()->tiers()->create([
+        'name' => 'Authored Library Main B',
+        'meal_type' => MealType::Main,
+        'category' => RecipeCategory::Meal,
+        'total_calories' => 680,
+        'total_protein' => 48,
+        'total_carbs' => 40,
+        'total_fat' => 26,
+    ]);
+    $mainB->ingredients()->attach($ingredient->id, ['amount_grams' => 240]);
+    $tierB = $mainB->calorieTiers()->create([
+        'calorie_tier' => 400,
+        'designed_calories' => 400,
+        'total_calories' => 400,
+        'total_protein' => 40,
+        'total_carbs' => 24,
+        'total_fat' => 16,
+        'nutrition' => ['calories' => 400, 'protein' => 40, 'carbs' => 24, 'fat' => 16],
+    ]);
+    $tierB->ingredients()->attach($ingredient->id, ['amount_grams' => 170]);
+
+    $salad = Meal::factory()->tiers()->create([
+        'name' => 'One Size Carousel Salad',
+        'meal_type' => MealType::Salad,
+        'category' => RecipeCategory::SideSalad,
+        'total_calories' => 140,
+        'total_protein' => 6,
+        'total_carbs' => 16,
+        'total_fat' => 6,
+    ]);
+    $salad->ingredients()->attach($ingredient->id, ['amount_grams' => 90]);
+
+    $options = [
+        'craft_key' => 'full',
+        'day_of_week' => 6,
+        'schedule_slot' => 'main',
+        'selected_main_meal_ids' => [$mainA->id, $mainB->id],
+    ];
+
+    $adaptedA = AdaptedMenuBuilder::adaptMealForProfile($profile, $mainA->fresh(['ingredients', 'calorieTiers.ingredients']), $options);
+    $adaptedB = AdaptedMenuBuilder::adaptMealForProfile($profile, $mainB->fresh(['ingredients', 'calorieTiers.ingredients']), $options);
+    $adaptedSalad = AdaptedMenuBuilder::adaptMealForProfile($profile, $salad->fresh(['ingredients', 'calorieTiers.ingredients']), $options);
+
+    expect($adaptedA)->not->toBeNull()
+        ->and($adaptedB)->not->toBeNull()
+        ->and($adaptedSalad)->not->toBeNull();
+
+    $dayMenu = [
+        'breakfasts' => [],
+        'meals' => [$adaptedA, $adaptedB, $adaptedSalad],
+        'sideSalads' => [],
+        'desserts' => [],
+        'soup' => [],
+    ];
+
+    $reconciled = DayMacroReconciliation::reconcile($profile, $dayMenu, [$mainA, $mainB], $options);
+    $byId = collect($reconciled['dayMenu']['meals'])->keyBy(fn (array $row): int => (int) ($row['id'] ?? 0));
+
+    expect($byId->get($mainA->id)['is_scaled'] ?? null)->toBeFalse()
+        ->and($byId->get($mainA->id)['library_calorie_tier'] ?? null)->toBe(400)
+        ->and((float) ($byId->get($mainA->id)['adapted_nutrition']['calories'] ?? 0))->toBe(400.0)
+        ->and($byId->get($mainB->id)['is_scaled'] ?? null)->toBeFalse()
+        ->and($byId->get($mainB->id)['library_calorie_tier'] ?? null)->toBe(400)
+        ->and((float) ($byId->get($mainB->id)['adapted_nutrition']['calories'] ?? 0))->toBe(400.0)
+        ->and($byId->get($salad->id)['is_scaled'] ?? null)->toBeFalse()
+        ->and($byId->get($salad->id)['library_calorie_tier'] ?? null)->toBeNull();
+});

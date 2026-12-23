@@ -36,6 +36,7 @@ final class ScheduledTiersMealResolver
         $tiers = Meal::queryScheduledTiersMeals()
             ->whereIn('name', $names)
             ->with(['ingredients', 'calorieTiers.ingredients'])
+            ->orderBy('id')
             ->first();
 
         if (! $tiers instanceof Meal || MealTiersLibraryExclusions::isExcluded($tiers)) {

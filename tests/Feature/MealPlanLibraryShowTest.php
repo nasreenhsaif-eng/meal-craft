@@ -906,7 +906,9 @@ test('meal plan library preview loads tiers copies when the stored plan still po
             ->where('days.0.categories.breakfasts.0.id', (string) $breakfast->id)
             ->where('days.0.categories.meals.0.id', (string) $main->id)
             ->has('days.0.categories.breakfasts.0.calorieTiers')
-            ->has('days.0.categories.meals.0.calorieTiers'));
+            ->has('days.0.categories.meals.0.calorieTiers')
+            ->where('days.0.categories.breakfasts.0.calorieTiers.0.library_calorie_tier_id', $breakfastTier->id)
+            ->where('days.0.categories.meals.0.calorieTiers.0.library_calorie_tier_id', $mainTier->id));
 
     $preview = $this->actingAs($user)
         ->getJson(route('admin.meal-plan-library.tier-preview', [

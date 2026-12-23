@@ -13,6 +13,7 @@ use App\Services\Nutrition\AdaptedMenuFixedPortionResolver;
 use App\Services\Nutrition\FullCraftDayMenuBuilder;
 use App\Support\ChiaDessertMeals;
 use App\Support\CraftLibraryTierMap;
+use App\Support\MealTiersCalorieTabs;
 use App\Support\NutrientDenseBreakfastOptions;
 use App\Support\PrimaryFullCraftMainSlots;
 use App\Support\ScheduledTiersMealResolver;
@@ -450,36 +451,59 @@ final class MealPlanLibraryTierPreview
     private function overlayMealRowFromTabs(array $row, int $tab): array
     {
         $tiers = is_array($row['calorieTiers'] ?? null) ? $row['calorieTiers'] : [];
+        $authoredTabs = [];
+        $tiersByTab = [];
 
         foreach ($tiers as $tier) {
-            if (! is_array($tier) || (int) ($tier['calorie_tier'] ?? 0) !== $tab) {
+            if (! is_array($tier)) {
                 continue;
             }
 
-            /** @var array{calories: int, protein: float, carbs: float, fat: float} $macros */
-            $macros = is_array($tier['macros'] ?? null) ? $tier['macros'] : ($row['macros'] ?? []);
-            $row['macros'] = $macros;
-            $row['caloriesNumber'] = $macros['calories'] ?? null;
-            $row['isScaled'] = false;
-            $row['libraryCalorieTier'] = $tab;
-            $row['kitchenIngredientRows'] = $tier['kitchenIngredientRows'] ?? [];
+            $authoredTab = (int) ($tier['calorie_tier'] ?? 0);
+            $kitchenRows = $tier['kitchenIngredientRows'] ?? [];
 
-            if (isset($row['detailView']) && is_array($row['detailView'])) {
-                $row['detailView']['macros'] = $macros;
-
-                if (is_array($tier['nutrition'] ?? null)) {
-                    $row['detailView']['nutrition'] = $tier['nutrition'];
-                }
-
-                if (is_array($tier['nutritionalData'] ?? null)) {
-                    $row['detailView']['nutritionalData'] = $tier['nutritionalData'];
-                }
+            if ($authoredTab <= 0 || ! is_array($kitchenRows) || $kitchenRows === []) {
+                continue;
             }
+
+            $authoredTabs[] = $authoredTab;
+            $tiersByTab[$authoredTab] = $tier;
+        }
+
+        $resolvedTab = MealTiersCalorieTabs::nearestAuthoredTab($tab, $authoredTabs);
+        $tier = $resolvedTab !== null ? ($tiersByTab[$resolvedTab] ?? null) : null;
+
+        if (! is_array($tier)) {
+            $row['isScaled'] = false;
 
             return $row;
         }
 
+        /** @var array{calories: int, protein: float, carbs: float, fat: float} $macros */
+        $macros = is_array($tier['macros'] ?? null) ? $tier['macros'] : ($row['macros'] ?? []);
+        $row['macros'] = $macros;
+        $row['caloriesNumber'] = $macros['calories'] ?? null;
         $row['isScaled'] = false;
+        $row['library_calorie_tier'] = $resolvedTab;
+        $row['libraryCalorieTier'] = $resolvedTab;
+        $resolvedTierId = (int) ($tier['library_calorie_tier_id'] ?? 0);
+        if ($resolvedTierId > 0) {
+            $row['library_calorie_tier_id'] = $resolvedTierId;
+            $row['libraryCalorieTierId'] = $resolvedTierId;
+        }
+        $row['kitchenIngredientRows'] = $tier['kitchenIngredientRows'] ?? [];
+
+        if (isset($row['detailView']) && is_array($row['detailView'])) {
+            $row['detailView']['macros'] = $macros;
+
+            if (is_array($tier['nutrition'] ?? null)) {
+                $row['detailView']['nutrition'] = $tier['nutrition'];
+            }
+
+            if (is_array($tier['nutritionalData'] ?? null)) {
+                $row['detailView']['nutritionalData'] = $tier['nutritionalData'];
+            }
+        }
 
         return $row;
     }

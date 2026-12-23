@@ -24,10 +24,11 @@ use App\Support\MealTiersCalorieTabs;
 use App\Support\PureCookingFatNutrition;
 use App\Support\SavoryEggBreakfastMeals;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 /**
- * Builds the customer-facing menu with per-meal scaling for savory breakfasts and mains,
- * and standard fixed portions for side salads, desserts, and soup.
+ * Builds the customer-facing menu from authored Meal Tiers Library plates.
+ * Breakfasts and mains use calorie tabs; side salads, desserts, chia, and soup stay one-size.
  */
 final class AdaptedMenuBuilder
 {
@@ -65,8 +66,8 @@ final class AdaptedMenuBuilder
 
         $plan = self::planWithBreakfastFloorRebalance($profile, $plan, $options);
 
-        $meals = Meal::queryForMealLibrary()
-            ->with('ingredients')
+        $meals = Meal::queryForMealTiersLibrary()
+            ->with(['ingredients', 'calorieTiers.ingredients'])
             ->orderBy('library_sort_order')
             ->orderBy('name')
             ->get();
@@ -76,7 +77,7 @@ final class AdaptedMenuBuilder
         $scalableMeals = [];
 
         foreach ($meals as $meal) {
-            $meal = app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
+            $meal = self::mealAfterOptionalProteinHeal($meal);
             $slot = self::resolveSlot($meal);
 
             if ($slot === null) {
@@ -111,7 +112,7 @@ final class AdaptedMenuBuilder
             }
 
             if ($behavior === 'scalable') {
-                $scalableMeals[] = self::serializeScaledMeal($meal, $slot, $plan);
+                $scalableMeals[] = self::serializeCatalogScalableMeal($meal, $slot, $plan, $profile);
             }
         }
 
@@ -167,7 +168,7 @@ final class AdaptedMenuBuilder
      */
     public static function adaptMealForProfile(CustomerProfile $profile, Meal $meal, array $options = []): ?array
     {
-        $meal = app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
+        $meal = self::mealAfterOptionalProteinHeal($meal);
         $meal->loadMissing('ingredients');
         $slot = self::resolveAdaptationSlot($meal, $options);
 
@@ -191,7 +192,7 @@ final class AdaptedMenuBuilder
         }
 
         if ($behavior === 'scalable') {
-            return self::serializeScaledMeal($meal, $slot, $plan);
+            return self::serializeCatalogScalableMeal($meal, $slot, $plan, $profile);
         }
 
         return self::serializeStandardPortionMeal($meal, $slot, $profile);
@@ -264,7 +265,7 @@ final class AdaptedMenuBuilder
                 $usesLibraryPlates = true;
                 $adapted[] = self::serializeLibraryTierMeal($meal, 'main', $plan, $profile);
             } else {
-                $adapted[] = self::serializeScaledMeal($meal, 'main', $plan);
+                $adapted[] = self::serializeCatalogScalableMeal($meal, 'main', $plan, $profile);
             }
         }
 
@@ -306,8 +307,8 @@ final class AdaptedMenuBuilder
             return $plan;
         }
 
-        $breakfastMeal->loadMissing('ingredients');
-        $serialized = self::serializeScaledMeal($breakfastMeal, 'breakfast', $plan);
+        $breakfastMeal->loadMissing(['ingredients', 'calorieTiers.ingredients']);
+        $serialized = self::serializeCatalogScalableMeal($breakfastMeal, 'breakfast', $plan, $profile);
         $target = (float) ($plan['scalable_slot_targets']['breakfast']['calories'] ?? 0);
         $actual = (float) ($serialized['adapted_nutrition']['calories'] ?? 0);
 
@@ -1182,15 +1183,26 @@ final class AdaptedMenuBuilder
 
     private static function usesLibraryTierPlate(Meal $meal, string $slot): bool
     {
-        if (! $meal->isTiersLibrary()) {
-            return false;
+        return $meal->isTiersLibrary() && in_array($slot, ['breakfast', 'main'], true);
+    }
+
+    /**
+     * Tiers breakfasts and mains never live-scale. Classic meals keep the legacy scaler.
+     *
+     * @param  array<string, mixed>  $plan
+     * @return array<string, mixed>
+     */
+    private static function serializeCatalogScalableMeal(
+        Meal $meal,
+        string $slot,
+        array $plan,
+        CustomerProfile $profile,
+    ): array {
+        if (self::usesLibraryTierPlate($meal, $slot)) {
+            return self::serializeLibraryTierMeal($meal, $slot, $plan, $profile);
         }
 
-        if (! in_array($slot, ['breakfast', 'main'], true)) {
-            return false;
-        }
-
-        return MealTiersCalorieTabs::usesTabs($meal);
+        return self::serializeScaledMeal($meal, $slot, $plan);
     }
 
     /**
@@ -1210,45 +1222,92 @@ final class AdaptedMenuBuilder
         }
 
         $planTier = (float) ($plan['plan_tier'] ?? $plan['craft_day_calories'] ?? 0);
-        $tab = CraftLibraryTierMap::calorieTabForSlot($craftKey, $planTier, $slot);
+        $requestedTab = CraftLibraryTierMap::calorieTabForSlot($craftKey, $planTier, $slot);
 
-        $meal->loadMissing(['calorieTiers.ingredients']);
+        $meal->loadMissing(['ingredients', 'calorieTiers.ingredients']);
 
-        /** @var MealCalorieTier|null $tier */
-        $tier = $meal->calorieTiers->firstWhere('calorie_tier', $tab);
+        $tier = $requestedTab > 0
+            ? $meal->resolveAuthoredCalorieTier($requestedTab)
+            : null;
+
+        if ($requestedTab > 0 && (! $tier instanceof MealCalorieTier || (int) $tier->calorie_tier !== $requestedTab)) {
+            Log::warning('Adapted menu missing authored calorie tab; snapping to nearest authored tier.', [
+                'meal_id' => $meal->id,
+                'meal_name' => $meal->name,
+                'slot' => $slot,
+                'requested_tab' => $requestedTab,
+                'resolved_tab' => $tier instanceof MealCalorieTier ? (int) $tier->calorie_tier : null,
+                'craft_key' => $craftKey,
+                'plan_tier' => $planTier,
+            ]);
+        }
 
         if (! $tier instanceof MealCalorieTier || $tier->ingredients->isEmpty()) {
-            return self::serializeStandardPortionMeal($meal, $slot, $profile);
+            $fallback = self::serializeStandardPortionMeal($meal, $slot, $profile);
+            $fallback['is_scaled'] = false;
+            $fallback['scaling_multiplier'] = 1.0;
+            $fallback['portion_behavior'] = 'fixed_portion';
+
+            return $fallback;
         }
 
-        $adaptedGramsByIngredientId = [];
+        return self::serializeAuthoredLibraryTierMeal($meal, $slot, $plan, $profile, $tier);
+    }
 
-        foreach ($tier->ingredients as $ingredient) {
-            $grams = (float) ($ingredient->pivot->amount_grams ?? 0);
+    /**
+     * Serve authored Meal Tiers Library grams and stored tier nutrition without live scaling.
+     *
+     * @param  array<string, mixed>  $plan
+     * @return array<string, mixed>
+     */
+    private static function serializeAuthoredLibraryTierMeal(
+        Meal $meal,
+        string $slot,
+        array $plan,
+        CustomerProfile $profile,
+        MealCalorieTier $tier,
+    ): array {
+        $baseline = $meal->nutritionForDisplay();
+        $resolvedTab = (int) $tier->calorie_tier;
+        $storedNutrition = is_array($tier->nutrition) && $tier->nutrition !== []
+            ? $tier->nutrition
+            : [
+                'calories' => $tier->total_calories,
+                'protein' => $tier->total_protein,
+                'carbs' => $tier->total_carbs,
+                'fat' => $tier->total_fat,
+            ];
 
-            if ($grams > 0) {
-                $adaptedGramsByIngredientId[(int) $ingredient->id] = round($grams, 2);
-            }
-        }
-
-        $meal->setRelation('ingredients', $tier->ingredients);
-
-        $serialized = self::serializeScaledMealFromGrams(
-            $meal,
-            $slot,
-            $plan,
-            $adaptedGramsByIngredientId,
-            false,
-            1.0,
-        );
-
-        $serialized['is_scaled'] = false;
-        $serialized['scaling_multiplier'] = 1.0;
-        $serialized['portion_behavior'] = 'fixed_portion';
-        $serialized['library_calorie_tier'] = $tab;
+        $serialized = [
+            'id' => $meal->id,
+            'name' => $meal->name,
+            'slot' => $slot,
+            'portion_behavior' => 'fixed_portion',
+            'is_scaled' => false,
+            'scaling_multiplier' => 1.0,
+            'protein_balanced' => false,
+            'is_vegan' => $meal->isVegan(),
+            'counts_toward_core_tier' => true,
+            'image_url' => $meal->imageUrl(),
+            'instructions' => $meal->instructions,
+            'short_description' => $meal->short_description,
+            'baseline_nutrition' => self::normalizeNutritionKeys($baseline),
+            'adapted_nutrition' => self::normalizeNutritionKeys($storedNutrition),
+            'ingredients' => self::serializeAuthoredTierIngredients($meal, $tier),
+            'slot_target' => $slot === 'breakfast'
+                ? $plan['scalable_slot_targets']['breakfast']
+                : $plan['scalable_slot_targets']['main_each'],
+            'library_calorie_tier' => $resolvedTab,
+            'library_calorie_tier_id' => (int) $tier->id,
+            'macro_split' => [
+                'protein_percentage' => (float) $profile->protein_percentage,
+                'carb_percentage' => (float) $profile->carb_percentage,
+                'fat_percentage' => (float) $profile->fat_percentage,
+            ],
+        ];
 
         if ($slot === 'breakfast') {
-            $eggCount = MealTiersCalorieTabs::savoryEggMinimumForMeal($meal, $tab);
+            $eggCount = MealTiersCalorieTabs::savoryEggMinimumForMeal($meal, $resolvedTab);
 
             if ($eggCount !== null) {
                 $serialized['savory_egg_count'] = $eggCount;
@@ -1256,6 +1315,57 @@ final class AdaptedMenuBuilder
         }
 
         return $serialized;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function serializeAuthoredTierIngredients(Meal $meal, MealCalorieTier $tier): array
+    {
+        $baselineGramsByIngredientId = [];
+
+        foreach ($meal->ingredients as $ingredient) {
+            $pivot = $ingredient->pivot;
+            $baselineGramsByIngredientId[(int) $ingredient->id] = self::baselineGramsForPivot(
+                $ingredient,
+                $pivot->amount,
+                $pivot->unit ?? '',
+                (float) ($pivot->amount_grams ?? 0),
+            );
+        }
+
+        $out = [];
+
+        foreach ($tier->ingredients as $ingredient) {
+            $authoredGrams = round((float) ($ingredient->pivot->amount_grams ?? 0), 2);
+
+            if ($authoredGrams <= 0) {
+                continue;
+            }
+
+            $baselineGrams = (float) ($baselineGramsByIngredientId[(int) $ingredient->id] ?? $authoredGrams);
+            $per100 = RecipeNutritionCalculator::per100gNutritionForIngredient($ingredient);
+            $factor = $authoredGrams / 100.0;
+
+            $out[] = [
+                'id' => $ingredient->id,
+                'name' => $ingredient->name,
+                'baseline_amount_grams' => round($baselineGrams, 2),
+                'adapted_amount_grams' => $authoredGrams,
+                'baseline_amount' => null,
+                'adapted_amount' => null,
+                'unit' => 'g',
+                'is_prepared_base' => $ingredient->isPreparedBaseIngredient(),
+                'adapted_macros' => [
+                    'calories' => round(((float) ($per100['calories'] ?? 0)) * $factor, 2),
+                    'protein' => round(((float) ($per100['protein'] ?? 0)) * $factor, 2),
+                    'carbs' => round(((float) ($per100['carbs'] ?? 0)) * $factor, 2),
+                    'fat' => round(((float) ($per100['fat'] ?? 0)) * $factor, 2),
+                ],
+            ];
+        }
+
+        return $out;
     }
 
     /**
@@ -1995,10 +2105,46 @@ final class AdaptedMenuBuilder
     }
 
     /**
-     * Library-wide heal is on outside tests. Tests opt in with the config flag.
+     * Persist collapsed-protein heals only from CLI. HTTP reads stay dry.
+     */
+    private static function collapsedProteinHealMayPersist(): bool
+    {
+        if (! app()->runningInConsole()) {
+            return false;
+        }
+
+        if (app()->bound('request')) {
+            $request = request();
+
+            if (
+                $request->isMethod('GET')
+                && ($request->is('api/menu/adapted') || $request->is('api/meals/*/detail-view'))
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function mealAfterOptionalProteinHeal(Meal $meal): Meal
+    {
+        if (! self::collapsedProteinHealMayPersist()) {
+            return $meal;
+        }
+
+        return app(CollapsedPrimaryProteinHealer::class)->ensureMeal($meal);
+    }
+
+    /**
+     * Library-wide heal is CLI-only. Tests opt in with the config flag.
      */
     private static function healCollapsedProteinWhenEnabled(): void
     {
+        if (! self::collapsedProteinHealMayPersist()) {
+            return;
+        }
+
         $flag = config('customer_nutrition.heal_collapsed_protein_on_adapted_menu_build');
 
         if (app()->runningUnitTests() && $flag !== true) {

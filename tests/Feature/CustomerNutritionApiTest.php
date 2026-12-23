@@ -130,7 +130,7 @@ test('adapted menu is available during onboarding when daily calorie target is s
         ->assertJsonPath('plan.plan_tier', 1500);
 });
 
-test('adapted menu scales breakfast and main meals by per-meal multiplier toward slot target', function () {
+test('adapted menu serves authored tiers plates for breakfast and main meals', function () {
     $user = User::factory()->create();
     CustomerProfile::factory()->for($user)->create([
         'daily_calorie_target' => 2000,
@@ -146,7 +146,7 @@ test('adapted menu scales breakfast and main meals by per-meal multiplier toward
         'fat' => 5,
     ]);
 
-    $breakfast = Meal::factory()->create([
+    $breakfast = Meal::factory()->tiers()->create([
         'name' => 'Test Breakfast',
         'meal_type' => MealType::Breakfast,
         'category' => RecipeCategory::Breakfast,
@@ -157,8 +157,18 @@ test('adapted menu scales breakfast and main meals by per-meal multiplier toward
         'library_sort_order' => 1,
     ]);
     $breakfast->ingredients()->attach($ingredient->id, ['amount_grams' => 100]);
+    $breakfastTier = $breakfast->calorieTiers()->create([
+        'calorie_tier' => 500,
+        'designed_calories' => 500,
+        'total_calories' => 500,
+        'total_protein' => 32,
+        'total_carbs' => 10,
+        'total_fat' => 36,
+        'nutrition' => ['calories' => 500, 'protein' => 32, 'carbs' => 10, 'fat' => 36],
+    ]);
+    $breakfastTier->ingredients()->attach($ingredient->id, ['amount_grams' => 180]);
 
-    $main = Meal::factory()->create([
+    $main = Meal::factory()->tiers()->create([
         'name' => 'Test Main',
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,
@@ -169,10 +179,19 @@ test('adapted menu scales breakfast and main meals by per-meal multiplier toward
         'library_sort_order' => 2,
     ]);
     $main->ingredients()->attach($ingredient->id, ['amount_grams' => 150]);
+    $mainTier = $main->calorieTiers()->create([
+        'calorie_tier' => 600,
+        'designed_calories' => 600,
+        'total_calories' => 600,
+        'total_protein' => 54,
+        'total_carbs' => 30,
+        'total_fat' => 22,
+        'nutrition' => ['calories' => 600, 'protein' => 54, 'carbs' => 30, 'fat' => 22],
+    ]);
+    $mainTier->ingredients()->attach($ingredient->id, ['amount_grams' => 220]);
 
     $profile = CustomerProfile::query()->where('user_id', $user->id)->first();
     $plan = UserPlanCalculator::calculateUserPlan($profile);
-    $breakfastTarget = (float) $plan['scalable_slot_targets']['breakfast']['calories'];
 
     $response = $this->actingAs($user)->getJson('/api/menu/adapted');
 
@@ -180,11 +199,19 @@ test('adapted menu scales breakfast and main meals by per-meal multiplier toward
         ->assertJsonPath('plan.scaling_multiplier', $plan['scaling_multiplier']);
 
     $scalable = collect($response->json('scalable_meals'));
-    $scaledBreakfast = $scalable->firstWhere('name', 'Test Breakfast');
+    $authoredBreakfast = $scalable->firstWhere('name', 'Test Breakfast');
+    $authoredMain = $scalable->firstWhere('name', 'Test Main');
+    $breakfastGrams = (float) (collect($authoredBreakfast['ingredients'] ?? [])->first()['adapted_amount_grams'] ?? 0);
+    $mainGrams = (float) (collect($authoredMain['ingredients'] ?? [])->first()['adapted_amount_grams'] ?? 0);
 
-    expect($scaledBreakfast)->not->toBeNull()
-        ->and($scaledBreakfast['is_scaled'])->toBeTrue()
-        ->and((float) $scaledBreakfast['adapted_nutrition']['calories'])->toEqualWithDelta($breakfastTarget, 1.0);
+    expect($authoredBreakfast)->not->toBeNull()
+        ->and($authoredBreakfast['is_scaled'])->toBeFalse()
+        ->and($authoredBreakfast['library_calorie_tier'])->toBe(500)
+        ->and($breakfastGrams)->toBe(180.0)
+        ->and($authoredMain)->not->toBeNull()
+        ->and($authoredMain['is_scaled'])->toBeFalse()
+        ->and($authoredMain['library_calorie_tier'])->toBe(600)
+        ->and($mainGrams)->toBe(220.0);
 });
 
 test('adapted menu returns fixed portion meals with unscaled recipe nutrition', function () {
@@ -196,7 +223,7 @@ test('adapted menu returns fixed portion meals with unscaled recipe nutrition', 
         'fat_percentage' => 30,
     ]);
 
-    $salad = Meal::factory()->create([
+    $salad = Meal::factory()->tiers()->create([
         'name' => 'Test Side Salad',
         'meal_type' => MealType::Salad,
         'category' => RecipeCategory::SideSalad,
@@ -242,7 +269,7 @@ test('adapted menu lists chia dessert as fixed portion when high-cal dessert is 
         'fat' => 4.1,
     ]);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Blueberry Walnut Chia Pudding',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -250,7 +277,7 @@ test('adapted menu lists chia dessert as fixed portion when high-cal dessert is 
         'library_sort_order' => 10,
     ]);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Blueberry Walnut Greek Yogurt Chia Pudding',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -287,7 +314,7 @@ test('adapted menu lists soups as fixed portions when soup is a selected fixed s
         'fat_percentage' => 30,
     ]);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Test Soup',
         'meal_type' => MealType::Soup,
         'category' => RecipeCategory::Soup,
@@ -324,21 +351,21 @@ test('adapted menu exposes admin-scheduled soups per weekday from production mea
         'daily_calorie_target' => 1500,
     ]);
 
-    $veganSoup = Meal::factory()->create([
+    $veganSoup = Meal::factory()->tiers()->create([
         'name' => 'Monday Vegan Soup',
         'meal_type' => MealType::Soup,
         'category' => RecipeCategory::Soup,
         'total_calories' => 150,
     ]);
 
-    $boneBroth = Meal::factory()->create([
+    $boneBroth = Meal::factory()->tiers()->create([
         'name' => 'Monday Bone Broth',
         'meal_type' => MealType::Soup,
         'category' => RecipeCategory::Soup,
         'total_calories' => 120,
     ]);
 
-    $tuesdayVeganSoup = Meal::factory()->create([
+    $tuesdayVeganSoup = Meal::factory()->tiers()->create([
         'name' => 'Tuesday Vegan Soup',
         'meal_type' => MealType::Soup,
         'category' => RecipeCategory::Soup,
@@ -387,40 +414,40 @@ test('adapted menu exposes full craft day options with one breakfast and four ma
         'daily_calorie_target' => 1500,
     ]);
 
-    $breakfast = Meal::factory()->create([
+    $breakfast = Meal::factory()->tiers()->create([
         'name' => 'Gouda & Spinach Scramble',
         'meal_type' => MealType::Breakfast,
         'category' => RecipeCategory::Breakfast,
         'total_calories' => 300,
     ]);
 
-    $mains = collect(range(1, 4))->map(fn (int $index) => Meal::factory()->create([
+    $mains = collect(range(1, 4))->map(fn (int $index) => Meal::factory()->tiers()->create([
         'name' => "Main {$index} Day One",
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,
         'total_calories' => 400 + $index,
     ]));
 
-    $saladOne = Meal::factory()->create([
+    $saladOne = Meal::factory()->tiers()->create([
         'name' => 'Rotating Salad',
         'meal_type' => MealType::Salad,
         'category' => RecipeCategory::SideSalad,
         'total_calories' => 120,
     ]);
-    $saladTwo = Meal::factory()->create([
+    $saladTwo = Meal::factory()->tiers()->create([
         'name' => 'Classic Garden Salad',
         'meal_type' => MealType::Salad,
         'category' => RecipeCategory::SideSalad,
         'total_calories' => 90,
     ]);
 
-    $dessertOne = Meal::factory()->create([
+    $dessertOne = Meal::factory()->tiers()->create([
         'name' => 'Chia Day One',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
         'total_calories' => 318,
     ]);
-    $dessertTwo = Meal::factory()->create([
+    $dessertTwo = Meal::factory()->tiers()->create([
         'name' => 'Fruit Salad Bowl',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -479,14 +506,14 @@ test('adapted menu keeps sunday breakfast when production plan still references 
         'daily_calorie_target' => 1500,
     ]);
 
-    $breakfast = Meal::factory()->create([
+    $breakfast = Meal::factory()->tiers()->create([
         'name' => 'Halloumi & Spinach Scramble',
         'meal_type' => MealType::Breakfast,
         'category' => RecipeCategory::Breakfast,
         'total_calories' => 300,
     ]);
 
-    $main = Meal::factory()->create([
+    $main = Meal::factory()->tiers()->create([
         'name' => 'Sunday Main',
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,
@@ -634,7 +661,7 @@ test('adapted menu fixed portion catalog includes only one chia variant family p
         'food_filters' => [],
     ]);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Blueberry Walnut Chia Pudding',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -642,7 +669,7 @@ test('adapted menu fixed portion catalog includes only one chia variant family p
         'library_sort_order' => 10,
     ]);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => 'Blueberry Walnut Greek Yogurt Chia Pudding',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -662,35 +689,35 @@ test('adapted menu fixed portion catalog includes only one chia variant family p
 
 function seedProductionFullCraftDayWithChiaDessert(string $chiaDessertName): MealPlan
 {
-    $breakfast = Meal::factory()->create([
+    $breakfast = Meal::factory()->tiers()->create([
         'name' => 'Gouda & Spinach Scramble',
         'meal_type' => MealType::Breakfast,
         'category' => RecipeCategory::Breakfast,
         'total_calories' => 300,
     ]);
 
-    $mains = collect(range(1, 4))->map(fn (int $index) => Meal::factory()->create([
+    $mains = collect(range(1, 4))->map(fn (int $index) => Meal::factory()->tiers()->create([
         'name' => "Main {$index} Day One",
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,
         'total_calories' => 400 + $index,
     ]));
 
-    $saladOne = Meal::factory()->create([
+    $saladOne = Meal::factory()->tiers()->create([
         'name' => 'Rotating Salad',
         'meal_type' => MealType::Salad,
         'category' => RecipeCategory::SideSalad,
         'total_calories' => 120,
     ]);
 
-    $saladTwo = Meal::factory()->create([
+    $saladTwo = Meal::factory()->tiers()->create([
         'name' => 'Classic Garden Salad',
         'meal_type' => MealType::Salad,
         'category' => RecipeCategory::SideSalad,
         'total_calories' => 90,
     ]);
 
-    $coconutChia = Meal::factory()->create([
+    $coconutChia = Meal::factory()->tiers()->create([
         'name' => $chiaDessertName,
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
@@ -699,14 +726,14 @@ function seedProductionFullCraftDayWithChiaDessert(string $chiaDessertName): Mea
 
     $greekChiaName = str_replace('Chia Pudding', 'Greek Yogurt Chia Pudding', $chiaDessertName);
 
-    Meal::factory()->create([
+    Meal::factory()->tiers()->create([
         'name' => $greekChiaName,
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,
         'total_calories' => 201,
     ]);
 
-    $dessertTwo = Meal::factory()->create([
+    $dessertTwo = Meal::factory()->tiers()->create([
         'name' => 'Fruit Salad Bowl',
         'meal_type' => MealType::Dessert,
         'category' => RecipeCategory::Dessert,

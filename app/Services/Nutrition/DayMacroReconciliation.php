@@ -45,6 +45,7 @@ class DayMacroReconciliation
             return ['dayMenu' => $dayMenu, 'warnings' => []];
         }
 
+        // Library plates keep authored craft-map grams and skip post-hoc gram reconciliation.
         if (self::dayMenuUsesLibraryTierPlates($dayMenu)) {
             return ['dayMenu' => $dayMenu, 'warnings' => []];
         }
@@ -66,13 +67,13 @@ class DayMacroReconciliation
         $proteinDeficit = round($targetProtein - $actual['protein_g'], 2);
 
         if ($proteinDeficit > $tolerance['protein_g']) {
-            $primaryAdaptedMains = self::adaptedMainsForMeals($dayMenu['meals'], $mainMeals);
+            [$primaryAdaptedMains, $reconcilableMeals] = self::reconcilableMains($dayMenu['meals'], $mainMeals);
 
             if ($primaryAdaptedMains !== []) {
                 $balancedPrimary = AdaptedMenuBuilder::balanceMainMealProteinForDayDeficit(
                     $primaryAdaptedMains,
                     $plan,
-                    $mainMeals,
+                    $reconcilableMeals,
                     $proteinDeficit,
                     self::fixedPortionCalories($dayMenuForTotals),
                     self::scalableNonMainCalories($dayMenuForTotals),
@@ -131,13 +132,38 @@ class DayMacroReconciliation
             return false;
         }
 
+        $sawLibraryPlate = false;
+
         foreach ($mains as $meal) {
-            if (! is_array($meal) || ! isset($meal['library_calorie_tier'])) {
+            if (! is_array($meal)) {
                 return false;
             }
+
+            if (($meal['library_calorie_tier'] ?? null) !== null) {
+                $sawLibraryPlate = true;
+
+                continue;
+            }
+
+            // One-size salads or chia puddings can sit in the main carousel without a tab.
+            // They must not force live scaling of authored library plates on the same day.
+            if (self::isOneSizeCarouselCard($meal)) {
+                continue;
+            }
+
+            return false;
         }
 
-        return true;
+        return $sawLibraryPlate;
+    }
+
+    /**
+     * @param  array<string, mixed>  $meal
+     */
+    private static function isOneSizeCarouselCard(array $meal): bool
+    {
+        return ($meal['portion_behavior'] ?? '') === 'fixed_portion'
+            && ($meal['is_scaled'] ?? false) === false;
     }
 
     /**
@@ -203,7 +229,7 @@ class DayMacroReconciliation
             return $dayMenu;
         }
 
-        $primaryAdaptedMains = self::adaptedMainsForMeals($dayMenu['meals'], $mainMeals);
+        [$primaryAdaptedMains, $reconcilableMeals] = self::reconcilableMains($dayMenu['meals'], $mainMeals);
 
         if ($primaryAdaptedMains === []) {
             return $dayMenu;
@@ -212,7 +238,7 @@ class DayMacroReconciliation
         $trimmedPrimary = AdaptedMenuBuilder::trimMainMealsForProteinSurplus(
             $primaryAdaptedMains,
             $plan,
-            $mainMeals,
+            $reconcilableMeals,
             $proteinSurplus,
         );
 
@@ -262,7 +288,7 @@ class DayMacroReconciliation
             return $dayMenu;
         }
 
-        $primaryAdaptedMains = self::adaptedMainsForMeals($dayMenu['meals'], $mainMeals);
+        [$primaryAdaptedMains, $reconcilableMeals] = self::reconcilableMains($dayMenu['meals'], $mainMeals);
 
         if ($primaryAdaptedMains === []) {
             return $dayMenu;
@@ -271,7 +297,7 @@ class DayMacroReconciliation
         $balancedPrimary = AdaptedMenuBuilder::balanceMainMealCarbsForDayDeficit(
             $primaryAdaptedMains,
             $plan,
-            $mainMeals,
+            $reconcilableMeals,
             $carbFillGrams,
             $calorieDeficit,
         );
@@ -327,7 +353,7 @@ class DayMacroReconciliation
             return $dayMenu;
         }
 
-        $primaryAdaptedMains = self::adaptedMainsForMeals($dayMenu['meals'], $mainMeals);
+        [$primaryAdaptedMains, $reconcilableMeals] = self::reconcilableMains($dayMenu['meals'], $mainMeals);
 
         if ($primaryAdaptedMains === []) {
             return $dayMenu;
@@ -341,7 +367,7 @@ class DayMacroReconciliation
         $trimmedPrimary = AdaptedMenuBuilder::trimMainMealsForDaySurplus(
             $primaryAdaptedMains,
             $plan,
-            $mainMeals,
+            $reconcilableMeals,
             max(0.0, $carbSurplus),
             max(0.0, $trimProteinSurplus),
             $calorieSurplus,
@@ -561,6 +587,48 @@ class DayMacroReconciliation
         }
 
         return $out;
+    }
+
+    /**
+     * Authored library plates keep their tab grams and are never live-scaled here.
+     *
+     * @param  list<array<string, mixed>>  $adaptedMains
+     * @param  list<Meal>  $meals
+     * @return array{0: list<array<string, mixed>>, 1: list<Meal>}
+     */
+    private static function reconcilableMains(array $adaptedMains, array $meals): array
+    {
+        $adapted = [];
+
+        foreach (self::adaptedMainsForMeals($adaptedMains, $meals) as $row) {
+            if (($row['library_calorie_tier'] ?? null) !== null) {
+                continue;
+            }
+
+            $adapted[] = $row;
+        }
+
+        $mealsById = [];
+
+        foreach ($meals as $meal) {
+            $mealsById[(int) $meal->id] = $meal;
+        }
+
+        $alignedAdapted = [];
+        $alignedMeals = [];
+
+        foreach ($adapted as $row) {
+            $id = (int) ($row['id'] ?? 0);
+
+            if ($id <= 0 || ! isset($mealsById[$id])) {
+                continue;
+            }
+
+            $alignedAdapted[] = $row;
+            $alignedMeals[] = $mealsById[$id];
+        }
+
+        return [$alignedAdapted, $alignedMeals];
     }
 
     /**

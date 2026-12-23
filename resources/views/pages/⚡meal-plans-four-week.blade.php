@@ -238,7 +238,7 @@ new #[Title('4-Week Meal Plans')] class extends Component {
             return collect();
         }
 
-        return Meal::query()
+        return Meal::queryForMealTiersLibrary()
             ->where('meal_type', $type->mealType()->value)
             ->orderBy('name')
             ->get(['id', 'name']);

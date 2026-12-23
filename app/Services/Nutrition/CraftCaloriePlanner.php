@@ -48,6 +48,9 @@ final class CraftCaloriePlanner
         $craftTotal = CraftLibraryTierMap::snapToCraftTotal($incomingTier, $craftKey);
         $row = CraftLibraryTierMap::row($craftKey, $craftTotal);
 
+        // Library plates intentionally use these authored craft-map tabs.
+        // Fixed-item calorie remainder is not applied to breakfast/main tab selection.
+
         $macroPct = self::resolveMacroPercentages($basePlan);
         $breakfastCalories = (float) $row['breakfast'];
         $mainEachCalories = (float) $row['main_each'];

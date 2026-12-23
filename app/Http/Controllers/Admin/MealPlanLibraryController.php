@@ -20,7 +20,6 @@ use App\Services\MealPlanPublishService;
 use App\Services\MealPlanService;
 use App\Services\Nutrition\UserPlanCalculator;
 use App\Support\MealPlanDateRange;
-use App\Support\MealTiersLibraryExclusions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -271,16 +270,15 @@ class MealPlanLibraryController extends Controller
      */
     private function schedulerMealRows(array $categories, string $term = '', ?int $limit = null): array
     {
-        $tiers = $this->mealsForSchedulerQuery(Meal::queryScheduledTiersMeals(), $categories, $term);
-        $classic = $this->mealsForSchedulerQuery(Meal::queryForMealLibrary(), $categories, $term);
-
-        $merged = $this->preferTiersMealsByName($tiers, $classic)->sortBy('name')->values();
+        $meals = $this->mealsForSchedulerQuery(Meal::queryScheduledTiersMeals(), $categories, $term)
+            ->sortBy('name')
+            ->values();
 
         if ($limit !== null) {
-            $merged = $merged->take($limit);
+            $meals = $meals->take($limit);
         }
 
-        return $merged->map(static function (Meal $meal): array {
+        return $meals->map(static function (Meal $meal): array {
             $category = $meal->category;
 
             return [
@@ -305,30 +303,5 @@ class MealPlanLibraryController extends Controller
         }
 
         return $query->get(['id', 'name', 'category']);
-    }
-
-    /**
-     * @param  Collection<int, Meal>  $tiers
-     * @param  Collection<int, Meal>  $classic
-     * @return Collection<int, Meal>
-     */
-    private function preferTiersMealsByName(Collection $tiers, Collection $classic): Collection
-    {
-        /** @var array<string, Meal> $byName */
-        $byName = [];
-
-        foreach ($classic as $meal) {
-            if (MealTiersLibraryExclusions::isExcluded($meal)) {
-                continue;
-            }
-
-            $byName[(string) $meal->name] = $meal;
-        }
-
-        foreach ($tiers as $meal) {
-            $byName[(string) $meal->name] = $meal;
-        }
-
-        return collect(array_values($byName));
     }
 }

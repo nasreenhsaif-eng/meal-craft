@@ -72,19 +72,83 @@ function overlayCategoryMeals(meals, tab) {
 }
 
 /**
+ * Snap a requested tab to an authored calorie value.
+ * Exact matches win; otherwise nearest kcal, with ties preferring the lower tab.
+ *
+ * @param {number} requestedTab
+ * @param {number[]} authoredTabs
+ * @returns {number | null}
+ */
+function nearestAuthoredTab(requestedTab, authoredTabs) {
+    /** @type {Map<number, number>} */
+    const tabs = new Map();
+
+    for (const tab of authoredTabs) {
+        const normalized = Number(tab);
+
+        if (Number.isFinite(normalized) && normalized > 0) {
+            tabs.set(normalized, normalized);
+        }
+    }
+
+    if (tabs.size === 0) {
+        return null;
+    }
+
+    if (tabs.has(requestedTab)) {
+        return requestedTab;
+    }
+
+    let nearest = null;
+    let smallestDistance = null;
+
+    for (const authoredTab of tabs.values()) {
+        const distance = Math.abs(authoredTab - requestedTab);
+
+        if (
+            nearest === null ||
+            distance < smallestDistance ||
+            (distance === smallestDistance && authoredTab < nearest)
+        ) {
+            nearest = authoredTab;
+            smallestDistance = distance;
+        }
+    }
+
+    return nearest;
+}
+
+/**
  * @param {object} meal
  * @param {number} tab
  */
 function overlayMealFromTabs(meal, tab) {
-    const tier = (meal?.calorieTiers ?? []).find(
-        (row) => Number(row?.calorie_tier) === Number(tab),
-    );
+    const authoredTabs = [];
+    /** @type {Map<number, object>} */
+    const tiersByTab = new Map();
+
+    for (const row of meal?.calorieTiers ?? []) {
+        const authoredTab = Number(row?.calorie_tier);
+        const kitchenRows = row?.kitchenIngredientRows;
+
+        if (!Number.isFinite(authoredTab) || authoredTab <= 0 || !Array.isArray(kitchenRows) || kitchenRows.length === 0) {
+            continue;
+        }
+
+        authoredTabs.push(authoredTab);
+        tiersByTab.set(authoredTab, row);
+    }
+
+    const resolvedTab = nearestAuthoredTab(Number(tab), authoredTabs);
+    const tier = resolvedTab !== null ? tiersByTab.get(resolvedTab) : null;
 
     if (!tier) {
         return { ...meal, isScaled: false };
     }
 
     const macros = tier.macros ?? meal.macros;
+    const resolvedTierId = Number(tier.library_calorie_tier_id ?? tier.id);
+    const hasResolvedTierId = Number.isFinite(resolvedTierId) && resolvedTierId > 0;
     const detailView =
         meal.detailView && typeof meal.detailView === 'object'
             ? {
@@ -100,7 +164,14 @@ function overlayMealFromTabs(meal, tab) {
         macros,
         caloriesNumber: macros?.calories,
         isScaled: false,
-        libraryCalorieTier: tab,
+        library_calorie_tier: resolvedTab,
+        libraryCalorieTier: resolvedTab,
+        ...(hasResolvedTierId
+            ? {
+                  library_calorie_tier_id: resolvedTierId,
+                  libraryCalorieTierId: resolvedTierId,
+              }
+            : {}),
         kitchenIngredientRows: tier.kitchenIngredientRows ?? meal.kitchenIngredientRows,
         detailView,
     };

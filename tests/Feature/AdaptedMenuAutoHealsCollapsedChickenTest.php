@@ -37,7 +37,7 @@ test('adapted menu build heals library-wide one-gram rosemary chicken when enabl
         'fat' => 0.4,
     ]);
 
-    $meal = Meal::factory()->create([
+    $meal = Meal::factory()->tiers()->create([
         'name' => 'Rosemary Chicken Rocca Salad',
         'meal_type' => MealType::Main,
         'category' => RecipeCategory::Meal,
