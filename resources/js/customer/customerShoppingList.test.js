@@ -11,8 +11,8 @@ describe('shoppingRowFromDisplayLine', () => {
     });
 
     it('keeps a line that has no gram amount', () => {
-        expect(shoppingRowFromDisplayLine('2 eggs raw')).toMatchObject({
-            name: '2 eggs raw',
+        expect(shoppingRowFromDisplayLine('2 eggs')).toMatchObject({
+            name: '2 eggs',
             amount: 1,
             unit: 'item',
         });

@@ -34,6 +34,7 @@ function mealTypeLabelForSlot(slot) {
 }
 
 import { buildNutritionalDataFromNutrition } from '../meal-library/buildNutritionalDataFromNutrition.js';
+import { formatIngredientQuantityLine } from '../meal-library/formatWholeEggQuantity.js';
 
 /**
  * @param {Array<{ name?: string; adapted_amount_grams?: number; unit?: string; adapted_amount?: number | null }>} [ingredients]
@@ -53,9 +54,7 @@ function buildAdaptedIngredientLines(ingredients) {
 
             const grams = Number(row.adapted_amount_grams ?? 0);
             if (Number.isFinite(grams) && grams > 0) {
-                const formatted = Math.round(grams * 100) / 100;
-
-                return `${formatted}g ${name}`;
+                return formatIngredientQuantityLine(name, grams, 'g', { gramSuffix: 'g' });
             }
 
             const amount = row.adapted_amount;

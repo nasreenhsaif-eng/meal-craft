@@ -62,6 +62,23 @@ describe('mapAdaptedApiMealToConsultationMeal', () => {
         ]);
     });
 
+    it('formats whole eggs as counts and leaves lookalikes in grams', () => {
+        const mapped = mapAdaptedApiMealToConsultationMeal({
+            id: 290,
+            name: 'Hummus Egg Stack',
+            slot: 'breakfast',
+            adapted_nutrition: { calories: 400, protein: 20, carbs: 20, fat: 20 },
+            ingredients: [
+                { id: 158, name: 'Egg', adapted_amount_grams: 100 },
+                { id: 159, name: 'Egg White', adapted_amount_grams: 100 },
+                { id: 161, name: 'Eggplant', adapted_amount_grams: 150 },
+            ],
+        });
+
+        expect(mapped.detailView.ingredients).toEqual(['2 eggs', '100g Egg White', '150g Eggplant']);
+        expect(mapped.adaptedIngredients[0].adapted_amount_grams).toBe(100);
+    });
+
     it('omits the library calorie tab when the adapted payload does not include one', () => {
         const mapped = mapAdaptedApiMealToConsultationMeal({
             id: 13,

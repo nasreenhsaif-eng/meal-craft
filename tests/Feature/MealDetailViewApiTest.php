@@ -98,7 +98,7 @@ test('meal detail view api formats hamour and shrimp with salmon-style raw label
         ->assertJsonPath('detailView.ingredients.0', '165g Shrimp (raw, before cooking)');
 });
 
-test('meal detail view api formats egg ingredients with raw egg counts', function () {
+test('meal detail view api formats egg ingredients as egg counts', function () {
     $user = User::factory()->customer()->create();
 
     $egg = Ingredient::factory()->create(['name' => 'Egg']);
@@ -108,7 +108,7 @@ test('meal detail view api formats egg ingredients with raw egg counts', functio
     $this->actingAs($user)
         ->getJson(route('api.meals.detail-view', $meal))
         ->assertOk()
-        ->assertJsonPath('detailView.ingredients.0', '2 eggs raw');
+        ->assertJsonPath('detailView.ingredients.0', '2 eggs');
 });
 
 test('meal detail view api returns persisted instructions and ingredients', function () {

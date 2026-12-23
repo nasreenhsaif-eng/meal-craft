@@ -9,7 +9,7 @@ import { formatShoppingAmount } from '../../../customer/customerShoppingList.js'
  * @param {string} props.checkboxId
  */
 export function ShoppingIngredientCheckboxRow({ row, checked, onToggle, checkboxId }) {
-    const amountLabel = row.label ? '' : formatShoppingAmount(row.amount, row.unit);
+    const amountLabel = row.label ? '' : formatShoppingAmount(row.amount, row.unit, row.name);
 
     return (
         <label

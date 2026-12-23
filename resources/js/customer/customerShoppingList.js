@@ -10,6 +10,7 @@ import {
     parseIngredientDisplayLine,
     shoppingIngredientMergeKey,
 } from '../Pages/MealPlanLibrary/dayShoppingList.js';
+import { formatShoppingEggAmount } from '../meal-library/formatWholeEggQuantity.js';
 
 /**
  * @typedef {import('../Pages/MealPlanLibrary/dayShoppingList.js').DayShoppingIngredient} DayShoppingIngredient
@@ -103,7 +104,7 @@ export function shoppingIngredientsForMeal(meal) {
 
 /**
  * One shopping row for a recipe line the customer can see.
- * Quantity lines keep grams; lines like "2 eggs raw" stay as a single item.
+ * Quantity lines keep grams; lines like "2 eggs" stay as a single item.
  *
  * @param {string} line
  * @param {number | null | undefined} [ingredientId]
@@ -208,8 +209,9 @@ export { mergeShoppingListItems, aggregateSelectedDayShoppingIngredients };
 /**
  * @param {number} amount
  * @param {string} unit
+ * @param {string} [name]
  */
-export function formatShoppingAmount(amount, unit) {
+export function formatShoppingAmount(amount, unit, name = '') {
     const normalizedUnit = String(unit ?? '').trim();
 
     if (normalizedUnit === '' || normalizedUnit === 'item') {
@@ -217,6 +219,7 @@ export function formatShoppingAmount(amount, unit) {
     }
 
     const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(1).replace(/\.0$/, '');
+    const fallback = `${rounded} ${normalizedUnit}`;
 
-    return `${rounded} ${normalizedUnit}`;
+    return formatShoppingEggAmount(name, amount, normalizedUnit, fallback);
 }

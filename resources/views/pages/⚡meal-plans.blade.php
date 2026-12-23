@@ -14,6 +14,7 @@ use App\Services\MenuDevelopmentCsvSync;
 use App\Services\MealPlanService;
 use App\Services\RecipeIngredientUnitConverter;
 use App\Services\RecipeNutritionCalculator;
+use App\Support\EggIngredientPresentation;
 use App\Support\MealPlanSlotBasedDayNutrition;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
@@ -1293,7 +1294,7 @@ new #[Title('Meal Plans')] class extends Component {
                                 @foreach ($this->detailsDayShoppingList as $line)
                                     <li class="flex justify-between gap-2 border-b border-neutral-100 py-1 dark:border-neutral-800">
                                         <span>{{ $line['name'] }}</span>
-                                        <span class="shrink-0 tabular-nums text-neutral-600 dark:text-neutral-400">{{ number_format($line['grams'], 0) }} g</span>
+                                        <span class="shrink-0 tabular-nums text-neutral-600 dark:text-neutral-400">{{ EggIngredientPresentation::formatShoppingAmount($line['name'], (float) $line['grams'], number_format($line['grams'], 0).' g') }}</span>
                                     </li>
                                 @endforeach
                             </ul>

@@ -294,7 +294,11 @@ final class MealTiersLibraryPresentation
         $formattedGrams = self::decimal($grams);
 
         if (EggIngredientPresentation::isEggIngredient($ingredient)) {
-            return EggIngredientPresentation::formatLine($grams, $formattedGrams);
+            $countLabel = EggIngredientPresentation::wholeEggCountLabel($grams);
+
+            if ($countLabel !== null) {
+                return $countLabel;
+            }
         }
 
         if (RawPrepIngredientPresentation::isRawPrepIngredient($ingredient)) {

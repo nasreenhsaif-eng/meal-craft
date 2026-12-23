@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Button from '../Atoms/Button.jsx';
 import SquareCheckbox from '../Atoms/Icons/SquareCheckbox.jsx';
+import { formatShoppingEggAmount } from '../../meal-library/formatWholeEggQuantity.js';
 
 /**
  * @typedef {import('../../Pages/MealPlanLibrary/dayShoppingList.js').DayShoppingIngredient} DayShoppingIngredient
@@ -10,11 +11,12 @@ import SquareCheckbox from '../Atoms/Icons/SquareCheckbox.jsx';
 /**
  * @param {number} amount
  * @param {string} unit
+ * @param {string} [name]
  */
-function formatAmount(amount, unit) {
+function formatAmount(amount, unit, name = '') {
     const rounded = Number.isInteger(amount) ? String(amount) : amount.toFixed(1).replace(/\.0$/, '');
 
-    return `${rounded} ${unit}`;
+    return formatShoppingEggAmount(name, amount, unit, `${rounded} ${unit}`);
 }
 
 /** Avoid flex-1 + max-h parent (collapses to header/footer). Body sizes to content up to this cap. */
@@ -184,7 +186,7 @@ export default function DayShoppingListModal({
                                                     {row.name}
                                                 </span>
                                                 <span className="shrink-0 font-montserrat text-sm font-semibold tabular-nums text-body">
-                                                    {formatAmount(row.amount, row.unit)}
+                                                    {formatAmount(row.amount, row.unit, row.name)}
                                                 </span>
                                             </label>
                                         </li>
@@ -295,7 +297,7 @@ export function SavedShoppingListModal({ open, ingredients, onClose, onClear }) 
                                 >
                                     <span className="min-w-0 flex-1 font-body text-sm text-heading">{row.name}</span>
                                     <span className="shrink-0 font-montserrat text-sm font-semibold tabular-nums text-body">
-                                        {formatAmount(row.amount, row.unit)}
+                                        {formatAmount(row.amount, row.unit, row.name)}
                                     </span>
                                 </li>
                             ))}

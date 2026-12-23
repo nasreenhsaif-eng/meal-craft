@@ -137,7 +137,7 @@ test('labels pre-cooked chicken bases on tiers ingredient lines', function () {
         ->toBe('100g Rosemary Garlic Chicken (cooked plated portion)');
 });
 
-test('formats egg ingredients as raw egg counts on tiers ingredient lines', function () {
+test('formats egg ingredients as egg counts on tiers ingredient lines', function () {
     $egg = Ingredient::factory()->make([
         'name' => 'Egg',
         'usda_food_category' => 'Protein',
@@ -145,7 +145,9 @@ test('formats egg ingredients as raw egg counts on tiers ingredient lines', func
     ]);
 
     expect(MealTiersLibraryPresentation::ingredientAmountLine($egg, 55.0))
-        ->toBe('1 egg raw')
+        ->toBe('Egg — 55 g')
+        ->and(MealTiersLibraryPresentation::ingredientAmountLine($egg, 50.0))
+        ->toBe('1 egg')
         ->and(MealTiersLibraryPresentation::ingredientAmountLine($egg, 100.0))
-        ->toBe('2 eggs raw');
+        ->toBe('2 eggs');
 });
