@@ -1187,6 +1187,29 @@ final class AdaptedMenuBuilder
     }
 
     /**
+     * One-size chia, salad, soup, and dessert plates have no calorie tabs.
+     * A breakfast or main is expected to have tabs only when at least one authored row exists.
+     */
+    private static function mealExpectsAuthoredCalorieTab(Meal $meal): bool
+    {
+        if (ChiaDessertMeals::isChiaDessert($meal)) {
+            return false;
+        }
+
+        $mealType = $meal->meal_type instanceof MealType
+            ? $meal->meal_type
+            : MealType::tryFrom((string) $meal->meal_type);
+
+        if (in_array($mealType, [MealType::Salad, MealType::Soup, MealType::Dessert], true)) {
+            return false;
+        }
+
+        $meal->loadMissing('calorieTiers');
+
+        return $meal->calorieTiers->isNotEmpty();
+    }
+
+    /**
      * Tiers breakfasts and mains never live-scale. Classic meals keep the legacy scaler.
      *
      * @param  array<string, mixed>  $plan
@@ -1230,7 +1253,11 @@ final class AdaptedMenuBuilder
             ? $meal->resolveAuthoredCalorieTier($requestedTab)
             : null;
 
-        if ($requestedTab > 0 && (! $tier instanceof MealCalorieTier || (int) $tier->calorie_tier !== $requestedTab)) {
+        if (
+            $requestedTab > 0
+            && self::mealExpectsAuthoredCalorieTab($meal)
+            && (! $tier instanceof MealCalorieTier || (int) $tier->calorie_tier !== $requestedTab)
+        ) {
             Log::warning('Adapted menu missing authored calorie tab; snapping to nearest authored tier.', [
                 'meal_id' => $meal->id,
                 'meal_name' => $meal->name,
