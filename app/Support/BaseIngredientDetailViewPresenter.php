@@ -29,8 +29,12 @@ final class BaseIngredientDetailViewPresenter
         foreach (MealIngredientDisplayOrder::sortedIngredients($ingredient->components) as $child) {
             $childIds[] = (int) $child->id;
             $grams = (float) ($child->pivot->amount_grams ?? 0);
+            $formattedGrams = $this->formatTrimmedDecimal($grams, 2);
+            $eggCountLabel = $grams > 0.0 && EggIngredientPresentation::isEggIngredient($child)
+                ? EggIngredientPresentation::wholeEggCountLabel($grams)
+                : null;
             $line = $grams > 0.0
-                ? sprintf('%sg %s', $this->formatTrimmedDecimal($grams, 2), $child->name)
+                ? ($eggCountLabel ?? sprintf('%sg %s', $formattedGrams, $child->name))
                 : $child->name;
 
             $ingredientLines[] = $line;

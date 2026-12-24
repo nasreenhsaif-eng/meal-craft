@@ -1,5 +1,6 @@
 import { aggregateNutritionFromIngredientRows } from '../../meal-library/aggregateIngredientNutrition.ts';
 import { resolvePerServingActualForTargets } from '../../meal-library/bulkPlanningVariance.ts';
+import { formatIngredientQuantityLine } from '../../meal-library/formatWholeEggQuantity.js';
 
 /** @returns {number|null} */
 export function parseBulkServingsCount(raw) {
@@ -76,7 +77,8 @@ export function applyEditFormToMealCard(meal, editForm, ingredientDatabase) {
         .map((r) => {
             const grams = String(r.amount ?? '').trim();
             const name = r.selectedName ?? r.nameQuery ?? '';
-            return grams !== '' ? `${grams}g ${name}` : name;
+            const unit = String(r.unit ?? 'g').trim() || 'g';
+            return grams !== '' ? formatIngredientQuantityLine(name, grams, unit) : name;
         });
 
     const nextDetailView = meal.detailView

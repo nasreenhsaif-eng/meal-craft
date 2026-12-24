@@ -1073,7 +1073,11 @@ class MealLibraryController extends Controller
         $formattedGrams = $this->formatTrimmedDecimal($grams, 2);
 
         if (EggIngredientPresentation::isEggIngredient($ingredient)) {
-            return EggIngredientPresentation::formatLine($grams, $formattedGrams);
+            $countLabel = EggIngredientPresentation::wholeEggCountLabel($grams);
+
+            if ($countLabel !== null) {
+                return $countLabel;
+            }
         }
 
         if (RawPrepIngredientPresentation::isRawPrepIngredient($ingredient)) {

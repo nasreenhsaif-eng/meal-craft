@@ -55,7 +55,7 @@ test('bulk dessert detail view shows kitchen batch egg count not a fraction of a
             $joined = implode(' | ', array_map(static fn ($line): string => (string) $line, $lines));
 
             expect($joined)
-                ->toContain('3 eggs raw')
+                ->toContain('3 eggs')
                 ->and($joined)->not->toContain('1/4 egg')
                 ->and($joined)->not->toContain('1/2 egg')
                 ->and($joined)->toContain('95g');

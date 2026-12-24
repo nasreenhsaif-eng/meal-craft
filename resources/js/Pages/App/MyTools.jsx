@@ -168,9 +168,9 @@ export function MyToolsInner({
                             className="flex items-center justify-between gap-3 border-b border-gray-100 px-1 py-2.5 last:border-b-0"
                         >
                             <span className="min-w-0 flex-1 font-body text-sm text-heading">{row.name}</span>
-                            {formatShoppingAmount(row.amount, row.unit) ? (
+                            {formatShoppingAmount(row.amount, row.unit, row.name) ? (
                                 <span className="shrink-0 font-montserrat text-sm font-semibold tabular-nums text-body">
-                                    {formatShoppingAmount(row.amount, row.unit)}
+                                    {formatShoppingAmount(row.amount, row.unit, row.name)}
                                 </span>
                             ) : null}
                         </li>
