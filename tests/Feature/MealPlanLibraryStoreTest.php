@@ -136,7 +136,7 @@ test('store meal plan rejects classic meal library ids', function (): void {
     expect(MealPlan::query()->where('name', 'Classic Leak Plan')->exists())->toBeFalse();
 });
 
-test('store meal plan accepts the ketogenic library category', function (): void {
+test('store meal plan accepts the ketobiotic library category', function (): void {
     $user = User::factory()->create();
 
     $mealsBySlot = [];
@@ -167,19 +167,19 @@ test('store meal plan accepts the ketogenic library category', function (): void
 
     $this->actingAs($user)
         ->post(route('admin.meal-plan-library.store'), [
-            'name' => 'Ketogenic Scheduler Plan',
-            'goal' => 'Support ketogenic weekly nutrition.',
-            'plan_category' => 'ketogenic',
+            'name' => 'Ketobiotic Scheduler Plan',
+            'goal' => 'Support ketobiotic weekly nutrition.',
+            'plan_category' => 'ketobiotic',
             'target_daily_calories' => 1800,
             'slots' => $slots,
         ])
         ->assertRedirect(route('admin.meal-plan-library'))
         ->assertSessionHas('success');
 
-    $plan = MealPlan::query()->where('name', 'Ketogenic Scheduler Plan')->first();
+    $plan = MealPlan::query()->where('name', 'Ketobiotic Scheduler Plan')->first();
 
     expect($plan)->not->toBeNull()
-        ->and($plan->plan_category?->value)->toBe('ketogenic')
+        ->and($plan->plan_category?->value)->toBe('ketobiotic')
         ->and($plan->dietProtocol()->value)->toBe('ketobiotic');
 });
 

@@ -17,7 +17,7 @@ const MEALS = [
     },
     {
         id: 'm3',
-        title: 'Ketogenic steak + greens',
+        title: 'Ketobiotic steak + greens',
         imageUrl: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1400&q=80',
         macros: { calories: 720, protein: '55g', carbs: '14g', fat: '46g' },
     },

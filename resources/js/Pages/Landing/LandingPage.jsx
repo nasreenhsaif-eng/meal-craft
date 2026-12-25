@@ -64,7 +64,7 @@ const PLANS = [
         icon: 'bg-[#D8A933]',
         check: 'text-[#D8A933]',
         description: 'Low-carb, high-fat meals supporting ketosis and gut health for metabolic wellness.',
-        points: ['Ketogenic principles', 'Gut microbiome support', 'Metabolic optimization'],
+        points: ['Ketobiotic principles', 'Gut microbiome support', 'Metabolic optimization'],
         Icon: IconKetobiotic,
     },
     {

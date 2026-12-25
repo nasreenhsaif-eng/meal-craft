@@ -167,6 +167,3 @@ export const IconBalancedPlate = IconBalanced;
 
 /** @deprecated Use {@link IconCycleSync} */
 export const IconCycleSyncSeal = IconCycleSync;
-
-/** @deprecated Use {@link IconKetobiotic} */
-export const IconKetogenic = IconKetobiotic;

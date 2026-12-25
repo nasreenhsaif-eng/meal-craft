@@ -8,7 +8,7 @@ enum MealPlanLibraryCategory: string
     case NutrientDense = 'nutrient_dense';
     case SickleCellWarrior = 'sickle_cell_warrior';
     case CycleSync = 'cycle_sync';
-    case Ketogenic = 'ketogenic';
+    case Ketobiotic = 'ketobiotic';
 
     public function label(): string
     {
@@ -17,7 +17,7 @@ enum MealPlanLibraryCategory: string
             self::NutrientDense => __('Balanced Anti-inflammatory'),
             self::SickleCellWarrior => __('Sickle Cell Warrior Plan'),
             self::CycleSync => __('Cycle Sync Meal Plan'),
-            self::Ketogenic => __('Ketogenic'),
+            self::Ketobiotic => __('Ketobiotic'),
         };
     }
 }

@@ -98,7 +98,7 @@ class MealPlan extends Model
         return match ($this->plan_category) {
             MealPlanLibraryCategory::SickleCellWarrior => DietProtocol::SickleCellWarrior,
             MealPlanLibraryCategory::CycleSync => DietProtocol::CycleSync,
-            MealPlanLibraryCategory::Ketogenic => DietProtocol::Ketobiotic,
+            MealPlanLibraryCategory::Ketobiotic => DietProtocol::Ketobiotic,
             default => DietProtocol::Balanced,
         };
     }

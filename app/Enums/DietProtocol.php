@@ -30,7 +30,6 @@ enum DietProtocol: string
         }
 
         $aliases = [
-            'ketogenic' => self::Ketobiotic,
             'sickle_cell' => self::SickleCellWarrior,
         ];
 

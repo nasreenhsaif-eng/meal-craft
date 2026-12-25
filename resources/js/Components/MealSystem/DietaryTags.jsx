@@ -335,7 +335,7 @@ function iconForLabel(label) {
 export const DIETARY_TAG_OPTIONS = [
     // Meal plan tags (new)
     'Balanced',
-    'Ketogenic',
+    'Ketobiotic',
     'Hormone Feast',
     'Sickle Cell Anemia',
     // Existing dietary tags (common set)

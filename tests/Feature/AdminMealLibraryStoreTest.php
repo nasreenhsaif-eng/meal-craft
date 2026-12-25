@@ -52,7 +52,7 @@ test('meal library store accepts multiple meal plan tags and cycle phases', func
             'total_carbs' => 20,
             'total_fat' => 12,
             'category' => 'Meal',
-            'meal_plan_tags' => ['Balanced', 'Ketogenic'],
+            'meal_plan_tags' => ['Balanced', 'Ketobiotic'],
             'cycle_phases' => ['follicular', 'luteal'],
             'description' => 'Steps',
             'highlight' => 'Note',
@@ -61,7 +61,7 @@ test('meal library store accepts multiple meal plan tags and cycle phases', func
         ->assertSessionHas('success');
 
     $meal = Meal::query()->where('name', 'Multi-tag meal')->firstOrFail();
-    expect($meal->meal_plan_tags)->toBe(['Balanced', 'Ketogenic'])
+    expect($meal->meal_plan_tags)->toBe(['Balanced', 'Ketobiotic'])
         ->and($meal->cycle_phases)->toBe(['follicular', 'luteal'])
         ->and($meal->meal_plan_tag)->toBe('Balanced')
         ->and($meal->cycle_phase)->toBe(CyclePhase::Follicular);

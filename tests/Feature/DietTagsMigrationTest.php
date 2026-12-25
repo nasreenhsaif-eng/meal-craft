@@ -17,7 +17,7 @@ test('meals and ingredients expose diet_tags column and persist arrays', functio
         'highlight' => null,
         'image_path' => null,
         'health_score' => 5.0,
-        'diet_tags' => [DietTag::Ketogenic->value, DietTag::Balanced->value],
+        'diet_tags' => [DietTag::Ketobiotic->value, DietTag::Balanced->value],
     ]);
 
     $ingredient = Ingredient::factory()->create([
@@ -27,6 +27,6 @@ test('meals and ingredients expose diet_tags column and persist arrays', functio
     $meal->refresh();
     $ingredient->refresh();
 
-    expect($meal->diet_tags)->toBe([DietTag::Ketogenic->value, DietTag::Balanced->value])
+    expect($meal->diet_tags)->toBe([DietTag::Ketobiotic->value, DietTag::Balanced->value])
         ->and($ingredient->diet_tags)->toBe([DietTag::Balanced->value]);
 });

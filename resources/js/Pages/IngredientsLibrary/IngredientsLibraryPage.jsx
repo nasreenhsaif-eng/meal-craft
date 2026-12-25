@@ -33,7 +33,7 @@ const INGREDIENT_CATEGORY_OPTIONS = [
 /** Mirrors `App\Enums\DietTag::toDropdownOptions()` for Storybook / non-Inertia renders. */
 const DEFAULT_DIET_TAGS = [
     { value: 'balanced', label: 'Balanced' },
-    { value: 'ketogenic', label: 'Keto' },
+    { value: 'ketobiotic', label: 'Ketobiotic' },
     { value: 'intermittent_fasting', label: 'Intermittent fasting' },
 ];
 

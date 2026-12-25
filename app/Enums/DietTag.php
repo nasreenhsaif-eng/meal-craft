@@ -5,14 +5,14 @@ namespace App\Enums;
 enum DietTag: string
 {
     case Balanced = 'balanced';
-    case Ketogenic = 'ketogenic';
+    case Ketobiotic = 'ketobiotic';
     case IntermittentFasting = 'intermittent_fasting';
 
     public function label(): string
     {
         return match ($this) {
             self::Balanced => __('Balanced'),
-            self::Ketogenic => __('Keto'),
+            self::Ketobiotic => __('Ketobiotic'),
             self::IntermittentFasting => __('Intermittent fasting'),
         };
     }

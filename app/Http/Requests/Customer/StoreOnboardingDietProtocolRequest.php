@@ -13,13 +13,6 @@ class StoreOnboardingDietProtocolRequest extends FormRequest
         return $this->user()?->canAccessCustomerPortal() ?? false;
     }
 
-    protected function prepareForValidation(): void
-    {
-        if ($this->input('diet_protocol') === 'ketogenic') {
-            $this->merge(['diet_protocol' => 'ketobiotic']);
-        }
-    }
-
     /**
      * @return array<string, mixed>
      */

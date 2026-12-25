@@ -58,7 +58,7 @@ function resolvePlanCategory(tags) {
         return 'cycle_sync';
     }
     if (lowered.some((tag) => tag.includes('keto'))) {
-        return 'ketogenic';
+        return 'ketobiotic';
     }
     return 'balanced';
 }
