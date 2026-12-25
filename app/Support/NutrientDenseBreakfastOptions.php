@@ -47,8 +47,8 @@ final class NutrientDenseBreakfastOptions
     {
         $scheduled = NutrientDenseWeeklyRotationSchedule::mealNameForDay(
             $dayNumber,
-            MealPlanSlotType::Dessert,
-            3,
+            MealPlanSlotType::Breakfast,
+            self::CHIA_SLOT_INDEX,
         );
 
         return ChiaDessertMeals::resolveMealNameForProfile($scheduled, $profile);

@@ -198,21 +198,15 @@ final class ProductionWeeklyMenuSchedule
     ): void {
         $isNutrientDense = DietProtocol::tryFromStored($profile->diet_protocol) === DietProtocol::NutrientDense;
 
-        if ($isNutrientDense) {
-            foreach ($dayMenu['desserts'] as $adapted) {
-                $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
+        $rotationDesserts = $isNutrientDense
+            ? NutrientDenseWeeklyRotationSchedule::NUTRIENT_DENSE_DESSERTS
+            : BalancedWeeklyRotationSchedule::DESSERTS;
 
-                if ($name !== '' && in_array($name, NutrientDenseWeeklyRotationSchedule::NUTRIENT_DENSE_DESSERTS, true)) {
-                    return;
-                }
-            }
-        } else {
-            foreach ($dayMenu['desserts'] as $adapted) {
-                $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
+        foreach ($dayMenu['desserts'] as $adapted) {
+            $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
 
-                if ($name !== '' && ChiaDessertMeals::isChiaDessert($name)) {
-                    return;
-                }
+            if ($name !== '' && in_array($name, $rotationDesserts, true)) {
+                return;
             }
         }
 

@@ -9,6 +9,7 @@ use App\Models\Meal;
 use App\Models\MealPlan;
 use App\Models\MealPlanDayMeal;
 use App\Services\BalancedCanonicalMealRecipeRefiner;
+use App\Services\Nutrition\FullCraftDayMenuBuilder;
 use App\Services\Nutrition\ProductionWeeklyMenuSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -174,4 +175,54 @@ test('rotation dessert fallback keeps the weekday dessert deck at two options', 
     ]);
 
     expect($day[1]['desserts'] ?? [])->toHaveCount(2);
+});
+
+test('admin preview day builder caps side salads desserts and soups at two options', function () {
+    $profile = CustomerProfile::factory()->create([
+        'daily_calorie_target' => 1500,
+        'protein_percentage' => 35,
+        'carb_percentage' => 35,
+        'fat_percentage' => 30,
+        'diet_protocol' => 'balanced',
+    ]);
+
+    $plan = MealPlan::query()->create([
+        'name' => 'Preview cap weekly plan',
+        'goal' => 'Two-option preview cap',
+        'schema_type' => MealPlanSchemaType::WeeklyStructured,
+        'plan_category' => 'balanced',
+    ]);
+
+    $rows = collect();
+    foreach (
+        [
+            [MealPlanSlotType::Salad, RecipeCategory::SideSalad, MealType::Salad, 'Preview Salad'],
+            [MealPlanSlotType::Dessert, RecipeCategory::Dessert, MealType::Dessert, 'Preview Dessert'],
+            [MealPlanSlotType::Soup, RecipeCategory::Soup, MealType::Soup, 'Preview Soup'],
+        ] as [$slotType, $category, $mealType, $prefix]
+    ) {
+        foreach ([1, 2, 3] as $slotIndex) {
+            $meal = Meal::factory()->tiers()->create([
+                'name' => $prefix.' '.$slotIndex,
+                'meal_type' => $mealType,
+                'category' => $category,
+                'total_calories' => 140,
+            ]);
+
+            $rows->push(MealPlanDayMeal::query()->create([
+                'meal_plan_id' => $plan->id,
+                'meal_id' => $meal->id,
+                'day_number' => 1,
+                'slot_type' => $slotType->value,
+                'slot_index' => $slotIndex,
+                'is_option_b' => false,
+            ])->setRelation('meal', $meal));
+        }
+    }
+
+    $built = FullCraftDayMenuBuilder::buildPreviewDayFromRows($profile, 1, $rows);
+
+    expect($built['dayMenu']['sideSalads'])->toHaveCount(2)
+        ->and($built['dayMenu']['desserts'])->toHaveCount(2)
+        ->and($built['dayMenu']['soup'])->toHaveCount(2);
 });

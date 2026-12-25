@@ -48,15 +48,15 @@ test('nutrient dense baked desserts are unique once per week', function (): void
         ->and($weekdayBaked[6])->toBe('Banana Blueberry Balls');
 });
 
-test('nutrient dense dessert slot three rotates greek yogurt chia puddings', function (): void {
+test('nutrient dense breakfast slot two rotates greek yogurt chia puddings', function (): void {
     foreach (range(1, 7) as $day) {
-        $dessert = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Dessert, 3);
+        $breakfast = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Breakfast, 2);
 
-        expect($dessert)->toBeIn(NutrientDenseWeeklyRotationSchedule::CHIA_DESSERTS)
-            ->and($dessert)->toContain('Greek Yogurt');
+        expect($breakfast)->toBeIn(NutrientDenseWeeklyRotationSchedule::CHIA_DESSERTS)
+            ->and($breakfast)->toContain('Greek Yogurt');
     }
 
-    expect(NutrientDenseWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 3))
+    expect(NutrientDenseWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
         ->toBe('Blueberry Walnut Greek Yogurt Chia Pudding');
 });
 
@@ -158,4 +158,9 @@ test('nutrient dense rotation does not schedule meals excluded from the Meal Tie
 test('nutrient dense saturday breakfast is the butternut squash frittata', function (): void {
     expect(NutrientDenseWeeklyRotationSchedule::mealNameForDay(6, MealPlanSlotType::Breakfast, 1))
         ->toBe('Butternut Squash Frittata');
+});
+
+test('nutrient dense rotation rejects a third dessert slot', function (): void {
+    expect(fn () => NutrientDenseWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 3))
+        ->toThrow(InvalidArgumentException::class);
 });

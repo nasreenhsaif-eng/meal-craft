@@ -928,3 +928,69 @@ test('meal plan library preview loads tiers copies when the stored plan still po
         ->and($breakfastRow['isScaled'] ?? true)->toBeFalse()
         ->and($mainRow['isScaled'] ?? true)->toBeFalse();
 });
+
+test('admin meal plan preview caps side salads desserts and soups at two options', function (): void {
+    $user = User::factory()->create();
+
+    $plan = MealPlan::query()->create([
+        'name' => 'Side Cap Preview Plan',
+        'goal' => 'Cap admin preview decks.',
+        'schema_type' => MealPlanSchemaType::WeeklyStructured,
+        'plan_category' => MealPlanLibraryCategory::Balanced,
+        'target_total_calories' => 14000,
+    ]);
+
+    $slots = [
+        [MealPlanSlotType::Salad, RecipeCategory::SideSalad, MealType::Salad, 'Cap Salad'],
+        [MealPlanSlotType::Dessert, RecipeCategory::Dessert, MealType::Dessert, 'Cap Dessert'],
+        [MealPlanSlotType::Soup, RecipeCategory::Soup, MealType::Soup, 'Cap Soup'],
+    ];
+
+    foreach ($slots as [$slotType, $category, $mealType, $prefix]) {
+        foreach ([1, 2, 3] as $slotIndex) {
+            $meal = Meal::factory()->tiers()->create([
+                'name' => $prefix.' '.$slotIndex,
+                'category' => $category,
+                'meal_type' => $mealType,
+            ]);
+
+            $plan->dayMeals()->create([
+                'meal_id' => $meal->id,
+                'day_number' => 1,
+                'slot_type' => $slotType,
+                'slot_index' => $slotIndex,
+                'is_option_b' => false,
+            ]);
+        }
+    }
+
+    $this->actingAs($user)
+        ->get(route('admin.meal-plan-library.show', $plan))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/MealPlanDetail')
+            ->has('days.0.categories.sideSalads', 2)
+            ->has('days.0.categories.desserts', 2)
+            ->has('days.0.categories.soup', 2)
+            ->where('days.0.categories.sideSalads.0.title', 'Cap Salad 1')
+            ->where('days.0.categories.sideSalads.1.title', 'Cap Salad 2')
+            ->where('days.0.categories.desserts.0.title', 'Cap Dessert 1')
+            ->where('days.0.categories.desserts.1.title', 'Cap Dessert 2')
+            ->where('days.0.categories.soup.0.title', 'Cap Soup 1')
+            ->where('days.0.categories.soup.1.title', 'Cap Soup 2'));
+
+    $previewDay = $this->actingAs($user)
+        ->getJson(route('admin.meal-plan-library.tier-preview', [
+            'mealPlan' => $plan,
+            'plan_tier' => 1500,
+        ]))
+        ->assertOk()
+        ->json('days.0.categories');
+
+    expect($previewDay['sideSalads'])->toHaveCount(2)
+        ->and($previewDay['desserts'])->toHaveCount(2)
+        ->and($previewDay['soup'])->toHaveCount(2)
+        ->and(collect($previewDay['sideSalads'])->pluck('title')->all())->toBe(['Cap Salad 1', 'Cap Salad 2'])
+        ->and(collect($previewDay['desserts'])->pluck('title')->all())->toBe(['Cap Dessert 1', 'Cap Dessert 2'])
+        ->and(collect($previewDay['soup'])->pluck('title')->all())->toBe(['Cap Soup 1', 'Cap Soup 2']);
+});

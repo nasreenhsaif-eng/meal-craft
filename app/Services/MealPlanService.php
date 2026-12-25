@@ -6,9 +6,11 @@ use App\Enums\MealCyclePhaseTag;
 use App\Enums\MealPlanLibraryCategory;
 use App\Enums\MealPlanSchemaType;
 use App\Enums\MealPlanSlotType;
+use App\Enums\RecipeCategory;
 use App\Models\Meal;
 use App\Models\MealPlan;
 use App\Models\MealPlanDayMeal;
+use App\Support\ChiaDessertMeals;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -218,6 +220,17 @@ final class MealPlanService
                     /** @var Collection<int, Meal> $pool */
                     $pool = $byMealType->get($mealTypeValue, collect());
 
+                    if ($slotType === MealPlanSlotType::Breakfast && $slotIndex === 2) {
+                        $chiaPool = $meals->filter(
+                            static fn (Meal $meal): bool => ChiaDessertMeals::isChiaDessert($meal)
+                                || $meal->category === RecipeCategory::ChiaPudding,
+                        );
+
+                        if ($chiaPool->isNotEmpty()) {
+                            $pool = $chiaPool->values();
+                        }
+                    }
+
                     if ($pool->isEmpty()) {
                         return FourWeekAutoFillResult::failure(__(
                             'No meals with type “:type” (day :day, :slot :index, option :opt). Tag meals in the library first.',
@@ -310,6 +323,17 @@ final class MealPlanService
                     /** @var Collection<int, Meal> $pool */
                     $pool = $byMealType->get($mealTypeValue, collect());
 
+                    if ($slotType === MealPlanSlotType::Breakfast && $slotIndex === 2) {
+                        $chiaPool = $meals->filter(
+                            static fn (Meal $meal): bool => ChiaDessertMeals::isChiaDessert($meal)
+                                || $meal->category === RecipeCategory::ChiaPudding,
+                        );
+
+                        if ($chiaPool->isNotEmpty()) {
+                            $pool = $chiaPool->values();
+                        }
+                    }
+
                     $pool = $this->filterMealPoolForLibraryCategory($pool, $plan);
 
                     if ($pool->isEmpty()) {
@@ -365,7 +389,11 @@ final class MealPlanService
     public function filterMealPoolForLibraryCategory(Collection $pool, MealPlan $plan): Collection
     {
         $category = $plan->plan_category;
-        if (! $category instanceof MealPlanLibraryCategory || $category === MealPlanLibraryCategory::Balanced) {
+        if (
+            ! $category instanceof MealPlanLibraryCategory
+            || $category === MealPlanLibraryCategory::Balanced
+            || $category === MealPlanLibraryCategory::Ketogenic
+        ) {
             return $pool;
         }
 
@@ -453,7 +481,13 @@ final class MealPlanService
 
         $meal = Meal::query()->findOrFail($mealId);
 
-        if ($meal->meal_type !== $slotType->mealType()) {
+        $chiaBreakfast = $slotType === MealPlanSlotType::Breakfast
+            && (
+                $meal->category === RecipeCategory::ChiaPudding
+                || ChiaDessertMeals::isChiaDessert($meal)
+            );
+
+        if ($meal->meal_type !== $slotType->mealType() && ! $chiaBreakfast) {
             throw new InvalidArgumentException(
                 __('Meal type must match this slot (:expected).', ['expected' => $slotType->mealType()->label()])
             );

@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Support\NutrientDenseBreakfastOptions;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('tbd weekly protocol admin detail moves chia from desserts to breakfasts', function (): void {
+test('tbd weekly protocol admin detail shows chia from breakfast slot two', function (): void {
     $user = User::factory()->create();
 
     $omelette = Meal::factory()->create([
@@ -71,8 +71,8 @@ test('tbd weekly protocol admin detail moves chia from desserts to breakfasts', 
         [
             'meal_id' => $chia->id,
             'day_number' => 1,
-            'slot_type' => MealPlanSlotType::Dessert,
-            'slot_index' => 3,
+            'slot_type' => MealPlanSlotType::Breakfast,
+            'slot_index' => 2,
             'is_option_b' => false,
         ],
     ]);
@@ -186,8 +186,8 @@ test('tbd weekly protocol with balanced category still previews chia on breakfas
         [
             'meal_id' => $chia->id,
             'day_number' => 1,
-            'slot_type' => MealPlanSlotType::Dessert,
-            'slot_index' => 3,
+            'slot_type' => MealPlanSlotType::Breakfast,
+            'slot_index' => 2,
             'is_option_b' => false,
         ],
     ]);
@@ -224,4 +224,82 @@ test('tbd weekly protocol with balanced category still previews chia on breakfas
         ->not->toContain('Blueberry Walnut Greek Yogurt Chia Pudding')
         ->and(collect($previewDay['categories']['sideSalads'])->pluck('title')->all())
         ->toContain('Garden Side Salad');
+});
+
+test('legacy dessert slot three chia still appears on breakfasts until live rows are migrated', function (): void {
+    $user = User::factory()->create();
+
+    $omelette = Meal::factory()->create([
+        'name' => NutrientDenseBreakfastOptions::OMELETTE_NAME,
+        'category' => RecipeCategory::Breakfast,
+        'meal_type' => MealType::Breakfast,
+    ]);
+
+    $baked = Meal::factory()->create([
+        'name' => 'Chocolate Orange Brownie',
+        'category' => RecipeCategory::Dessert,
+        'meal_type' => MealType::Dessert,
+    ]);
+
+    $fruit = Meal::factory()->create([
+        'name' => 'Fruit Salad Bowl',
+        'category' => RecipeCategory::Dessert,
+        'meal_type' => MealType::Dessert,
+    ]);
+
+    $chia = Meal::factory()->create([
+        'name' => 'Blueberry Walnut Greek Yogurt Chia Pudding',
+        'category' => RecipeCategory::Dessert,
+        'meal_type' => MealType::Dessert,
+    ]);
+
+    $plan = MealPlan::query()->create([
+        'name' => 'Legacy Chia Dessert Slot Plan',
+        'goal' => 'Nutrient dense rotation.',
+        'schema_type' => MealPlanSchemaType::WeeklyStructured,
+        'plan_category' => MealPlanLibraryCategory::NutrientDense,
+        'target_total_calories' => 14000,
+    ]);
+
+    $plan->dayMeals()->createMany([
+        [
+            'meal_id' => $omelette->id,
+            'day_number' => 1,
+            'slot_type' => MealPlanSlotType::Breakfast,
+            'slot_index' => 1,
+            'is_option_b' => false,
+        ],
+        [
+            'meal_id' => $baked->id,
+            'day_number' => 1,
+            'slot_type' => MealPlanSlotType::Dessert,
+            'slot_index' => 1,
+            'is_option_b' => false,
+        ],
+        [
+            'meal_id' => $fruit->id,
+            'day_number' => 1,
+            'slot_type' => MealPlanSlotType::Dessert,
+            'slot_index' => 2,
+            'is_option_b' => false,
+        ],
+        [
+            'meal_id' => $chia->id,
+            'day_number' => 1,
+            'slot_type' => MealPlanSlotType::Dessert,
+            'slot_index' => 3,
+            'is_option_b' => false,
+        ],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.meal-plan-library.show', $plan))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/MealPlanDetail')
+            ->has('days.0.categories.breakfasts', 2)
+            ->has('days.0.categories.desserts', 2)
+            ->where('days.0.categories.breakfasts.1.title', 'Blueberry Walnut Greek Yogurt Chia Pudding')
+            ->where('days.0.categories.desserts.0.title', 'Chocolate Orange Brownie')
+            ->where('days.0.categories.desserts.1.title', 'Fruit Salad Bowl'));
 });

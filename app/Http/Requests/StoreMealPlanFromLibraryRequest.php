@@ -3,9 +3,12 @@
 namespace App\Http\Requests;
 
 use App\Enums\MealCyclePhaseTag;
+use App\Enums\MealLibraryKey;
 use App\Enums\MealPlanLibraryCategory;
 use App\Enums\MealPlanSlotType;
+use App\Enums\RecipeCategory;
 use App\Models\Meal;
+use App\Support\ChiaDessertMeals;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -39,7 +42,11 @@ class StoreMealPlanFromLibraryRequest extends FormRequest
             'slots.*.day_number' => ['required', 'integer', 'min:1', 'max:7'],
             'slots.*.slot_type' => ['required', 'string', Rule::enum(MealPlanSlotType::class)],
             'slots.*.slot_index' => ['required', 'integer', 'min:1', 'max:6'],
-            'slots.*.meal_id' => ['required', 'integer', 'exists:meals,id'],
+            'slots.*.meal_id' => [
+                'required',
+                'integer',
+                Rule::exists('meals', 'id')->where('library_key', MealLibraryKey::Tiers->value),
+            ],
         ];
     }
 
@@ -105,7 +112,7 @@ class StoreMealPlanFromLibraryRequest extends FormRequest
                     continue;
                 }
 
-                if ($meal->meal_type !== $slotType->mealType()) {
+                if (! self::mealFitsSlot($meal, $slotType)) {
                     $validator->errors()->add(
                         "slots.{$index}",
                         __('“:meal” does not match the :slot slot type.', [
@@ -124,5 +131,18 @@ class StoreMealPlanFromLibraryRequest extends FormRequest
                 }
             }
         });
+    }
+
+    private static function mealFitsSlot(Meal $meal, MealPlanSlotType $slotType): bool
+    {
+        if ($meal->meal_type === $slotType->mealType()) {
+            return true;
+        }
+
+        return $slotType === MealPlanSlotType::Breakfast
+            && (
+                $meal->category === RecipeCategory::ChiaPudding
+                || ChiaDessertMeals::isChiaDessert($meal)
+            );
     }
 }

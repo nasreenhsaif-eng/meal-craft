@@ -57,6 +57,9 @@ function resolvePlanCategory(tags) {
     if (lowered.some((tag) => tag.includes('hormone'))) {
         return 'cycle_sync';
     }
+    if (lowered.some((tag) => tag.includes('keto'))) {
+        return 'ketogenic';
+    }
     return 'balanced';
 }
 

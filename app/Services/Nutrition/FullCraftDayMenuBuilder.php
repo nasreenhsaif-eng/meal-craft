@@ -78,18 +78,6 @@ final class FullCraftDayMenuBuilder
                 continue;
             }
 
-            // TBD Weekly Protocol: chia is a breakfast option — never surface it on the dessert deck.
-            if (
-                $slotType === MealPlanSlotType::Dessert
-                && NutrientDenseBreakfastOptions::appliesTo($profile)
-                && (
-                    (int) $row->slot_index === 3
-                    || ChiaDessertMeals::isChiaDessert($meal)
-                )
-            ) {
-                continue;
-            }
-
             $adapted = AdaptedMenuBuilder::adaptMealForProfile($profile, $meal, array_merge(
                 $dayAdaptOptions,
                 ['schedule_slot' => AdaptedMenuBuilder::adaptationSlotForMealPlanSlot($slotType)],
@@ -99,10 +87,23 @@ final class FullCraftDayMenuBuilder
                 continue;
             }
 
-            $bucket = self::bucketForSlotType($slotType);
+            $slotIndex = (int) $row->slot_index;
 
-            if ($bucket !== null) {
-                $dayMenu[$bucket][] = $adapted;
+            if ($slotType === MealPlanSlotType::Breakfast && in_array($slotIndex, [1, 2], true)) {
+                $dayMenu['breakfasts'][] = self::stampSlotMetadata($adapted, $slotIndex, $slotIndex === 1);
+            } elseif ($slotType === MealPlanSlotType::Salad && in_array($slotIndex, [1, 2], true)) {
+                $dayMenu['sideSalads'][] = $adapted;
+            } elseif ($slotType === MealPlanSlotType::Dessert && in_array($slotIndex, [1, 2], true)) {
+                $dayMenu['desserts'][] = $adapted;
+            } elseif ($slotType === MealPlanSlotType::Dessert && $slotIndex === 3) {
+                // Legacy rows still keep chia in dessert slot 3 until live data is migrated.
+                $dayMenu['breakfasts'][] = self::stampSlotMetadata(
+                    $adapted,
+                    NutrientDenseBreakfastOptions::CHIA_SLOT_INDEX,
+                    false,
+                );
+            } elseif ($slotType === MealPlanSlotType::Soup && in_array($slotIndex, [1, 2], true)) {
+                $dayMenu['soup'][] = $adapted;
             }
         }
 
@@ -149,7 +150,7 @@ final class FullCraftDayMenuBuilder
             );
         } else {
             $dayMenu['breakfasts'] = self::stampRecommendedFromPlanDefaults(
-                self::stampSlotMetadataOnAdaptedList($dayMenu['breakfasts'], 1, true),
+                $dayMenu['breakfasts'],
                 $mealPlan,
                 $dayNumber,
                 'breakfasts',
@@ -158,7 +159,7 @@ final class FullCraftDayMenuBuilder
 
         $dayMenu = self::stampFixedSidesRecommendedFromPlanDefaults($dayMenu, $mealPlan, $dayNumber);
 
-        return self::finalizeDayMenuWithMainReconciliation(
+        $built = self::finalizeDayMenuWithMainReconciliation(
             $profile,
             $dayMenu,
             $carouselMainsBySlot,
@@ -169,6 +170,10 @@ final class FullCraftDayMenuBuilder
             $mealPlan,
             $dayNumber,
         );
+
+        $built['dayMenu'] = self::capPreviewSideChoiceDecks($built['dayMenu']);
+
+        return $built;
     }
 
     /**
@@ -248,6 +253,15 @@ final class FullCraftDayMenuBuilder
                 }
 
                 $dayMenu['breakfasts'][] = self::stampSlotMetadata($adapted, $slotIndex, true);
+            } elseif ($slotType === MealPlanSlotType::Breakfast && $slotIndex === 2) {
+                $dayMenu['breakfasts'][] = self::stampSlotMetadata($adapted, $slotIndex, false);
+            } elseif ($slotType === MealPlanSlotType::Dessert && $slotIndex === 3) {
+                // Legacy rows still keep chia in dessert slot 3 until live data is migrated.
+                $dayMenu['breakfasts'][] = self::stampSlotMetadata(
+                    $adapted,
+                    NutrientDenseBreakfastOptions::CHIA_SLOT_INDEX,
+                    false,
+                );
             } elseif ($slotType === MealPlanSlotType::Salad && in_array($slotIndex, [1, 2], true)) {
                 $dayMenu['sideSalads'][] = $adapted;
             } elseif ($slotType === MealPlanSlotType::Dessert && in_array($slotIndex, [1, 2], true)) {
@@ -767,6 +781,10 @@ final class FullCraftDayMenuBuilder
         $meal = ScheduledTiersMealResolver::forMeal($meal);
 
         if ($slotType === MealPlanSlotType::Breakfast) {
+            if (ChiaDessertMeals::isChiaDessert($meal)) {
+                return ChiaDessertMeals::resolveMealForProfile($meal, $profile);
+            }
+
             return SavoryEggBreakfastMeals::resolveMealForProfile($meal, $profile);
         }
 
@@ -944,6 +962,31 @@ final class FullCraftDayMenuBuilder
                 $bucket,
                 array_keys($bucket),
             );
+        }
+
+        return $dayMenu;
+    }
+
+    /**
+     * @param  array{
+     *     breakfasts?: list<array<string, mixed>>,
+     *     meals?: list<array<string, mixed>>,
+     *     sideSalads?: list<array<string, mixed>>,
+     *     desserts?: list<array<string, mixed>>,
+     *     soup?: list<array<string, mixed>>
+     * }  $dayMenu
+     * @return array{
+     *     breakfasts?: list<array<string, mixed>>,
+     *     meals?: list<array<string, mixed>>,
+     *     sideSalads?: list<array<string, mixed>>,
+     *     desserts?: list<array<string, mixed>>,
+     *     soup?: list<array<string, mixed>>
+     * }
+     */
+    private static function capPreviewSideChoiceDecks(array $dayMenu): array
+    {
+        foreach (['sideSalads', 'desserts', 'soup'] as $categoryKey) {
+            $dayMenu[$categoryKey] = array_slice($dayMenu[$categoryKey] ?? [], 0, 2);
         }
 
         return $dayMenu;

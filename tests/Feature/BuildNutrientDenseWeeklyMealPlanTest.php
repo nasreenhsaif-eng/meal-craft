@@ -77,7 +77,25 @@ test('nutrient dense weekly plan builder creates seven day rotating menus with f
         ->first()
         ?->meal?->name;
 
+    $dayOneChiaBreakfast = $plan->dayMeals()
+        ->where('day_number', 1)
+        ->where('slot_type', MealPlanSlotType::Breakfast->value)
+        ->where('slot_index', 2)
+        ->where('is_option_b', false)
+        ->first()
+        ?->meal?->name;
+
+    $dayOneDessert = $plan->dayMeals()
+        ->where('day_number', 1)
+        ->where('slot_type', MealPlanSlotType::Dessert->value)
+        ->where('slot_index', 1)
+        ->where('is_option_b', false)
+        ->first()
+        ?->meal?->name;
+
     expect($dayOneBreakfast)->toBe('Mediterranean Omelet')
+        ->and($dayOneChiaBreakfast)->toBe(NutrientDenseWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
+        ->and($dayOneDessert)->toBe('Chocolate Orange Brownie')
         ->and($dayOneBeef)->toBe('Grilled Beef Steak Ratatouille & Saffron rice');
 });
 

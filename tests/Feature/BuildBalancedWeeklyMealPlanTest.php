@@ -83,10 +83,10 @@ test('balanced weekly plan builder creates seven day rotating menus with fourtee
         ->first()
         ?->meal?->name;
 
-    $dayOneChiaDessert = $plan->dayMeals()
+    $dayOneChiaBreakfast = $plan->dayMeals()
         ->where('day_number', 1)
-        ->where('slot_type', MealPlanSlotType::Dessert->value)
-        ->where('slot_index', 3)
+        ->where('slot_type', MealPlanSlotType::Breakfast->value)
+        ->where('slot_index', 2)
         ->where('is_option_b', false)
         ->first()
         ?->meal?->name;
@@ -101,7 +101,7 @@ test('balanced weekly plan builder creates seven day rotating menus with fourtee
 
     expect($dayOneDessert)->toBe(BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 1))
         ->and($dayTwoDessert)->toBe(BalancedWeeklyRotationSchedule::mealNameForDay(2, MealPlanSlotType::Dessert, 1))
-        ->and($dayOneChiaDessert)->toBe(BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 3))
+        ->and($dayOneChiaBreakfast)->toBe(BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
         ->and($dayOneSavoryBreakfast)->toBe('Gouda & Spinach Scramble');
 
     foreach (range(1, 7) as $day) {
