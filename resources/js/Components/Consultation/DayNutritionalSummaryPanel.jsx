@@ -146,7 +146,7 @@ function SummarySection({ title, description, children, tone = 'white' }) {
                 <p className="font-montserrat text-xs font-bold uppercase tracking-[0.14em] text-[#374151]">{title}</p>
             ) : null}
             {description ? (
-                <p className={`font-body text-xs text-[#6B7280] ${title ? 'mt-1' : ''}`.trim()}>{description}</p>
+                <p className={`font-body text-xs text-form-label ${title ? 'mt-1' : ''}`.trim()}>{description}</p>
             ) : null}
             <div className={`min-w-0 ${hasHeading ? 'mt-4' : ''}`.trim()}>{children}</div>
         </div>
@@ -400,7 +400,7 @@ export function DayMicronutrientsTabPanel({
 
     return (
         <div className="space-y-4">
-            <p className="font-body text-xs text-[#6B7280]">
+            <p className="font-body text-xs text-form-label">
                 {`Full-day totals and % of daily reference intake for ${dayLabel}.`}
             </p>
             <MicronutrientRdiTable rows={micronutrientRows} />

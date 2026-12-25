@@ -158,7 +158,12 @@ export default function ActivePhaseCard({
                             className="inline-flex rounded-full px-3 py-1 font-montserrat text-xs font-semibold"
                             style={{
                                 backgroundColor: `${color}1A`,
-                                color: String(color),
+                                color:
+                                    String(color).toUpperCase() === '#6E8C47'
+                                        ? '#556C37'
+                                        : String(color).toUpperCase() === '#D8A933'
+                                          ? '#916F19'
+                                          : String(color),
                             }}
                         >
                             {String(fastingWindow)}

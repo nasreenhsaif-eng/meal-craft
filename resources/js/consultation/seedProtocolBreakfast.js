@@ -20,12 +20,14 @@ function mealId(id) {
  * @param {Array<{ id?: unknown, isRecommended?: boolean }> | null | undefined} [args.assignedBreakfasts]
  * @param {unknown} [args.currentBreakfastId]
  * @param {boolean} [args.protectExisting] Keep a current pick that is still on today's deck (customer swap).
+ * @param {Array<unknown> | null | undefined} [args.deckBreakfastIds] Visible breakfast deck ids, including catalog pad options.
  * @returns {string | null}
  */
 export function resolveProtocolBreakfastSeedId({
     assignedBreakfasts = null,
     currentBreakfastId = '',
     protectExisting = false,
+    deckBreakfastIds = null,
 } = {}) {
     const assigned = Array.isArray(assignedBreakfasts) ? assignedBreakfasts : [];
     const assignedIds = assigned.map((meal) => mealId(meal?.id)).filter((id) => id !== '');
@@ -42,7 +44,12 @@ export function resolveProtocolBreakfastSeedId({
         return null;
     }
 
-    if (protectExisting && current !== '' && assignedIds.includes(current)) {
+    const deckIds = Array.isArray(deckBreakfastIds)
+        ? deckBreakfastIds.map((id) => mealId(id)).filter((id) => id !== '')
+        : assignedIds;
+    const keepIds = deckIds.length > 0 ? deckIds : assignedIds;
+
+    if (protectExisting && current !== '' && keepIds.includes(current)) {
         return current;
     }
 

@@ -59,7 +59,7 @@ export default function MealLibraryLoadingScreen({ onBack, className = '' }) {
                     alt=""
                     className="h-auto shrink-0"
                 />
-                <p className="max-w-[18rem] text-center font-montserrat text-sm font-semibold leading-snug text-brand-primary sm:text-base">
+                <p className="max-w-[18rem] text-center font-montserrat text-sm font-semibold leading-snug text-brand-primary-aa sm:text-base">
                     {MEAL_LIBRARY_LOADING_COPY}
                 </p>
             </div>

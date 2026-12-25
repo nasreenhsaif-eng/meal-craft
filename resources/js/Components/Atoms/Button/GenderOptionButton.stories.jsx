@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { GenderOptionButton, genderOptionIcon } from './GenderOptionButton.jsx';
 
 /**
- * Onboarding content width. Do not use `max-w-md` — `--spacing-md` is 16px in this theme,
- * so that utility caps the stack at 16px and the pair collapses.
+ * Onboarding content width. `max-w-md` is 28rem; this stack keeps the explicit 28rem cap.
  */
 const ONBOARDING_STACK = 'w-full max-w-[28rem]';
 

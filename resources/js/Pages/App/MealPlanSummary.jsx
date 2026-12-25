@@ -270,13 +270,14 @@ export function MealPlanSummaryInner({
                     const label = day.dateLabel ? `${day.label} ${day.dateLabel}` : day.label;
 
                     return (
-                        <OnboardingOptionButton
-                            key={day.dayNumber}
-                            label={label}
-                            align="center"
-                            selected={day.dayNumber === activeDay}
-                            onSelect={() => handleSelectDay(day.dayNumber)}
-                        />
+                        <div key={day.dayNumber} role="listitem">
+                            <OnboardingOptionButton
+                                label={label}
+                                align="center"
+                                selected={day.dayNumber === activeDay}
+                                onSelect={() => handleSelectDay(day.dayNumber)}
+                            />
+                        </div>
                     );
                 })}
             </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { MEAL_CARD_DECK_SHELL_CLASS } from './Consultation/consultationNanoCardWidth.js';
 
 /**
- * Same fixed shell as {@link MealCard} / consultation deck cards (`240px`).
+ * Same fixed shell as {@link MealCard} / consultation deck cards (`336px`).
  */
 const DECK_SHELL = `${MEAL_CARD_DECK_SHELL_CLASS} shadow-md font-montserrat`;
 
@@ -40,7 +40,7 @@ export default function MealPlanCard({
 
     return (
         <article className={`relative ${DECK_SHELL} ${className}`.trim()}>
-            <div className="relative flex w-full min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-white shadow-none">
+            <div className="relative flex w-full min-h-0 flex-1 flex-col overflow-hidden rounded-card bg-white shadow-none">
                 <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-soft">
                     {showImage ? (
                         <img

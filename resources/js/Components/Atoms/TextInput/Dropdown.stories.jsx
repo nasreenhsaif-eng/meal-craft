@@ -11,7 +11,7 @@ function ViewportFrame({ children }) {
 }
 
 export default {
-    title: 'Design System/03. Molecules/Dropdown',
+    title: 'Design System/02. Atoms/Dropdown',
     parameters: {
         canvasBackground: 'white',
     },

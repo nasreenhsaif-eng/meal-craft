@@ -89,13 +89,13 @@ export default function PublicSiteHeader({
         if (layout === 'mobile') {
             return [
                 'w-full py-3 text-left font-montserrat text-base transition-colors',
-                isActive ? 'font-semibold text-[#6E8C47]' : 'font-medium text-body hover:text-heading',
+                isActive ? 'font-semibold text-brand-primary-aa' : 'font-medium text-body hover:text-heading',
             ].join(' ');
         }
 
         return [
             'font-montserrat text-sm transition-colors',
-            isActive ? 'font-semibold text-[#6E8C47]' : 'font-normal text-body hover:text-heading',
+            isActive ? 'font-semibold text-brand-primary-aa' : 'font-normal text-body hover:text-heading',
         ].join(' ');
     }
 
@@ -157,7 +157,7 @@ export default function PublicSiteHeader({
                                                         <a
                                                             key={category.slug}
                                                             href={shopCategoryHref(category.slug)}
-                                                            className="font-montserrat text-sm font-medium text-heading transition-colors hover:text-[#6E8C47]"
+                                                            className="font-montserrat text-sm font-medium text-heading transition-colors hover:text-brand-primary-aa"
                                                         >
                                                             {category.label}
                                                         </a>
@@ -197,13 +197,13 @@ export default function PublicSiteHeader({
                     <a
                         href={loginHref}
                         aria-label="Log in"
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-brand-primary-aa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2"
                     >
                         <IconPerson />
                     </a>
                     <button
                         type="button"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-[#6E8C47] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2 md:hidden"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition-colors hover:bg-[#6E8C47]/10 hover:text-brand-primary-aa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E8C47] focus-visible:ring-offset-2 md:hidden"
                         aria-expanded={mobileNavOpen}
                         aria-controls="public-mobile-nav"
                         onClick={() => setMobileNavOpen((open) => !open)}
@@ -233,7 +233,7 @@ export default function PublicSiteHeader({
                                                 <a
                                                     key={category.slug}
                                                     href={shopCategoryHref(category.slug)}
-                                                    className="py-1.5 font-montserrat text-sm text-body hover:text-[#6E8C47]"
+                                                    className="py-1.5 font-montserrat text-sm text-body hover:text-brand-primary-aa"
                                                 >
                                                     {category.label}
                                                 </a>

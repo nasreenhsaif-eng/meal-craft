@@ -66,55 +66,54 @@ final class AdaptedMenuBuilder
 
         $plan = self::planWithBreakfastFloorRebalance($profile, $plan, $options);
 
-        $meals = Meal::queryForMealTiersLibrary()
-            ->with(['ingredients', 'calorieTiers.ingredients'])
-            ->orderBy('library_sort_order')
-            ->orderBy('name')
-            ->get();
-
         $fixedPortionMeals = [];
         $optionalAddOnMeals = [];
         $scalableMeals = [];
 
-        foreach ($meals as $meal) {
-            $meal = self::mealAfterOptionalProteinHeal($meal);
-            $slot = self::resolveSlot($meal);
+        Meal::queryForMealTiersLibrary()
+            ->with(['ingredients', 'calorieTiers.ingredients'])
+            ->orderBy('library_sort_order')
+            ->orderBy('name')
+            ->chunk(20, function ($meals) use ($profile, $plan, &$fixedPortionMeals, &$scalableMeals): void {
+                foreach ($meals as $meal) {
+                    $meal = self::mealAfterOptionalProteinHeal($meal);
+                    $slot = self::resolveSlot($meal);
 
-            if ($slot === null) {
-                continue;
-            }
+                    if ($slot === null) {
+                        continue;
+                    }
 
-            if ($slot === 'breakfast' && ChiaDessertMeals::isChiaDessert($meal)) {
-                continue;
-            }
+                    if ($slot === 'breakfast' && ChiaDessertMeals::isChiaDessert($meal)) {
+                        continue;
+                    }
 
-            if (
-                ChiaDessertMeals::isChiaDessert($meal)
-                && $meal->name !== ChiaDessertMeals::resolveMealNameForProfile((string) $meal->name, $profile)
-            ) {
-                continue;
-            }
+                    if (
+                        ChiaDessertMeals::isChiaDessert($meal)
+                        && $meal->name !== ChiaDessertMeals::resolveMealNameForProfile((string) $meal->name, $profile)
+                    ) {
+                        continue;
+                    }
 
-            if (
-                $slot === 'breakfast'
-                && SavoryEggBreakfastMeals::isSavoryEggBreakfast($meal)
-                && $meal->name !== SavoryEggBreakfastMeals::resolveMealNameForProfile((string) $meal->name, $profile)
-            ) {
-                continue;
-            }
+                    if (
+                        $slot === 'breakfast'
+                        && SavoryEggBreakfastMeals::isSavoryEggBreakfast($meal)
+                        && $meal->name !== SavoryEggBreakfastMeals::resolveMealNameForProfile((string) $meal->name, $profile)
+                    ) {
+                        continue;
+                    }
 
-            $behavior = UserPlanCalculator::slotBehavior($slot);
+                    $behavior = UserPlanCalculator::slotBehavior($slot);
 
-            if ($behavior === 'fixed_portion') {
-                $fixedPortionMeals[] = self::serializeStandardPortionMeal($meal, $slot, $profile);
+                    if ($behavior === 'fixed_portion') {
+                        $fixedPortionMeals[] = self::serializeStandardPortionMeal($meal, $slot, $profile);
+                    } elseif ($behavior === 'scalable') {
+                        $scalableMeals[] = self::serializeCatalogScalableMeal($meal, $slot, $plan, $profile);
+                    }
 
-                continue;
-            }
-
-            if ($behavior === 'scalable') {
-                $scalableMeals[] = self::serializeCatalogScalableMeal($meal, $slot, $plan, $profile);
-            }
-        }
+                    $meal->unsetRelation('ingredients');
+                    $meal->unsetRelation('calorieTiers');
+                }
+            });
 
         $craftKey = isset($options['craft_key']) ? (string) $options['craft_key'] : '';
         $scheduleOptions = array_filter([

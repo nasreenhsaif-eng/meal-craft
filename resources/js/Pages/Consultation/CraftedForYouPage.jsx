@@ -534,7 +534,10 @@ export default function CraftedForYouPage({
         fulfillmentChoice,
     ]);
 
-    const catalogMeals = useMemo(() => liveMeals ?? MOCK_MEALS, [liveMeals]);
+    const catalogMeals = useMemo(
+        () => liveMeals ?? (disableAdaptedMenuFetch ? MOCK_MEALS : []),
+        [disableAdaptedMenuFetch, liveMeals],
+    );
 
     const scheduledSoupForDay = useCallback(
         (dayOfWeek) => {
@@ -1364,10 +1367,19 @@ export default function CraftedForYouPage({
                 };
 
                 const assigned = scheduledFullCraftCategoryMealsForDay(scheduledFullCraftByWeekday, day);
+                const deckBreakfastIds = buildWeeklyConsultationDisplayDecks({
+                    meals: catalogMeals,
+                    assignedMealsByCategory: assigned ?? undefined,
+                    scheduledSoupMeals: scheduledSoupForDay(day),
+                    soupCatalogMeals: catalogMeals,
+                    dietProtocol,
+                    includeBreakfast: true,
+                }).breakfasts.map((meal) => normalizeConsultationMealId(meal?.id));
                 const breakfastId = resolveProtocolBreakfastSeedId({
                     assignedBreakfasts: assigned?.breakfasts,
                     currentBreakfastId: current.breakfasts?.[0],
-                    protectExisting: isBalancedAntiInflammatoryProtocol(dietProtocol),
+                    protectExisting: true,
+                    deckBreakfastIds,
                 });
 
                 if (!breakfastId) {
@@ -1384,7 +1396,7 @@ export default function CraftedForYouPage({
 
             return changed ? next : prev;
         });
-    }, [craft, sortedSelectedDays, scheduledFullCraftByWeekday, dietProtocol]);
+    }, [craft, sortedSelectedDays, scheduledFullCraftByWeekday, dietProtocol, catalogMeals, scheduledSoupForDay]);
 
     useEffect(() => {
         // Seed admin-recommended / primary-slot mains for every protocol (not only nutrient-dense).
@@ -2109,11 +2121,13 @@ export default function CraftedForYouPage({
               .mc-shake { animation: mcShake 260ms ease-in-out; }
             `}</style>
             {showMealLibraryLoadingScreen ? (
-                <MealLibraryLoadingScreen onBack={goBackFromCuration} />
+                <main>
+                    <MealLibraryLoadingScreen onBack={goBackFromCuration} />
+                </main>
             ) : (
-                <div className="mx-auto w-full max-w-[1100px] space-y-4">
+                <main className="mx-auto w-full max-w-[1100px] space-y-4">
                 {isCurationScreen && curationDay !== null ? (
-                    <div
+                    <header
                         className={[
                             'z-50 bg-white px-1 pb-2 pt-1 sm:px-0',
                             embedInScrollParent ? '' : 'sticky top-0',
@@ -2131,9 +2145,9 @@ export default function CraftedForYouPage({
                                 Choose your meals for this day.
                             </p>
                         </div>
-                    </div>
+                    </header>
                 ) : usesOnboardingChrome ? null : (
-                    <div
+                    <header
                         className={[
                             'z-50 border-b border-gray-200/70 bg-surface-soft/95 px-4 pb-3 pt-2 backdrop-blur sm:pb-4',
                             embedInScrollParent
@@ -2164,7 +2178,7 @@ export default function CraftedForYouPage({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </header>
                 )}
 
                 {screen === receiveScreen ? (
@@ -2558,13 +2572,6 @@ export default function CraftedForYouPage({
                                 onToggleCategory={
                                     usesWeeklyCategoryLayout
                                         ? (categoryKey, meal) => {
-                                              if (
-                                                  categoryKey === 'breakfasts' &&
-                                                  !isBalancedAntiInflammatoryProtocol(dietProtocol)
-                                              ) {
-                                                  return;
-                                              }
-
                                               if (FIXED_CHOICE_CATEGORY_KEYS.includes(categoryKey)) {
                                                   toggleFixedChoice(categoryKey, meal);
                                                   return;
@@ -2881,7 +2888,7 @@ export default function CraftedForYouPage({
                         </div>
                     </section>
                 ) : null}
-                </div>
+                </main>
             )}
 
             {isCurationScreen &&

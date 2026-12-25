@@ -10,7 +10,7 @@ function logisticsCsvDownload(filenameBase) {
 }
 
 export default {
-    title: 'Design System/04. Organisms/Table',
+    title: 'Design System/04. Organisms/UserSubmissionsTable',
     parameters: {
         layout: 'padded',
     },

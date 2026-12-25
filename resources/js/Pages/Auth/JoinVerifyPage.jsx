@@ -4,7 +4,7 @@ import TextInput from '../../Components/Atoms/TextInput/TextInput';
 import Button from '../../Components/Atoms/Button/Button';
 import CustomerOnboardingPhoneFrame from '../../Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx';
 
-/** Form column — parent auth shell is already `max-w-[28rem]` (theme-safe max-w-md). */
+/** Form column — parent auth shell is already `max-w-[28rem]` (Tailwind `max-w-md`). */
 const contentWidthLayout = 'mx-auto w-full max-w-full';
 const contentWidthClass = `${contentWidthLayout} text-center`;
 const SUCCESS_SEAL_FADE_MS = 700;

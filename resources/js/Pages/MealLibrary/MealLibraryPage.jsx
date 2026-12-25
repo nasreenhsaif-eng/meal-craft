@@ -2353,7 +2353,10 @@ export function MealLibraryPageContent({
                         <div className="grid grid-cols-1 md:grid-cols-[13fr_7fr]">
                             {/* Left: Form */}
                             <div className="flex max-h-[85vh] flex-col overflow-hidden border-b border-gray-200 md:border-b-0 md:border-r">
-                                <div className="flex-1 overflow-y-auto px-10 pb-6 pt-10">
+                                <div
+                                    className="flex-1 overflow-y-auto px-10 pb-6 pt-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa"
+                                    tabIndex={0}
+                                >
                                     <div className="flex items-start justify-between gap-4">
                                         <div>
                                             <h2
@@ -2719,7 +2722,7 @@ export function MealLibraryPageContent({
                                                     <p className="max-w-2xl font-montserrat text-[14px] font-bold uppercase leading-relaxed tracking-[0.10em] text-[#5A6B44]">
                                                         Upload photo (JPG, PNG, or WebP — large files are resized automatically)
                                                     </p>
-                                                    <p className="mt-6 font-body text-sm text-[#6B7280]">
+                                                    <p className="mt-6 font-body text-sm text-form-label">
                                                         {formPhoto ? formPhoto.name : 'Click to choose a file'}
                                                     </p>
                                                 </div>
@@ -2931,7 +2934,10 @@ export function MealLibraryPageContent({
                             </div>
 
                             {/* Right: Nutrition Summary */}
-                            <div className="max-h-[85vh] overflow-y-auto bg-surface-soft px-10 pb-10 pt-14">
+                            <div
+                                className="max-h-[85vh] overflow-y-auto bg-surface-soft px-10 pb-10 pt-14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa"
+                                tabIndex={0}
+                            >
                                 <div className="sticky top-0">
                                     <div className="min-w-0 pr-12">
                                     <h3 className="font-montserrat text-[18px] font-bold tracking-tight text-heading">

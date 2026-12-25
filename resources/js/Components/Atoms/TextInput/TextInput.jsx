@@ -15,7 +15,14 @@ import { TEXT_INPUT_ROOT } from './fieldLayout.js';
  *   error?: string;
  *   prefixIcon?: import('react').ReactNode;
  *   suffixIcon?: import('react').ReactNode;
- *   suffixButton?: { icon: import('react').ReactNode; ariaLabel: string; onClick: () => void };
+ *   suffixButton?: {
+ *     icon: import('react').ReactNode;
+ *     ariaLabel: string;
+ *     onClick: () => void;
+ *     ariaExpanded?: boolean;
+ *     ariaHaspopup?: boolean | 'dialog' | 'listbox' | 'menu' | 'tree' | 'grid';
+ *     ariaControls?: string;
+ *   };
  *   revealPassword?: boolean;
  *   className?: string;
  *   id?: string;
@@ -45,15 +52,17 @@ function TextInput({
         'relative box-border flex h-[49px] w-full min-w-0 max-w-full items-center overflow-hidden bg-white ' +
         'rounded-[12px] border border-border-light shadow-sm ' +
         'transition-[border-color,box-shadow] duration-200 ' +
-        'focus-within:border-[#6E8C47] ' +
-        'focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_0_0_1px_rgba(110,140,71,0.18)]';
+        'focus-within:border-brand-primary-aa ' +
+        'focus-within:ring-2 focus-within:ring-inset focus-within:ring-brand-primary-aa ' +
+        'focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
 
     const boxError =
         'relative box-border flex h-[49px] w-full min-w-0 max-w-full items-center overflow-hidden bg-white ' +
         'rounded-[12px] border border-status-error shadow-sm ' +
         'transition-[border-color,box-shadow] duration-200 ' +
         'focus-within:border-status-error ' +
-        'focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.05),inset_0_0_0_1px_rgba(196,79,93,0.2)]';
+        'focus-within:ring-2 focus-within:ring-inset focus-within:ring-status-error ' +
+        'focus-within:shadow-[0_1px_2px_rgba(0,0,0,0.05)]';
 
     const boxClassName = error ? boxError : boxNormal;
 
@@ -92,7 +101,7 @@ function TextInput({
          * tel/email controls and will not paint a CSS-variable color until focus,
          * so the typed value stays invisible on the white field until it is tapped.
          */
-        'text-[#555555] placeholder:text-[#8A8A8A]',
+        'text-[#555555] placeholder:text-form-label placeholder:[-webkit-text-fill-color:#616a75]',
         '[color-scheme:light] [-webkit-text-fill-color:#555555]',
         '[&::-webkit-datetime-edit]:min-w-0 [&::-webkit-date-and-time-value]:min-w-0',
         /** Match pill radius so focus/autofill never draws a square over the wrapper */
@@ -148,6 +157,13 @@ function TextInput({
                         type="button"
                         onClick={effectiveSuffixButton.onClick}
                         aria-label={effectiveSuffixButton.ariaLabel}
+                        aria-expanded={
+                            typeof effectiveSuffixButton.ariaExpanded === 'boolean'
+                                ? effectiveSuffixButton.ariaExpanded
+                                : undefined
+                        }
+                        aria-haspopup={effectiveSuffixButton.ariaHaspopup}
+                        aria-controls={effectiveSuffixButton.ariaControls}
                         className="absolute right-[12px] top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[12px] text-[#5A6B44] transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A6B44] focus-visible:ring-offset-2"
                     >
                         <span className="[&_svg]:h-4 [&_svg]:w-4">{effectiveSuffixButton.icon}</span>

@@ -65,20 +65,20 @@ export default function UserManagementTable({
                 <table className="w-full min-w-[760px] border-collapse text-left font-montserrat text-sm">
                     <thead>
                         <tr className="bg-white">
-                            <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
+                            <th scope="col" className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
                                 Name
                             </th>
-                            <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
+                            <th scope="col" className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
                                 Email
                             </th>
-                            <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
+                            <th scope="col" className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
                                 Role
                             </th>
-                            <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
+                            <th scope="col" className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
                                 Access Rights
                             </th>
                             {canManage ? (
-                                <th className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
+                                <th scope="col" className="px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-body">
                                     Actions
                                 </th>
                             ) : null}

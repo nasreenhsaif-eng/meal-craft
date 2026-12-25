@@ -19,7 +19,7 @@ export default meta;
 export const MinimalAnimated = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">minimal-animated · Motion seal</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">minimal-animated · Motion seal</p>
             <MealCraftLogo variant="minimal-animated" width={128} />
         </div>
     ),
@@ -30,13 +30,13 @@ export const BothOrientations = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Horizontal · 128×30
                 </p>
                 <MealCraftLogo variant="minimal" width={128} />
             </div>
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Vertical · 280×180
                 </p>
                 <MealCraftLogo variant="vertical-minimal" width={280} className="h-auto max-w-full" />

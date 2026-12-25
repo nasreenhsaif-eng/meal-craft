@@ -103,8 +103,8 @@ export type MealDetailViewProps = {
 
 const G6PD_SAFETY_ALERT_BADGE = 'G6PD Safety Alert';
 
-export function MealNutritionSummaryTable({ data }: { data: MealNutritionalData }): ReactElement | null {
-    if (!data.sections?.length) {
+export function MealNutritionSummaryTable({ data }: { data?: MealNutritionalData | null }): ReactElement | null {
+    if (!data?.sections?.length) {
         return null;
     }
 
@@ -139,7 +139,7 @@ export function MealNutritionSummaryTable({ data }: { data: MealNutritionalData 
                                     {sec.title}
                                 </td>
                             </tr>
-                            {sec.rows.map((r) => (
+                            {(sec.rows ?? []).map((r) => (
                                 <tr key={`${sec.title}-${r.label}`} className="border-b border-gray-100 last:border-b-0">
                                     <td className="min-w-0 px-2 py-1.5 font-montserrat text-xs font-medium leading-snug text-[#374151] sm:px-3 sm:py-2 sm:text-sm">
                                         {r.label}
@@ -301,10 +301,12 @@ export default function MealDetailView({
             </span>
         );
     };
+    const ingredientLines = Array.isArray(ingredients) ? ingredients : [];
+    const cyclePhaseTags = Array.isArray(cyclePhases) ? cyclePhases : [];
     const hasStructuredIngredientItems = Array.isArray(ingredientItems) && ingredientItems.length > 0;
     const flatIngredientItems = hasStructuredIngredientItems
         ? ingredientItems
-        : ingredients.map((line) => ({ line }));
+        : ingredientLines.map((line) => ({ line }));
     const hasInstructionSections = Array.isArray(instructionSections) && instructionSections.length > 0;
     const mealBlurb = String(shortDescription || description || '').trim();
 
@@ -436,9 +438,9 @@ export default function MealDetailView({
                         </div>
                     ) : null}
 
-                    {cyclePhases?.length ? (
+                    {cyclePhaseTags.length ? (
                         <div className="flex flex-wrap gap-2" role="list" aria-label="Cycle phases">
-                            {cyclePhases.map((phase) => (
+                            {cyclePhaseTags.map((phase) => (
                                 <span key={phase} role="listitem" className="inline-flex">
                                     <CyclePhaseTag phase={phase} />
                                 </span>
@@ -574,7 +576,7 @@ export default function MealDetailView({
                 </article>
 
                 {!embedded ? (
-                    <aside className="space-y-5 rounded-[12px] border border-gray-200 bg-[#F8F9F6] p-4 sm:space-y-6 sm:p-6 lg:rounded-l-none lg:border-l">
+                    <section className="space-y-5 rounded-[12px] border border-gray-200 bg-[#F8F9F6] p-4 sm:space-y-6 sm:p-6 lg:rounded-l-none lg:border-l">
                         <section
                             className="hidden space-y-4 lg:block"
                             aria-labelledby="meal-detail-nutrition-heading"
@@ -592,7 +594,7 @@ export default function MealDetailView({
                             </div>
                             <MealNutritionSummaryTable data={nutritionalData} />
                         </section>
-                    </aside>
+                    </section>
                 ) : null}
             </div>
             <ProductDetailDrawer

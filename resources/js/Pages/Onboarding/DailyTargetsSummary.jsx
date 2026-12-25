@@ -17,8 +17,8 @@ const MACRO_THEMES = {
     protein: {
         barClassName: 'bg-status-error',
         cardClassName: 'border-status-error/20 bg-status-error/10',
-        valueClassName: 'text-status-error',
-        labelClassName: 'text-status-error',
+        valueClassName: 'text-[#7A2F38]',
+        labelClassName: 'text-[#7A2F38]',
     },
     carbs: {
         barClassName: 'bg-[#606c4e]',
@@ -29,8 +29,8 @@ const MACRO_THEMES = {
     fat: {
         barClassName: 'bg-brand-secondary',
         cardClassName: 'border-brand-secondary/20 bg-brand-secondary/10',
-        valueClassName: 'text-brand-secondary',
-        labelClassName: 'text-brand-secondary',
+        valueClassName: 'text-form-label',
+        labelClassName: 'text-form-label',
     },
 };
 
@@ -145,12 +145,12 @@ export function DailyTargetsSummaryInner({
             hideDefaultHeader={embedded || hideDefaultHeader}
         >
             <div className="w-full space-y-4">
-                <header className="flex flex-col items-center gap-2 text-center">
+                <div className="flex flex-col items-center gap-2 text-center">
                     <CheckmarkBadge />
                     <h1 className="m-0 font-montserrat text-2xl font-bold tracking-tight text-brand-primary-pressed sm:text-3xl">
                         Your Daily Targets
                     </h1>
-                </header>
+                </div>
 
                 <TargetSummaryCard
                     label="Calorie Target"

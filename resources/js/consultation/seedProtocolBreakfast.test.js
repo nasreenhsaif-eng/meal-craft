@@ -47,6 +47,17 @@ describe('resolveProtocolBreakfastSeedId', () => {
         ).toBe('391');
     });
 
+    it('keeps a customer swap to a catalog breakfast that is padded onto today\'s deck', () => {
+        expect(
+            resolveProtocolBreakfastSeedId({
+                assignedBreakfasts: [shakshuka],
+                currentBreakfastId: '299',
+                protectExisting: true,
+                deckBreakfastIds: ['345', '299'],
+            }),
+        ).toBe('299');
+    });
+
     it('always follows the recommended breakfast when existing picks are not protected', () => {
         expect(
             resolveProtocolBreakfastSeedId({

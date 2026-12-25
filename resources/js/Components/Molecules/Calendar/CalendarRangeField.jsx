@@ -120,13 +120,13 @@ export default function CalendarRangeField({
                 onChange={() => {}}
                 onClick={() => setOpen(true)}
                 onFocus={() => setOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={open}
-                aria-controls={open ? calendarId : undefined}
                 suffixButton={{
                     icon: <IconCalendar />,
                     ariaLabel: open ? 'Close calendar' : 'Open calendar',
                     onClick: () => setOpen((current) => !current),
+                    ariaExpanded: open,
+                    ariaHaspopup: 'dialog',
+                    ariaControls: open ? calendarId : undefined,
                 }}
                 className="w-full !max-w-full"
             />

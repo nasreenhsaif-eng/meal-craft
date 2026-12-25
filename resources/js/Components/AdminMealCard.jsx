@@ -160,7 +160,7 @@ export default function AdminMealCard({
                     <div className="absolute right-3 top-3 z-30">
                         <RoundIconButton
                             icon={<IconEdit />}
-                            ariaLabel="Edit meal"
+                            ariaLabel={`Edit ${resolvedTitle}`}
                             intent="default"
                             onClick={onEdit}
                             className="!h-9 !w-9 !min-h-0 !rounded-lg !border-0 !bg-transparent !shadow-none hover:!border-0 hover:!bg-black/[0.06] active:!scale-[95%]"

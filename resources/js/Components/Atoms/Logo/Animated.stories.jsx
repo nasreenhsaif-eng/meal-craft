@@ -17,7 +17,7 @@ export default meta;
 export const MinimalAnimated = {
     render: () => (
         <div className="flex flex-col gap-4 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                 Standalone seal — success / quality marker (approx. 128px wide)
             </p>
             <MealCraftLogo variant="minimal-animated" width={128} />
@@ -29,7 +29,7 @@ export const MinimalAnimated = {
 export const SmartAnimated = {
     render: () => (
         <div className="flex flex-col gap-4 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                 Seal + wordmark + Smart Kitchen (tagline opacity 0.6)
             </p>
             <MealCraftLogo variant="smart-animated" width={219} />
@@ -41,7 +41,7 @@ export const SmartAnimated = {
 export const MarketingAnimated = {
     render: () => (
         <div className="flex flex-col gap-4 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                 Full horizontal messaging — inline presentation (not fullscreen splash)
             </p>
             <MealCraftLogo variant="marketing-animated" width={320} />

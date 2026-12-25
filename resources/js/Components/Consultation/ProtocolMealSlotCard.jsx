@@ -47,9 +47,9 @@ export default function ProtocolMealSlotCard({
             aria-label={title}
         >
             <div className="flex items-start justify-between gap-2 px-3 pb-2 pt-3">
-                <h3 className="min-w-0 pt-0.5 font-montserrat text-sm font-bold text-heading sm:text-base">
+                <h2 className="min-w-0 pt-0.5 font-montserrat text-sm font-bold text-heading sm:text-base">
                     {title}
-                </h3>
+                </h2>
                 {typeof onSeeOtherOptions === 'function' ? (
                     <Button
                         type="button"

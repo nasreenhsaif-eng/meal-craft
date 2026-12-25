@@ -100,7 +100,7 @@ export default function Calendar({
      */
     const dayButtonClasses = (iso, inMonth) => {
         const disabled = isIsoDateDisabled(iso, minDate ?? undefined, maxDate ?? undefined);
-        const muted = !inMonth ? 'text-body/35' : 'text-body';
+        const muted = !inMonth ? 'text-form-label' : 'text-body';
 
         if (disabled) {
             return `${cellBase} ${cellFocus} cursor-not-allowed bg-white opacity-40 hover:bg-white ${muted}`;
@@ -108,13 +108,13 @@ export default function Calendar({
 
         if (mode === 'single') {
             if (value === iso) {
-                return `${cellBase} ${cellFocus} bg-[#6E8C47] text-white shadow-[inset_0_0_0_1px_rgba(110,140,71,0.25)] hover:bg-[#6E8C47]`;
+                return `${cellBase} ${cellFocus} bg-brand-primary-aa text-white shadow-[inset_0_0_0_1px_rgba(110,140,71,0.25)] hover:bg-brand-primary-aa`;
             }
             if (iso === todayIso && inMonth) {
-                return `${cellBase} ${cellFocus} bg-white ring-1 ring-[#6E8C47]/35 hover:bg-[#6E8C47]/10 ${muted}`;
+                return `${cellBase} ${cellFocus} bg-white ring-1 ring-[#6E8C47]/35 hover:bg-brand-primary-aa/10 ${muted}`;
             }
 
-            return `${cellBase} ${cellFocus} bg-white hover:bg-[#6E8C47]/10 ${muted}`;
+            return `${cellBase} ${cellFocus} bg-white hover:bg-brand-primary-aa/10 ${muted}`;
         }
 
         const s = rangeValue?.start;
@@ -124,7 +124,7 @@ export default function Calendar({
         const isEnd = e === iso;
 
         if (isStart && isEnd) {
-            return `${cellBase} ${cellFocus} bg-[#6E8C47] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:bg-[#6E8C47]`;
+            return `${cellBase} ${cellFocus} bg-brand-primary-aa text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:bg-brand-primary-aa`;
         }
         if (isStart || isEnd) {
             let corners = '';
@@ -136,16 +136,16 @@ export default function Calendar({
                 }
             }
 
-            return `${cellBase} ${cellFocus} bg-[#6E8C47] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:bg-[#6E8C47]${corners}`;
+            return `${cellBase} ${cellFocus} bg-brand-primary-aa text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:bg-brand-primary-aa${corners}`;
         }
         if (inRange && inMonth && s && e && iso > s && iso < e) {
-            return `${cellBase} ${cellFocus} rounded-none bg-[#6E8C47]/15 hover:bg-[#6E8C47]/25 ${muted}`;
+            return `${cellBase} ${cellFocus} rounded-none bg-[#6E8C47]/15 hover:bg-brand-primary-aa/25 ${muted}`;
         }
         if (iso === todayIso && inMonth) {
-            return `${cellBase} ${cellFocus} bg-white ring-1 ring-[#6E8C47]/35 hover:bg-[#6E8C47]/10 ${muted}`;
+            return `${cellBase} ${cellFocus} bg-white ring-1 ring-[#6E8C47]/35 hover:bg-brand-primary-aa/10 ${muted}`;
         }
 
-        return `${cellBase} ${cellFocus} bg-white hover:bg-[#6E8C47]/10 ${muted}`;
+        return `${cellBase} ${cellFocus} bg-white hover:bg-brand-primary-aa/10 ${muted}`;
     };
 
     const ariaSelectedFor = (iso, inMonth) => {
@@ -194,7 +194,7 @@ export default function Calendar({
                     <div className="flex h-14 w-14 items-center justify-center">
                         <MealCraftLogo variant="minimal-animated" width={56} className="h-14 w-14" alt="" />
                     </div>
-                    <p className="text-center font-sans text-sm font-semibold leading-snug text-[#6E8C47]">
+                    <p className="text-center font-sans text-sm font-semibold leading-snug text-brand-primary-aa">
                         {identityMessage || 'Date saved'}
                     </p>
                 </div>

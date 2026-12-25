@@ -174,7 +174,7 @@ export function WelcomeBackInner({
                         <p className="max-w-2xl font-body text-sm leading-relaxed text-body sm:text-base">
                             Your meal plan is ready.
                         </p>
-                        <p className="mt-2 max-w-2xl font-body text-[11px] leading-snug tracking-wide text-[#777777] uppercase sm:text-xs">
+                        <p className="mt-2 max-w-2xl font-body text-[11px] leading-snug tracking-wide text-form-label uppercase sm:text-xs">
                             Please submit your choices prior to end of day Friday
                             {chooseByFridayLabel ? (
                                 <>

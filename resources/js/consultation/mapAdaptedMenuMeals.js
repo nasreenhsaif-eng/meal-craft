@@ -393,10 +393,19 @@ export async function fetchAdaptedMenu(url, options = {}) {
         if (response.status === 401) {
             throw new Error('Your session expired. Refresh the page and log in again to load your meals.');
         }
-        const message =
-            typeof body.message === 'string'
+        const technicalMessage =
+            typeof body.message === 'string' && body.message.trim() !== ''
                 ? body.message
-                : `Could not load adapted menu (${response.status})`;
+                : `Adapted menu request failed (${response.status})`;
+
+        if (import.meta.env?.DEV) {
+            console.error(technicalMessage, { status: response.status, body });
+        }
+
+        const message =
+            response.status === 422 && typeof body.message === 'string' && body.message.trim() !== ''
+                ? body.message
+                : 'We couldn\'t load your meals. Refresh the page and try again.';
         throw new Error(message);
     }
 

@@ -36,7 +36,7 @@ const todayFrame = 'ring-2 ring-[#5A6B44] ring-offset-1 ring-offset-white';
  * @param {boolean} isToday
  */
 function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
-    const muted = !inMonth ? 'text-form-label/60' : 'text-body';
+    const muted = !inMonth ? 'text-form-label' : 'text-body';
     const frame = isToday && inMonth ? todayFrame : '';
 
     if (visualState.logged && inMonth) {
@@ -52,7 +52,7 @@ function dayButtonClasses(visualState, inMonth, isClickDisabled, isToday) {
     }
 
     if (isClickDisabled) {
-        return `${cellBase} ${cellFocus} ${frame} cursor-default bg-white text-form-label/70 hover:bg-white`.trim();
+        return `${cellBase} ${cellFocus} ${frame} cursor-default bg-white text-form-label hover:bg-white`.trim();
     }
 
     return `${cellBase} ${cellFocus} ${frame} bg-white hover:bg-surface-soft ${muted}`.trim();

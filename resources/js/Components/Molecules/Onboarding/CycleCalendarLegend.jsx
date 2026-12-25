@@ -27,7 +27,7 @@ function LegendItem({ swatchClassName = '', label, subtitle, style, swatch }) {
             <span className="min-w-0 leading-tight">
                 <span className="block font-montserrat text-[11px] font-semibold text-body">{label}</span>
                 {subtitle ? (
-                    <span className="block font-montserrat text-[10px] font-medium text-body/70">{subtitle}</span>
+                    <span className="block font-montserrat text-[10px] font-medium text-form-label">{subtitle}</span>
                 ) : null}
             </span>
         </div>

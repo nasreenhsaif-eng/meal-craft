@@ -15,7 +15,7 @@ export function OnboardingInlineDescription({ children, id, className = '' }) {
             id={id}
             className={[
                 'flex items-start gap-1.5 px-1 pt-2 pb-1',
-                'font-montserrat text-[13px] font-bold leading-snug text-brand-primary',
+                'font-montserrat text-[13px] font-bold leading-snug text-brand-primary-aa',
                 className,
             ].join(' ')}
         >

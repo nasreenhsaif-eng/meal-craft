@@ -11,7 +11,11 @@
   --color-brand-primary: var(--brand-primary-default);
   --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-primary-pressed: var(--brand-primary-pressed);
+  /* AA on white (5.86:1). Use for text/icons on white; fills may stay --color-brand-primary. */
+  --color-brand-primary-aa: var(--brand-primary-aa);
   --color-brand-secondary: var(--brand-secondary);
+  /* AA on white (4.68:1). Use for zinc / secondary text; fills may stay --color-brand-secondary. */
+  --color-brand-secondary-text: var(--brand-secondary-text);
   --color-brand-accent: var(--brand-accent);
   
   --color-status-error: var(--status-error);
@@ -52,12 +56,19 @@
   --text-copy: 16px;
   --text-caption: 12px;
 
-  --spacing-sm: var(--spacing-sm);
-  --spacing-md: var(--spacing-md);
-  --spacing-lg: var(--spacing-lg);
+  /* Design-system spacing. Named `--spacing-ds-*` so Tailwind `max-w-*` / `w-*` / `h-*`
+     keep the default container and spacing scales. Utilities: p-ds-sm, gap-ds-md, m-ds-lg. */
+  --spacing-ds-sm: var(--spacing-ds-sm);
+  --spacing-ds-md: var(--spacing-ds-md);
+  --spacing-ds-lg: var(--spacing-ds-lg);
 
   /* Product corner radius (cards, inputs, buttons) → rounded-card */
   --radius-card: 12px;
+
+  /* Elevation — same values as Tailwind shadow-sm / shadow-md / shadow-2xl */
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
 :root {
@@ -65,7 +76,11 @@
   --brand-primary-default: #6E8C47;
   --brand-primary-hover: #617B3E;
   --brand-primary-pressed: #5A6B44;
+  /* WCAG AA on white (5.86:1). Canonical for green text/icons on light surfaces. */
+  --brand-primary-aa: #556C37;
   --brand-secondary: #D8A933;
+  /* WCAG AA on white (4.68:1). Canonical for zinc / secondary text. */
+  --brand-secondary-text: #916F19;
   --brand-accent: #8F55A8;
   --status-error: #C44F5D;
   /* Legacy alias — Soft surface is Grey 96 */
@@ -100,12 +115,17 @@
   --text-caption-size: 12px;
 
   /* Spacing Values */
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
+  --spacing-ds-sm: 8px;
+  --spacing-ds-md: 16px;
+  --spacing-ds-lg: 24px;
 
   /* Radius */
   --radius-card: 12px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
 @layer base {
@@ -129,7 +149,7 @@
   .mc-auth-body { @apply min-h-screen bg-white antialiased; }
   /* `py-8` keeps everything visible on 13" laptops at 100% zoom; drop extra gutter below sm. */
   .mc-auth-outer { @apply flex min-h-screen items-center justify-center px-4 py-6 sm:px-6 sm:py-8; }
-  /* 28rem ≡ Tailwind max-w-md (theme --spacing-md is 16px, so max-w-md cannot be used). */
+  /* 28rem ≡ Tailwind max-w-md. */
   .mc-auth-card { @apply w-full max-w-[28rem]; }
   .mc-auth-slot-contents { display: contents; }
 

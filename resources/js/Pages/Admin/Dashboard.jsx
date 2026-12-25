@@ -233,7 +233,7 @@ export function AdminDashboardInner({
 
             <section className="flex w-full flex-col gap-4">
                 <div className="flex w-full flex-col gap-3 sm:flex-row">
-                    <MetricMini label="Submissions" value={formatCount(userSubmissionsCount)} valueClassName="text-[#D8A933]" />
+                    <MetricMini label="Submissions" value={formatCount(userSubmissionsCount)} valueClassName="text-brand-secondary-text" />
                     <MetricMini label="Customers" value={formatCount(customersCount)} />
                     <MetricMini label="Ingredients" value={formatCount(ingredientCount)} />
                     <MetricMini label="Meals" value={formatCount(mealCount)} />

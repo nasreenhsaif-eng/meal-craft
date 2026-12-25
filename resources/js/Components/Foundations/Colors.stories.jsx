@@ -42,15 +42,20 @@ export const Palette = {
         <div className={FRAME}>
             <h1 className="m-0 font-montserrat text-2xl font-bold tracking-tight text-brand-primary">Colors</h1>
             <p className="mt-2 max-w-2xl font-body text-sm text-body">
-                Tokens from <code className="font-medium">resources/css/app.css</code>. Nutrient badges reuse brand
+                Tokens from <code className="font-medium">resources/css/app.css</code>. Canonical product fills use{' '}
+                <code className="font-medium">brand-primary</code> (#6E8C47). Canonical text on white uses{' '}
+                <code className="font-medium">brand-primary-aa</code> (#556C37, 5.86:1) and{' '}
+                <code className="font-medium">brand-secondary-text</code> (#916F19, 4.68:1). Nutrient badges reuse brand
                 colors (B12 = Primary, Zinc = Secondary, Folate = Accent, Iron = Error).
             </p>
 
             <Section title="Brand">
-                <Swatch name="Primary" token="--brand-primary-default" hex="#6E8C47" />
+                <Swatch name="Primary" token="--brand-primary-default · fills" hex="#6E8C47" />
                 <Swatch name="Primary hover" token="--brand-primary-hover" hex="#617B3E" />
                 <Swatch name="Primary pressed" token="--brand-primary-pressed" hex="#5A6B44" />
-                <Swatch name="Secondary" token="--brand-secondary" hex="#D8A933" />
+                <Swatch name="Primary AA text" token="--brand-primary-aa · text/icons on white" hex="#556C37" />
+                <Swatch name="Secondary" token="--brand-secondary · fills" hex="#D8A933" />
+                <Swatch name="Secondary AA text" token="--brand-secondary-text · zinc/secondary text" hex="#916F19" />
                 <Swatch name="Accent" token="--brand-accent" hex="#8F55A8" />
                 <Swatch name="Magnesium" token="--tags-magnesium" hex="#2F4C9B" />
             </Section>

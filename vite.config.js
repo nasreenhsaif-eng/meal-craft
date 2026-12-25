@@ -9,6 +9,13 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+// Vitest (especially Storybook browser tests) extends this config and starts its own
+// Vite server. laravel-vite-plugin would then overwrite and later delete public/hot,
+// so Laravel would load Inertia from the Vitest graph and /app would stay blank.
+const laravelHotFile = process.env.VITEST
+  ? path.join(dirname, 'node_modules/.cache/vitest-laravel.hot')
+  : undefined;
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [laravel({
@@ -26,7 +33,8 @@ export default defineConfig({
       'resources/js/auth-sign-out.jsx',
       'resources/js/consultation-crafted-for-you.jsx',
     ],
-    refresh: true
+    refresh: true,
+    ...(laravelHotFile ? { hotFile: laravelHotFile } : {}),
   }), react(), tailwindcss()],
   resolve: {
     alias: {

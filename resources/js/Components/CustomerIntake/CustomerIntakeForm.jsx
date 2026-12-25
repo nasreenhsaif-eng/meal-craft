@@ -113,9 +113,10 @@ function TextAreaField({ label, value, onChange, error, rows = 4 }) {
                     'w-full rounded-[12px] border bg-white px-5 py-3 font-body text-[16px] tracking-tight text-body',
                     'shadow-sm outline-none transition-[border-color,box-shadow] duration-200',
                     'placeholder:text-body/50',
+                    'focus:outline-none focus-visible:outline-none focus:ring-2 focus-visible:ring-2 focus:ring-offset-2 focus-visible:ring-offset-2',
                     error
-                        ? 'border-status-error focus:border-status-error'
-                        : 'border-border-light focus:border-[#6E8C47]',
+                        ? 'border-status-error focus:border-status-error focus:ring-status-error focus-visible:ring-status-error'
+                        : 'border-border-light focus:border-brand-primary-aa focus:ring-brand-primary-aa focus-visible:ring-brand-primary-aa',
                 ].join(' ')}
             />
             {error ? (

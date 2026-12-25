@@ -276,9 +276,9 @@ export function PeriodTrackerInner({
                 <section key={phase.id} className="rounded-[12px] border border-border-light bg-white p-4">
                     <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: phase.color }} />
-                        <h3 className="font-montserrat text-sm font-semibold text-heading">
+                        <h2 className="font-montserrat text-sm font-semibold text-heading">
                             {phase.phaseName} · {phase.subLabel}
-                        </h3>
+                        </h2>
                     </div>
                     <p className="mt-2 font-body text-sm leading-relaxed text-body">
                         <span className="font-semibold">Focus: </span>
@@ -413,6 +413,9 @@ export function PeriodTrackerInner({
             }
         >
             <div className="flex w-full min-w-0 flex-col gap-4">
+                <h1 className="font-montserrat text-xl font-bold tracking-tight text-heading">
+                    Period Tracker
+                </h1>
                 <PeriodTrackerTabBar
                     activeTab={activeTab}
                     onSelectTab={(tabId) => setActiveTab(/** @type {PeriodTrackerTabId} */ (tabId))}

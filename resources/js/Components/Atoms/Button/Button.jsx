@@ -2,7 +2,7 @@
  * Smart Kitchen action button — single design-system atom.
  *
  * Variants:
- * - primary: solid brand primary (Landing Get Started, auth, onboarding Continue, saves)
+ * - primary: solid brand-primary-aa fill with white label (WCAG AA 5.86:1)
  * - reversed: inverse of primary — white fill, brand border, pressed-green text (AA on white)
  * - secondary: brand-primary wash (`/10` → hover `/20` → active `/30`) — same family as onboarding option buttons
  * - outline: same as ghost (transparent green text) — prefer ghost
@@ -34,7 +34,7 @@ export default function Button({
     const base =
         'inline-flex items-center justify-center rounded-[12px] font-montserrat font-bold uppercase tracking-wider ' +
         'transition-all duration-200 ease-in-out ' +
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
     const sizes = {
         md: 'h-[50px] min-h-[50px] px-6 text-[16px] leading-none',
@@ -52,9 +52,9 @@ export default function Button({
 
     const variants = {
         primary: [
-            'border border-transparent bg-brand-primary text-white shadow-sm',
-            'hover:bg-brand-primary-hover hover:shadow-md hover:scale-[1.02]',
-            'active:bg-brand-primary-pressed active:shadow-inner active:scale-[0.98]',
+            'border border-transparent bg-brand-primary-aa text-white shadow-sm',
+            'hover:bg-[color-mix(in_srgb,var(--color-brand-primary-aa)_88%,black)] hover:shadow-md hover:scale-[1.02]',
+            'active:bg-[color-mix(in_srgb,var(--color-brand-primary-aa)_78%,black)] active:shadow-inner active:scale-[0.98]',
         ].join(' '),
         reversed: [
             'border border-brand-primary bg-white text-brand-primary-pressed shadow-sm',

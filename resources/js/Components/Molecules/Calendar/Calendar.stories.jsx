@@ -61,7 +61,7 @@ export const SingleSelection = {
                 <div className="space-y-3 font-sans">
                     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-medium leading-snug text-body">
                         <span className="shrink-0">Selected date</span>
-                        <span className="whitespace-nowrap font-semibold text-[#6E8C47]" aria-live="polite">
+                        <span className="whitespace-nowrap font-semibold text-brand-primary-aa" aria-live="polite">
                             {formatLongDate(v)}
                         </span>
                     </p>
@@ -88,7 +88,7 @@ export const RangeSelection = {
                 <div className="space-y-3 font-sans">
                     <p className="text-sm font-medium leading-snug text-body">
                         <span className="mr-2 shrink-0 font-medium">Range</span>
-                        <span className="inline whitespace-nowrap font-semibold text-[#6E8C47]">
+                        <span className="inline whitespace-nowrap font-semibold text-brand-primary-aa">
                             {formatLongDate(r.start)} → {r.end ? formatLongDate(r.end) : '…'}
                         </span>
                     </p>

@@ -134,26 +134,28 @@ export default function MultiPillDropdown({
             </label>
 
             <div className="relative">
-                <button
-                    id={id}
+                <div
                     ref={triggerRef}
-                    type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded={open}
-                    aria-controls={open ? menuId : undefined}
-                    aria-multiselectable="true"
-                    aria-label={hideLabel ? `${label}: open multi-select` : 'Open multi-select'}
-                    onClick={() => setOpen((o) => !o)}
-                    className="relative box-border flex min-h-[49px] w-full min-w-0 max-w-full appearance-none items-center justify-between gap-3 rounded-[12px] border border-border-light bg-[#FFFFFF] px-3 py-2 text-left font-montserrat text-[16px] font-medium tracking-tight text-body shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-200 hover:bg-surface-soft focus-visible:border-[#5A6B44] focus-visible:ring-2 focus-visible:ring-[#5A6B44] focus-visible:ring-offset-2 sm:px-[14px]"
+                    className="relative box-border flex min-h-[49px] w-full min-w-0 max-w-full items-center justify-between gap-3 rounded-[12px] border border-border-light bg-[#FFFFFF] px-3 py-2 text-left font-montserrat text-[16px] font-medium tracking-tight text-body shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-200 hover:bg-surface-soft focus-within:border-[#5A6B44] focus-within:ring-2 focus-within:ring-[#5A6B44] focus-within:ring-offset-2 sm:px-[14px]"
                 >
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                    <button
+                        id={id}
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded={open}
+                        aria-controls={open ? menuId : undefined}
+                        aria-label={hideLabel ? `${label}: open multi-select` : 'Open multi-select'}
+                        onClick={() => setOpen((o) => !o)}
+                        className="absolute inset-0 z-0 rounded-[12px] bg-transparent"
+                    />
+                    <div className="relative z-10 flex min-w-0 flex-1 flex-wrap items-center gap-2 pointer-events-none">
                         {orderedSelection.length === 0 ? (
                             <span className="truncate text-[#9CA3AF]">{placeholder}</span>
                         ) : (
                             orderedSelection.map((v) => (
                                 <span
                                     key={v}
-                                    className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#D1DCC4] bg-[#F0F4E8] px-2.5 py-1 text-xs font-bold text-[#374151]"
+                                    className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-[#D1DCC4] bg-[#F0F4E8] px-2.5 py-1 text-xs font-bold text-[#374151]"
                                 >
                                     <span className="truncate">{labelByValue.get(v) ?? v}</span>
                                     <button
@@ -169,12 +171,12 @@ export default function MultiPillDropdown({
                         )}
                     </div>
                     <div
-                        className="flex h-5 w-5 shrink-0 items-center justify-center bg-[#FFFFFF] text-[#5A6B44]"
+                        className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center bg-[#FFFFFF] text-[#5A6B44] pointer-events-none"
                         aria-hidden="true"
                     >
                         <IconChevronDown className="h-4 w-4 text-[#5A6B44]" />
                     </div>
-                </button>
+                </div>
             </div>
 
             {open && menuRect

@@ -2,7 +2,7 @@ import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import CustomerOnboardingPhoneFrame from '../../Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx';
 
-/** Form column — parent auth shell is already `max-w-[28rem]` (theme-safe max-w-md). */
+/** Form column — parent auth shell is already `max-w-[28rem]` (Tailwind `max-w-md`). */
 const contentWidthClass = 'mx-auto w-full max-w-full px-1 text-center';
 
 /**

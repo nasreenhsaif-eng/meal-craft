@@ -2,8 +2,7 @@
  * Shared customer / auth shell — no phone bezel, border, or drop shadow.
  *
  * `app` — customer app, shop, recipes, consultation, checkout: `max-w-5xl`.
- * `auth` — login, join, OTP, onboarding: readable form column (`max-w-[28rem]` ≡ Tailwind `max-w-md`;
- *          this theme sets `--spacing-md` to 16px so `max-w-md` cannot be used).
+ * `auth` — login, join, OTP, onboarding: readable form column (`max-w-[28rem]` ≡ Tailwind `max-w-md`).
  *
  * @param {{
  *   children: import('react').ReactNode;

@@ -5,12 +5,12 @@ export function SafetyAlert({ label, variant = 'allergy', className = '' }) {
     const isDislike = variant === 'dislike';
     const isG6pd = !isDislike && (variant === 'g6pd' || String(label).toUpperCase().includes('G6PD'));
     const tone = isDislike
-        ? 'bg-[#727A87] shadow-sm'
+        ? 'bg-form-label shadow-sm'
         : isG6pd
           ? 'bg-[#D12A1C] shadow-sm ring-2 ring-black/25'
           : 'bg-[#D12A1C] shadow-sm';
     const printTone = isDislike
-        ? 'print:bg-[#727A87] print:text-white print:font-bold'
+        ? 'print:bg-form-label print:text-white print:font-bold'
         : 'print:bg-[#D12A1C] print:text-white print:font-extrabold';
 
     return (

@@ -57,12 +57,12 @@ export default function DairyFreeFilterNotice({ onDismiss }) {
                 className="relative z-10 flex max-h-full w-full max-w-[min(100%,24rem)] shrink-0 flex-col overflow-hidden rounded-[16px] border border-amber-200 bg-amber-50 shadow-xl"
             >
                 <div className="overflow-y-auto overscroll-contain px-4 py-5 sm:px-5">
-                    <h3
+                    <h2
                         id="dairy-free-filter-notice-title"
                         className="font-montserrat text-sm font-bold text-heading sm:text-base"
                     >
                         A Note on Going Dairy-Free
-                    </h3>
+                    </h2>
                     <div className="mt-2 space-y-2 font-body text-sm leading-relaxed text-[#374151]">
                         <p>
                             Unless you have a medical condition like lactose intolerance or an allergy, we do

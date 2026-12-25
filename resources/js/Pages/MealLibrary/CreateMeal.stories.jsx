@@ -153,12 +153,13 @@ export const CreateMealForm = {
             setTimeout(r, 350);
         });
 
-        const calInput = canvasElement.querySelector('#create-meal-calories');
-        if (!(calInput instanceof HTMLInputElement)) {
-            throw new Error('Expected #create-meal-calories');
-        }
-        if (calInput.value !== '101') {
-            throw new Error(`Expected auto calories 101 for 100g Wild Rice Blend, got ${calInput.value}`);
+        const caloriesRow = [...canvasElement.querySelectorAll('tr')].find((row) =>
+            /total calories/i.test(row.textContent ?? ''),
+        );
+        if (!caloriesRow || !/101/.test(caloriesRow.textContent ?? '')) {
+            throw new Error(
+                `Expected system calories 101 for 100g Wild Rice Blend, got ${caloriesRow?.textContent ?? 'missing nutrition row'}`,
+            );
         }
 
         const saveBtn = [...canvasElement.querySelectorAll('button')].find((b) => /^save meal$/i.test((b.textContent ?? '').trim()));
@@ -166,7 +167,7 @@ export const CreateMealForm = {
             throw new Error('Save meal button not found');
         }
         if (saveBtn.disabled) {
-            throw new Error('Save meal should be enabled when name and calories are set');
+            throw new Error('Save meal should be enabled when name and ingredient-backed nutrition are set');
         }
         saveBtn.click();
         await new Promise((r) => {

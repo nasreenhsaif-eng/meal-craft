@@ -6,7 +6,7 @@ import TextLink from '../../Components/Atoms/TextLink.jsx';
 import SquareCheckbox from '../../Components/Atoms/Icons/SquareCheckbox.jsx';
 import CustomerOnboardingPhoneFrame from '../../Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx';
 
-/** Form column — parent auth shell is already `max-w-[28rem]` (theme-safe max-w-md). */
+/** Form column — parent auth shell is already `max-w-[28rem]` (Tailwind `max-w-md`). */
 const contentWidthLayout = 'mx-auto w-full max-w-full';
 
 const contentWidthClass = `${contentWidthLayout} text-center`;

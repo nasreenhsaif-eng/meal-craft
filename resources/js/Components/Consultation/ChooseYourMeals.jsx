@@ -22,6 +22,9 @@ import {
 } from '../../consultation/craftCalorieTargets.js';
 import { sumConsultationMealCardMacros } from '../../consultation/balanceMainMealProtein.ts';
 import { isBalancedAntiInflammatoryProtocol } from '../Molecules/Onboarding/dietProtocolUtils.js';
+import Card from '../Atoms/Card/Card.jsx';
+import Skeleton from '../Atoms/Skeleton/Skeleton.jsx';
+import { MEAL_CARD_WIDTH_CLASS } from './consultationNanoCardWidth.js';
 
 export {
     FIXED_CHOICE_CATEGORY_KEYS,
@@ -853,7 +856,7 @@ function PlanMacroValueCells({
                         <p
                             className={[
                                 'whitespace-nowrap text-sm font-bold tabular-nums leading-tight sm:text-[15px] sm:leading-none',
-                                muted ? 'font-semibold text-[#9CA3AF]' : '',
+                                muted ? 'font-semibold text-form-label' : '',
                                 highlighted ? 'text-amber-800' : '',
                             ]
                                 .join(' ')
@@ -866,7 +869,7 @@ function PlanMacroValueCells({
                             <p
                                 className={[
                                     'mt-0.5 whitespace-nowrap font-montserrat text-[10px] font-semibold tabular-nums leading-none tracking-tight',
-                                    muted ? 'text-[#C4C9D1]' : 'text-[#9CA3AF]',
+                                    muted ? 'text-form-label' : 'text-form-label',
                                 ]
                                     .join(' ')
                                     .trim()}
@@ -940,7 +943,7 @@ export function PlanMacroColumnHeaderRow() {
  */
 function ConsultationDayMacroFooterGrid({ totals, highlightKeys = [] }) {
     return (
-        <div role="table" aria-label="Selected day macros">
+        <div role="group" aria-label="Selected day macros">
             <PlanMacroColumnHeaderRow />
             <PlanMacroSummaryRow macros={totals} ariaLabel="Selected macros" highlightKeys={highlightKeys} />
         </div>
@@ -984,7 +987,7 @@ export function PlanDayMacroBreakdown({ categories, categoryTargets = null, dayL
                     <div
                         key={row.key}
                         className="rounded-[10px] bg-surface-soft px-3 py-2.5"
-                        role="rowgroup"
+                        role="group"
                         aria-label={`${row.label} macros`}
                     >
                         <p className="mb-2 font-montserrat text-[10px] font-bold leading-tight text-heading">
@@ -1011,11 +1014,10 @@ export function PlanDayMacroBreakdown({ categories, categoryTargets = null, dayL
             </p>
             <PlanMacroTableHeader />
             {rows.map((row) => (
-                <div key={row.key} className="contents" role="rowgroup" aria-label={`${row.label} macros`}>
-                    <div className="contents" role="row">
+                <div key={row.key} className="contents" role="group" aria-label={`${row.label} macros`}>
+                    <div className="contents">
                         <p
                             className="min-w-0 break-words rounded-l-[10px] bg-surface-soft py-2.5 pl-2 font-montserrat text-[10px] font-bold leading-tight text-heading sm:pl-3 sm:text-xs"
-                            role="rowheader"
                         >
                             {row.label}
                         </p>
@@ -1026,8 +1028,8 @@ export function PlanDayMacroBreakdown({ categories, categoryTargets = null, dayL
                         />
                     </div>
                     {categoryTargets?.[row.key] ? (
-                        <div className="contents" role="row">
-                            <p className="py-1 pl-2 font-montserrat text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF] sm:pl-3">
+                        <div className="contents">
+                            <p className="py-1 pl-2 font-montserrat text-[10px] font-semibold uppercase tracking-[0.08em] text-form-label sm:pl-3">
                                 Target
                             </p>
                             <PlanMacroValueCells
@@ -1114,7 +1116,7 @@ export function PlanMacroSummaryPanel({
             ) : null}
 
             {/* Day totals: full-width 4-col grid (no empty label column after removing the title). */}
-            <div role="table" aria-label={`${dayLabel} macro summary`}>
+            <div role="group" aria-label={`${dayLabel} macro summary`}>
                 <div className="grid w-full min-w-0 grid-cols-4 items-start gap-x-2 gap-y-2 sm:gap-x-3">
                     {PLAN_MACRO_CELL_META.map((cell) => (
                         <p
@@ -1149,7 +1151,7 @@ export function PlanMacroSummaryPanel({
 
                     <div
                         className={`mt-4 hidden border-t border-gray-100 pt-3 sm:grid ${PLAN_MACRO_TABLE_GRID}`}
-                        role="table"
+                        role="group"
                         aria-label={`${dayLabel} macro breakdown`}
                     >
                         <PlanDayMacroBreakdown
@@ -1334,6 +1336,7 @@ function useMinWidth(minWidthPx) {
  *
  * @param {object} props
  * @param {string} props.title
+ * @param {'h2' | 'h3'} [props.titleAs] Semantic heading level for the slot title.
  * @param {ConsultationMeal[]} props.cards
  * @param {string[]} props.selectedIds
  * @param {number} props.maxSelected
@@ -1353,6 +1356,7 @@ function useMinWidth(minWidthPx) {
  */
 export function MealSlotCarousel({
     title,
+    titleAs = 'h2',
     cards,
     selectedIds,
     maxSelected,
@@ -1436,9 +1440,15 @@ export function MealSlotCarousel({
             {!deckOnly || showSelectionSubheader ? (
                 <div className="mx-auto min-w-0 max-w-full px-4 text-center md:px-0">
                     {!deckOnly && title ? (
-                        <p className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
-                            {title}
-                        </p>
+                        titleAs === 'h3' ? (
+                            <h3 className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
+                                {title}
+                            </h3>
+                        ) : (
+                            <h2 className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
+                                {title}
+                            </h2>
+                        )
                     ) : null}
                     {!readOnly || showSelectedState ? (
                         <p
@@ -1463,21 +1473,23 @@ export function MealSlotCarousel({
             >
                 {cards.length === 0 ? (
                     isLoading ? (
-                        <div
-                            className="mx-auto w-full max-w-[320px] animate-pulse rounded-[16px] border border-gray-200 bg-white p-4 shadow-sm"
+                        <Card
+                            padding="md"
+                            className={`mx-auto ${MEAL_CARD_WIDTH_CLASS}`}
+                            role="status"
                             aria-busy="true"
                             aria-label="Loading meal"
                         >
-                            <div className="aspect-[4/3] w-full rounded-[12px] bg-gray-200" />
-                            <div className="mt-4 h-4 w-3/4 rounded bg-gray-200" />
+                            <Skeleton className="aspect-[4/3] w-full" />
+                            <Skeleton className="mt-4 h-4 w-3/4" />
                             <div className="mt-3 flex gap-2">
-                                <div className="h-8 flex-1 rounded bg-gray-100" />
-                                <div className="h-8 flex-1 rounded bg-gray-100" />
-                                <div className="h-8 flex-1 rounded bg-gray-100" />
-                                <div className="h-8 flex-1 rounded bg-gray-100" />
+                                <Skeleton className="h-8 flex-1" />
+                                <Skeleton className="h-8 flex-1" />
+                                <Skeleton className="h-8 flex-1" />
+                                <Skeleton className="h-8 flex-1" />
                             </div>
-                            <div className="mt-4 h-10 w-full rounded-full bg-gray-200" />
-                        </div>
+                            <Skeleton rounded="full" className="mt-4 h-10 w-full" />
+                        </Card>
                     ) : (
                         <p className="font-body text-sm text-[#666666]">
                             {readOnly ? 'No meal assigned for this slot yet.' : 'No options match this slot yet.'}
@@ -1691,9 +1703,9 @@ export function FixedChoicePicker({
     return (
         <div className="relative isolate w-full overflow-x-clip overflow-y-visible py-0.5">
             <div className="mx-auto min-w-0 max-w-full px-4 text-center md:px-0">
-                <p className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
+                <h2 className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
                     Pick 1–2 of 3 sides
-                </p>
+                </h2>
                 <p className="mt-0.5 font-body text-xs leading-snug text-body sm:text-sm">
                     {pickEnabled
                         ? `Side salad, soup, or dessert • ${fixedChoiceCount}/${FIXED_CHOICE_MAX_COUNT} selected (min ${FIXED_CHOICE_MIN_COUNT})`
@@ -1730,6 +1742,7 @@ export function FixedChoicePicker({
                             sectionKey={def.selectionKey}
                             sectionStackOrder={idx}
                             title={def.header}
+                            titleAs="h3"
                             showSelectionSubheader
                             deckScopeKey={`${prefix}${def.deckSuffix}`}
                             cards={cards}
@@ -2167,9 +2180,9 @@ export default function ChooseYourMeals({
         (categoryPickEnabled || categoriesReadOnly) ? (
             <div className="flex flex-col gap-3">
                 <div className="px-4 text-center md:px-0">
-                    <p className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
+                    <h2 className="font-montserrat text-[15px] font-bold leading-snug tracking-tight text-heading sm:text-base">
                         Pick 1–2 of 3 sides
-                    </p>
+                    </h2>
                     <p className="mt-0.5 font-body text-xs leading-snug text-body sm:text-sm">
                         {`Side salad, soup, or dessert • ${countFixedChoiceSelections(categorySelections)}/${FIXED_CHOICE_MAX_COUNT} selected (min ${FIXED_CHOICE_MIN_COUNT})`}
                     </p>
@@ -2187,6 +2200,7 @@ export default function ChooseYourMeals({
                             sectionKey={def.selectionKey}
                             sectionStackOrder={FULL_CRAFT_CATEGORY_SECTIONS.length + idx}
                             title={def.header}
+                            titleAs="h3"
                             deckScopeKey={`${prefix}${def.deckSuffix}`}
                             cards={cards}
                             selectedIds={selectedIds}
@@ -2322,8 +2336,14 @@ export default function ChooseYourMeals({
         layout === 'categories' ? (
             useProtocolSelectedLayout ? (
                 <div className="flex flex-col gap-3" role="list" aria-label="Meal sections">
-                    {categorySections}
-                    {protocolFixedChoiceBlock}
+                    {categorySections?.map((section) => (
+                        <div key={section.key} role="listitem">
+                            {section}
+                        </div>
+                    ))}
+                    {protocolFixedChoiceBlock ? (
+                        <div role="listitem">{protocolFixedChoiceBlock}</div>
+                    ) : null}
                 </div>
             ) : (
                 <div className="flex flex-col gap-1.5 md:gap-2">

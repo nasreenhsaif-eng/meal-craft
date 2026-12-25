@@ -20,7 +20,7 @@ export default meta;
 export const SmartAnimated = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-3">
-            <p className="max-w-xl text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            <p className="max-w-xl text-xs font-semibold uppercase tracking-wide text-form-label">
                 smart-animated · Baloo wordmark + SMART KITCHEN (larger, all caps, 60% green on light canvas)
             </p>
             <MealCraftLogo variant="smart-animated" width={219} />
@@ -37,13 +37,13 @@ export const BothOrientations = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Horizontal · 217×68 (sprite)
                 </p>
                 <MealCraftLogo variant="smart" width={217} />
             </div>
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Vertical · 280×220 (sprite)
                 </p>
                 <MealCraftLogo variant="vertical-smart" width={280} className="h-auto max-w-full" />

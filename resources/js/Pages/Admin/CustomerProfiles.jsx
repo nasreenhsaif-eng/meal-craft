@@ -414,22 +414,26 @@ function CustomerProfilesView({ customers = [], canEdit = false, options = {} })
                 })}
             </nav>
 
-            <div className="overflow-auto rounded-[12px] border border-gray-200 bg-white shadow-sm">
+            <div
+                className="overflow-auto rounded-[12px] border border-gray-200 bg-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa focus-visible:ring-offset-2"
+                tabIndex={0}
+            >
                 <table className="min-w-full border-separate border-spacing-0 text-sm">
                     <thead>
                         <tr className="bg-surface-soft">
-                            <th className="sticky left-0 z-20 min-w-[160px] border-b border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body">
+                            <th scope="col" className="sticky left-0 z-20 min-w-[160px] border-b border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body">
                                 Name
                             </th>
-                            <th className="sticky left-[160px] z-20 min-w-[120px] border-b border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body">
+                            <th scope="col" className="sticky left-[160px] z-20 min-w-[120px] border-b border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body">
                                 Unique ID
                             </th>
-                            <th className="sticky left-[280px] z-20 min-w-[100px] border-b border-r border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                            <th scope="col" className="sticky left-[280px] z-20 min-w-[100px] border-b border-r border-gray-200 bg-surface-soft px-4 py-3 text-left font-semibold text-body shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
                                 Status
                             </th>
                             {groupColumns.map((column) => (
                                 <th
                                     key={column.key}
+                                    scope="col"
                                     className="whitespace-nowrap border-b border-gray-200 px-4 py-3 text-left font-semibold text-body"
                                 >
                                     {column.label}

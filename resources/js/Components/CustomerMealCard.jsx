@@ -5,6 +5,10 @@ import RoundIconButton from './Atoms/Icons/RoundIconButton.jsx';
 import { IconEdit } from './Atoms/SvgIcons.jsx';
 import MealCraftLogo from './Atoms/Logo/MealCraftLogo.jsx';
 import SelectionCheckBadge from './Atoms/Icons/SelectionCheckBadge.jsx';
+import {
+    MEAL_CARD_DECK_SHELL_CLASS,
+    MEAL_CARD_WIDTH_ONLY_CLASS,
+} from './Consultation/consultationNanoCardWidth.js';
 
 /**
  * @param {{ className?: string; filled?: boolean }} props
@@ -102,8 +106,8 @@ function MacroGridSection({ macros, variant, macroAbbreviated = false }) {
 
 /**
  * **Consultation / `MealCard/StackedDeckCarousel.jsx` deck card** — use `deck` (+ optional `ribbon`, `deckStackRole`).
- * Flat / protocol deck shells use fixed `240px` everywhere.
- * Standalone “nano” preview uses `deck={false}` (fixed 240×320).
+ * Flat / protocol deck shells use fixed `336px` everywhere.
+ * Standalone “nano” preview uses `deck={false}` (fixed 336×396).
  *
  * Nano mobile-first client card (square photo).
  *
@@ -121,7 +125,7 @@ function MacroGridSection({ macros, variant, macroAbbreviated = false }) {
  * @param {boolean} [props.deck] Smaller sequential layout for stacked deck carousels.
  * @param {'front'|'back'|undefined} [props.deckStackRole] Depth cue for carousel: front gets a subtle left-facing stack shadow.
  * @param {'eager'|'lazy'} [props.imageLoading] Hero/front slides should use eager; stack backs use lazy.
- * @param {boolean} [props.ribbon] Options-modal / ribbon carousel (same fixed 240px shell).
+ * @param {boolean} [props.ribbon] Options-modal / ribbon carousel (same fixed 336px shell).
  * @param {boolean} [props.alignActionsBottom] Align craft buttons on the same baseline in multi-card rows.
  * @param {boolean} [props.macroAbbreviated] Narrow / two-up deck: CAL · P · C · F labels.
  * @param {string} [props.className] Extra classes on the outer article.
@@ -200,10 +204,10 @@ export default function CustomerMealCard({
      * Fixed 336px everywhere (selected slots, sides, options modal).
      */
     const shell = deck
-        ? 'mx-auto w-[336px] max-w-[336px] shrink-0 rounded-[12px] flex flex-col bg-[#FFFFFF]'
-        : 'w-[336px] h-[396px] rounded-[12px]';
+        ? MEAL_CARD_DECK_SHELL_CLASS
+        : `${MEAL_CARD_WIDTH_ONLY_CLASS} h-[396px] rounded-card`;
     /** Inner face radius — uniform; no gradient padding inset. */
-    const innerR = deck ? 'rounded-[12px]' : 'rounded-[10px]';
+    const innerR = deck ? 'rounded-card' : 'rounded-[10px]';
     const photoR = deck ? '' : 'rounded-t-[10px]';
     const titleClass = deck ? 'min-h-0 text-[17px] leading-snug' : 'min-h-[32px] text-[14px]';
     const bodyPad = deck ? '' : 'gap-0.5 px-2 pb-10 pt-2';

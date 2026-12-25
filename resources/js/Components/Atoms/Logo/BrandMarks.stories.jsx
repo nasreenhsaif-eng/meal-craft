@@ -35,7 +35,7 @@ export const Seals = {
                         key={variant}
                         className="flex w-full min-w-0 flex-col items-start gap-2 overflow-visible"
                     >
-                        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                             Seal · {label} ({width}px)
                         </p>
                         <div
@@ -72,7 +72,7 @@ export const LeafVariants = {
             {leafColors.map((token) => (
                 <div key={token} className="flex flex-col items-center gap-2">
                     <MealCraftLogo variant="leaf" color={token} width={33} />
-                    <span className="text-xs uppercase tracking-wide text-neutral-500">{token}</span>
+                    <span className="text-xs uppercase tracking-wide text-form-label">{token}</span>
                 </div>
             ))}
         </div>
@@ -117,7 +117,7 @@ export const Favicon = {
                 <div className="flex flex-wrap items-end gap-10">
                     {faviconAssets.map(({ src, label, caption, size }) => (
                         <div key={src} className="flex flex-col items-start gap-2">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                                 {label}
                             </p>
                             <div
@@ -136,7 +136,7 @@ export const Favicon = {
                                     style={{ width: size, height: size, imageRendering: 'auto' }}
                                 />
                             </div>
-                            <span className="text-xs text-neutral-500">{caption}</span>
+                            <span className="text-xs text-form-label">{caption}</span>
                         </div>
                     ))}
                 </div>

@@ -18,7 +18,7 @@ export default meta;
 export const MarketingAnimated = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">marketing-animated · full tagline (opacity 0.6)</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-form-label">marketing-animated · full tagline (opacity 0.6)</p>
             <MealCraftLogo variant="marketing-animated" width={320} />
         </div>
     ),
@@ -29,13 +29,13 @@ export const BothOrientations = {
     render: () => (
         <div className="flex max-w-6xl flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Horizontal · 387×130
                 </p>
                 <MealCraftLogo variant="marketing" width={320} />
             </div>
             <div className="flex min-w-0 flex-col gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <p className="text-xs font-semibold uppercase tracking-wide text-form-label">
                     Vertical · 400×380
                 </p>
                 <MealCraftLogo variant="vertical-marketing" width={400} className="h-auto max-w-full" />

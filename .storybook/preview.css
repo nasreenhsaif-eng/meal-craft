@@ -4,6 +4,7 @@
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap');
 
 /* Outer iframe gutter — this padding was visually “pinching” full-width backgrounds */
 .sb-wrapper {
@@ -44,12 +45,16 @@ body {
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 #storybook-root {
     width: 100% !important;
     max-width: none !important;
     min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 /* React mount — prevent stray margins from clipping full-bleed backgrounds */

@@ -131,7 +131,7 @@ export default function ShopIndex({
 
             <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-10">
                 <aside className="hidden w-60 shrink-0 md:block">
-                    <p className="text-xs tracking-widest uppercase text-neutral-400">Featured</p>
+                    <p className="text-xs tracking-widest uppercase text-form-label">Featured</p>
                     <nav id="shop-categories" className="mt-4 flex scroll-mt-28 flex-col gap-3" aria-label="Shop categories">
                         {categories.map((category) => (
                             <Link
@@ -185,7 +185,7 @@ export default function ShopIndex({
                             className="mb-8 grid gap-6 bg-[#6E8C47]/10 rounded-2xl p-8 md:grid-cols-[minmax(0,1.4fr)_auto] md:items-center"
                         >
                             <div className="min-w-0">
-                                <p className="text-xs tracking-widest uppercase text-neutral-400">
+                                <p className="text-xs tracking-widest uppercase text-form-label">
                                     {editorial.eyebrow ?? 'Editorial guide'}
                                 </p>
                                 <h2
@@ -211,7 +211,7 @@ export default function ShopIndex({
                                     <a
                                         href={editorial.secondary_href || '#shop-categories'}
                                         onClick={exploreCategories}
-                                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#688744] bg-white px-5 py-2 text-center font-montserrat text-sm font-semibold text-[#688744] hover:bg-[#688744]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#688744] focus-visible:ring-offset-2"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-full border border-brand-primary-aa bg-white px-5 py-2 text-center font-montserrat text-sm font-semibold text-brand-primary-aa hover:bg-brand-primary-aa/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa focus-visible:ring-offset-2"
                                     >
                                         {editorial.secondary_cta_label}
                                     </a>

@@ -240,7 +240,14 @@ export const DayTabs = {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Days</p>
                 <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Days">
                     {['Day 1', 'Day 2', 'Day 3'].map((label, index) => (
-                        <Button key={label} label={label} variant={index === 0 ? 'primary' : 'tab'} size="sm" />
+                        <Button
+                            key={label}
+                            label={label}
+                            variant={index === 0 ? 'primary' : 'tab'}
+                            size="sm"
+                            role="tab"
+                            aria-selected={index === 0}
+                        />
                     ))}
                 </div>
             </div>
@@ -248,7 +255,14 @@ export const DayTabs = {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Browse / calorie</p>
                 <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Browse">
                     {['All', 'Breakfast', 'Mains', '500', '600'].map((label, index) => (
-                        <Button key={label} label={label} variant={index === 1 ? 'primary' : 'tab'} size="sm" />
+                        <Button
+                            key={label}
+                            label={label}
+                            variant={index === 1 ? 'primary' : 'tab'}
+                            size="sm"
+                            role="tab"
+                            aria-selected={index === 1}
+                        />
                     ))}
                 </div>
             </div>
@@ -256,7 +270,14 @@ export const DayTabs = {
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Customer summary</p>
                 <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Day summary">
                     {['Meals', 'Macros', 'Micros', 'Allergies'].map((label, index) => (
-                        <Button key={label} label={label} variant={index === 0 ? 'primary' : 'tab'} size="sm" />
+                        <Button
+                            key={label}
+                            label={label}
+                            variant={index === 0 ? 'primary' : 'tab'}
+                            size="sm"
+                            role="tab"
+                            aria-selected={index === 0}
+                        />
                     ))}
                 </div>
             </div>

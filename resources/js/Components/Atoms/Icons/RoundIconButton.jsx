@@ -1,15 +1,15 @@
 const BASE =
-    'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ' +
+    'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card ' +
     'border border-border-light bg-white shadow-sm ' +
     'text-heading transition-colors ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#556C37] focus-visible:ring-offset-2';
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa focus-visible:ring-offset-2';
 
 const INTENT = {
     default: {
-        hoverText: 'hover:text-[#556C37]',
+        hoverText: 'hover:text-brand-primary-aa',
     },
     danger: {
-        hoverText: 'hover:text-[#D12A1C]',
+        hoverText: 'hover:text-status-error',
     },
 };
 

@@ -92,7 +92,7 @@ export default function UserSubmissions({
                     <p className="text-xs font-bold uppercase tracking-wide text-body">FILTER BY DATE</p>
                     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-medium leading-snug text-body">
                         <span className="shrink-0">Selected</span>
-                        <span className="whitespace-nowrap font-semibold text-[#6E8C47]" aria-live="polite">
+                        <span className="whitespace-nowrap font-semibold text-brand-primary-aa" aria-live="polite">
                             {formatLongDate(selectedDate)}
                         </span>
                     </p>

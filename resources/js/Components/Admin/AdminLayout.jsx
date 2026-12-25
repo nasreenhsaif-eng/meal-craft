@@ -138,6 +138,7 @@ export function AdminLayout({
                 animate={{ x: sidebarX }}
                 transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                 className="fixed bottom-0 left-0 top-0 z-[55] w-[280px] border-r border-gray-200 bg-white"
+                aria-label="Admin sidebar"
                 aria-hidden={!isDesktop && !mobileNavOpen}
                 inert={!isDesktop && !mobileNavOpen}
             >

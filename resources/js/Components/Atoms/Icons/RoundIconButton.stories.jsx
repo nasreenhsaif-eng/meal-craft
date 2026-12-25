@@ -56,7 +56,7 @@ export const ViewModeToggle = {
                         className={mode === 'list' ? segmentActive : segmentInactive}
                     />
                 </div>
-                <p className="m-0 font-mono text-xs text-[#6B7280]">Active: {mode}</p>
+                <p className="m-0 font-mono text-xs text-form-label">Active: {mode}</p>
             </div>
         );
     },

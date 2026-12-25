@@ -188,7 +188,7 @@ export default function LandingPage({
                     <div className="min-w-0">
                         <h1 className="font-montserrat text-[clamp(1.75rem,7vw,4.5rem)] font-bold leading-[1.1] tracking-tight break-words">
                             <span className="block text-heading">Healing Through</span>
-                            <span className="mt-1 block text-[#6E8C47]">Whole Foods</span>
+                            <span className="mt-1 block text-brand-primary-aa">Whole Foods</span>
                         </h1>
                         <p className="mt-5 max-w-xl text-base leading-relaxed text-body sm:mt-6 sm:text-lg lg:text-xl">
                             Create personalized anti-inflammatory meal plans from whole foods with our clean food
@@ -292,7 +292,7 @@ export default function LandingPage({
                         />
                     </div>
                     <div className="min-w-0">
-                        <p className="inline-flex rounded-full bg-[#F8E8EA] px-3 py-1 font-montserrat text-sm font-semibold text-[#C44F5D]">
+                        <p className="inline-flex rounded-full bg-[#F8E8EA] px-3 py-1 font-montserrat text-sm font-semibold text-[#7A2F38]">
                             My Journey
                         </p>
                         <h2 className="mt-4 font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold leading-tight tracking-tight break-words sm:mt-5">
@@ -301,7 +301,7 @@ export default function LandingPage({
                         <p className="mt-5 text-sm leading-relaxed text-body sm:mt-6 sm:text-base">
                             For those living with Sickle Cell, a &quot;normal life&quot; often feels out of reach. I
                             know because I lived it. Today, I share a different reality:{' '}
-                            <strong className="font-semibold text-[#6E8C47]">
+                            <strong className="font-semibold text-brand-primary-aa">
                                 I have been free of sickle cell crises for over 19 years.
                             </strong>
                         </p>
@@ -310,7 +310,7 @@ export default function LandingPage({
                             Craft was born from my fight to reclaim my health through functional nutrition and mindful
                             movement. I discovered that many modern ailments, from metabolic struggles and obesity to
                             hormonal imbalances, are often{' '}
-                            <strong className="font-semibold text-[#D8A933]">&quot;diseases of deficiency.&quot;</strong>
+                            <strong className="font-semibold text-brand-secondary-text">&quot;diseases of deficiency.&quot;</strong>
                         </p>
                         <p className="mt-4 text-sm leading-relaxed text-body sm:text-base">
                             This isn&apos;t just an app; it is your guide to a clean, vibrant life that honors the
@@ -352,7 +352,7 @@ export default function LandingPage({
                             ['ZERO', 'Trans-fats', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
                             ['ZERO', 'Refined Sugar', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
                             ['ZERO', 'Processed Ingredients', 'text-[#C44F5D]', 'bg-[#C44F5D]'],
-                            ['100%', 'Bioavailable Nutrition', 'text-[#6E8C47]', 'bg-[#6E8C47]'],
+                            ['100%', 'Bioavailable Nutrition', 'text-brand-primary-aa', 'bg-brand-primary-aa'],
                         ].map(([value, label, color, line]) => (
                             <div key={label} className="min-w-0 rounded-2xl border border-brand-primary/15 bg-white px-4 py-8 text-center shadow-sm">
                                 <p className={['font-montserrat text-3xl font-bold sm:text-4xl', color].join(' ')}>{value}</p>
@@ -365,12 +365,12 @@ export default function LandingPage({
             </section>
 
             <section id="contact" className="scroll-mt-24 sm:scroll-mt-28">
-                <div className="flex min-h-[min(28rem,70svh)] items-center justify-center bg-brand-primary px-4 py-12 text-center text-white sm:px-6 sm:py-20">
+                <div className="flex min-h-[min(28rem,70svh)] items-center justify-center bg-brand-primary-aa px-4 py-12 text-center text-white sm:px-6 sm:py-20">
                     <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col items-center">
                         <h2 className="font-montserrat text-[clamp(1.75rem,7vw,3rem)] font-bold tracking-tight break-words">
                             Start Your Healing Journey Today
                         </h2>
-                        <p className="mx-auto mt-4 max-w-xl text-base text-white/90 sm:text-lg">
+                        <p className="mx-auto mt-4 max-w-xl text-base text-white sm:text-lg">
                             Join thousands who have transformed their health through whole foods and clean eating.
                         </p>
                         <div className="mt-8 flex w-full min-w-0 flex-col items-stretch justify-center gap-4 sm:flex-row sm:flex-wrap sm:items-center">

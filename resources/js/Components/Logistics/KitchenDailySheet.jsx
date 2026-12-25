@@ -150,7 +150,7 @@ export default function KitchenDailySheet({
                                     <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-medium leading-snug text-body">
                                         <span className="shrink-0">Selected</span>
                                         <span
-                                            className="whitespace-nowrap font-semibold text-[#6E8C47]"
+                                            className="whitespace-nowrap font-semibold text-brand-primary-aa"
                                             aria-live="polite"
                                         >
                                             {formatLongDate(productionDate)}
@@ -189,7 +189,10 @@ export default function KitchenDailySheet({
                 </div>
             </header>
 
-            <div className="overflow-x-auto px-2 py-3 sm:px-4 print:overflow-visible print:px-1 print:py-2">
+            <div
+                className="overflow-x-auto px-2 py-3 sm:px-4 print:overflow-visible print:px-1 print:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa focus-visible:ring-offset-2"
+                tabIndex={0}
+            >
                 <table className="kitchen-daily-print-table min-w-[1500px] w-full border-collapse text-left text-xs print:min-w-0 print:w-full print:text-[10px]">
                     <colgroup>
                         <col style={{ width: '7%' }} />

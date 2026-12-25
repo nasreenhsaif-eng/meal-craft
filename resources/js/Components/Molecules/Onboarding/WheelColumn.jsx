@@ -178,13 +178,14 @@ export function WheelColumn({
         >
             <ul
                 ref={listRef}
+                tabIndex={0}
                 onScroll={handleScroll}
                 style={{
                     height: `${WHEEL_HEIGHT}px`,
                     WebkitMaskImage: WHEEL_MASK_IMAGE,
                     maskImage: WHEEL_MASK_IMAGE,
                 }}
-                className="snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa"
             >
                 {Array.from({ length: WHEEL_PAD_COUNT }).map((_, index) => (
                     <li

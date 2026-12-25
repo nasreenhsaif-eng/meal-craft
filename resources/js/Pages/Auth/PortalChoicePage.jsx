@@ -2,7 +2,7 @@ import MealCraftLogo from '../../Components/Atoms/Logo/MealCraftLogo.jsx';
 import Button from '../../Components/Atoms/Button/Button.jsx';
 import CustomerOnboardingPhoneFrame from '../../Components/Molecules/Customer/CustomerOnboardingPhoneFrame.jsx';
 
-/** Form column — parent auth shell is already `max-w-[28rem]` (theme-safe max-w-md). */
+/** Form column — parent auth shell is already `max-w-[28rem]` (Tailwind `max-w-md`). */
 const contentWidthClass = 'mx-auto w-full max-w-full px-1 text-center';
 
 /** Secondary portal choices — full width, multi-line safe. */
@@ -60,7 +60,7 @@ export default function PortalChoicePage({
                         />
 
                         <header className="mt-8 w-full text-center">
-                            <p className="font-montserrat text-sm font-semibold text-[#6E8C47]">{greeting}</p>
+                            <p className="font-montserrat text-sm font-semibold text-brand-primary-aa">{greeting}</p>
 
                             <h1 className="mt-3 font-montserrat text-2xl font-bold tracking-tight text-heading">
                                 Choose your workspace

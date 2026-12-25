@@ -91,9 +91,10 @@ export function HeightSnapColumn({
         <div className={`relative min-w-0 w-full ${columnClassName}`.trim()} aria-label={ariaLabel}>
             <ul
                 ref={listRef}
+                tabIndex={0}
                 onScroll={handleScroll}
                 style={{ height: `${HEIGHT_WHEEL_VIEWPORT_HEIGHT}px` }}
-                className="snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="snap-y snap-mandatory overflow-y-auto overscroll-y-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary-aa"
             >
                 {Array.from({ length: HEIGHT_WHEEL_PAD_COUNT }).map((_, index) => (
                     <li

@@ -1,14 +1,16 @@
 import { SICKLE_CELL_BADGE_TOOLTIPS } from '../../meal-library/sickleCellNutrientRdi.ts';
 
 const NUTRIENT_STYLES = {
-    Folate: { label: 'FOLATE', color: '#8F55A8' },
+    Folate: { label: 'FOLATE', color: 'var(--color-tag-folate)' },
+    /** `--color-tag-b12` is `#6E8C47` (3.81:1). Keep the darkened B12 ink so 11px labels stay AA. */
     B12: { label: 'VITAMIN B12', color: '#5A723A' },
     B6: { label: 'VITAMIN B6', color: '#4A6FA5' },
     'Vitamin D & Calcium': { label: 'VITAMIN D & CALCIUM', color: '#2F6B8F' },
-    Zinc: { label: 'ZINC', color: '#916F19' },
+    /** `--color-tag-zink` is `#D8A933` (2.18:1). Use AA secondary text instead. */
+    Zinc: { label: 'ZINC', color: 'var(--color-brand-secondary-text)' },
     Antioxidants: { label: 'ANTIOXIDANTS', color: '#7B4B94' },
-    Iron: { label: 'IRON', color: '#C44F5D' },
-    Magnesium: { label: 'MAGNESIUM', color: '#2F4C9B' },
+    Iron: { label: 'IRON', color: 'var(--color-tag-iron)' },
+    Magnesium: { label: 'MAGNESIUM', color: 'var(--color-tag-magnesium)' },
     'Sickle Cell': { label: 'Sickle cell', color: '#6B4C9A' },
     'G6PD Alert': {
         label: 'G6PD ALERT',

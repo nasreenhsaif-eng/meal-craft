@@ -27,7 +27,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Type tokens from `resources/css/app.css`. UI copy is Montserrat. Baloo 2 is logo wordmarks only. `text-body` is a **color** (Body text); body **size** is `text-copy` / `text-base` (16px).',
+                    'Type tokens from `resources/css/app.css`. Canonical product sizes are `text-h1`, `text-h2`, `text-copy`, and `text-caption`. UI copy is Montserrat. Baloo 2 is logo wordmarks only. `text-body` is a **color** (Body text); body **size** is `text-copy` / `text-base` (16px). Green or zinc text on white should use `text-brand-primary-aa` or `text-brand-secondary-text`.',
             },
         },
     },
@@ -39,8 +39,10 @@ export const Scale = {
         <div className={FRAME}>
             <h1 className="m-0 font-montserrat text-2xl font-bold tracking-tight text-brand-primary">Typography</h1>
             <p className="mt-2 max-w-2xl font-body text-sm text-body">
-                One UI font for landing and app. Prefer semantic size utilities (`text-h1`, `text-h2`, `text-copy`,
-                `text-caption`) with color roles (`text-heading`, `text-body`, `text-form-label`).
+                One UI font for landing and app. Canonical size utilities are `text-h1`, `text-h2`, `text-copy`,
+                and `text-caption`, paired with color roles (`text-heading`, `text-body`, `text-form-label`).
+                For AA green or zinc copy on white, use `text-brand-primary-aa` (#556C37) or
+                `text-brand-secondary-text` (#916F19).
             </p>
 
             <section className="mt-10">
@@ -143,7 +145,16 @@ export const Scale = {
                         Field / chrome labels → <code className="font-medium">text-form-label</code> (#616a75)
                     </li>
                     <li>
-                        Brand accent in marketing titles → <code className="font-medium">text-brand-primary</code>
+                        Brand accent in marketing titles → <code className="font-medium">text-brand-primary</code>{' '}
+                        (#6E8C47; large/bold marketing only)
+                    </li>
+                    <li>
+                        AA green text / icons on white → <code className="font-medium">text-brand-primary-aa</code>{' '}
+                        (#556C37)
+                    </li>
+                    <li>
+                        AA zinc / secondary text → <code className="font-medium">text-brand-secondary-text</code>{' '}
+                        (#916F19)
                     </li>
                 </ul>
             </section>

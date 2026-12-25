@@ -46,6 +46,7 @@ const preview = {
             return React.createElement(
                 'div',
                 {
+                    className: 'antialiased',
                     style: {
                         boxSizing: 'border-box',
                         width: '100%',
@@ -57,6 +58,8 @@ const preview = {
                         backgroundColor,
                         color,
                         fontFamily: 'var(--font-family-font-2), ui-sans-serif, system-ui, sans-serif',
+                        WebkitFontSmoothing: 'antialiased',
+                        MozOsxFontSmoothing: 'grayscale',
                     },
                 },
                 React.createElement(Story),
@@ -83,7 +86,8 @@ const preview = {
         },
 
         a11y: {
-            test: 'todo',
+            // Fail Storybook/Vitest on a11y violations now that PR 3 (Shared Atoms) and PR 5 (Page a11y) have landed.
+            test: 'error',
         },
 
         /** Design System: Tokens → Atoms → Molecules → Organisms → Templates → Pages. */
@@ -152,6 +156,11 @@ const preview = {
                         `${atomsBase}Button/SquareCheckbox`,
                         `${atomsBase}Button/TextLink`,
                         `${atomsBase}Input`,
+                        `${atomsBase}Dropdown`,
+                        `${atomsBase}Select`,
+                        `${atomsBase}Card`,
+                        `${atomsBase}Skeleton`,
+                        `${atomsBase}Badge/Badge`,
                         `${atomsBase}Badge/CategoryBadges`,
                         `${atomsBase}Badge/TimeBadge`,
                         `${atomsBase}Badge/NutrientBadge`,
@@ -185,8 +194,10 @@ const preview = {
                 const moleculesBase = 'Design System/03. Molecules/';
                 if (ta.startsWith(moleculesBase) && tb.startsWith(moleculesBase)) {
                     const moleculesOrder = [
-                        `${moleculesBase}Dropdown`,
                         `${moleculesBase}Dropdown/FoodFilterMultiSelect`,
+                        `${moleculesBase}Alert`,
+                        `${moleculesBase}EmptyState`,
+                        `${moleculesBase}Modal`,
                         `${moleculesBase}Form and pickers/Calendar`,
                         `${moleculesBase}Form and pickers/MacroGrid`,
                         `${moleculesBase}Form and pickers/WheelDatePicker`,
@@ -209,16 +220,19 @@ const preview = {
                     const organismsOrder = [
                         `${organismsBase}DataCard/AdminMealCard`,
                         `${organismsBase}DataCard/CustomerMealCard`,
+                        `${organismsBase}DataCard/MealPlanCard`,
+                        `${organismsBase}DataCard/ShopProductCard`,
                         `${organismsBase}DataCard/StackedDeckCarousel`,
                         `${organismsBase}DataCard/PartnerKitchenCard`,
                         `${organismsBase}DataCard/MealDetailView`,
+                        `${organismsBase}Shop/ProductDetailDrawer`,
                         `${organismsBase}Consultation/ChooseYourMeals`,
                         `${organismsBase}Consultation/MealLibraryLoadingScreen`,
                         `${organismsBase}Consultation/ProtocolSelectedMeals`,
                         `${organismsBase}Consultation/ProtocolFixedChoiceSides`,
                         `${organismsBase}Consultation/DayNutritionalSummaryPanel`,
                         `${organismsBase}Consultation/CaloricThresholdNotice`,
-                        `${organismsBase}Table`,
+                        `${organismsBase}UserSubmissionsTable`,
                     ];
                     const ia = organismsOrder.findIndex((t) => ta === t || ta.startsWith(`${t}/`));
                     const ib = organismsOrder.findIndex((t) => tb === t || tb.startsWith(`${t}/`));
@@ -252,7 +266,8 @@ const preview = {
                         `${pagesBase}Onboarding`,
                         `${pagesBase}App`,
                         `${pagesBase}Checkout`,
-                        `${pagesBase}Crafted for you`,
+                        `${pagesBase}Consultation`,
+                        `${pagesBase}Consultation/CraftedForYouPage`,
                         `${pagesBase}Admin`,
                         `${pagesBase}Mocks`,
                     ];

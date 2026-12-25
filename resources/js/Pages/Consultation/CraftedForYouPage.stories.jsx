@@ -9,7 +9,7 @@ import CustomerMealCard from '../../Components/CustomerMealCard.jsx';
 const mealOptionsDemo = consultationDeckOptionsForSlotKey(consultationMeals, 'meal');
 
 export default {
-    title: 'Design System/06. Pages/Crafted for you',
+    title: 'Design System/06. Pages/Consultation/CraftedForYouPage',
     component: CraftedForYouPage,
     decorators: withConsultationMobileFrame,
     parameters: {

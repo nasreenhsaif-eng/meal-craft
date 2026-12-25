@@ -177,12 +177,12 @@ export default function BaseRecipeEditorView({
                 </section>
             </div>
 
-            <aside className="space-y-6 bg-surface-soft p-6">
+            <section className="space-y-6 bg-surface-soft p-6" aria-label="Base recipe highlights">
                 <div className="space-y-3">
                     <p className="font-montserrat text-xs font-bold uppercase tracking-[0.14em] text-[#374151]">
                         Sickle Cell Highlights
                     </p>
-                    <p className="font-body text-xs text-[#6B7280]">High Source: ≥20% of daily RDI per 100 g</p>
+                    <p className="font-body text-xs text-form-label">High Source: ≥20% of daily RDI per 100 g</p>
                     <div className="flex flex-wrap gap-2">
                         {sickleCellHighlights.length > 0 ? (
                             sickleCellHighlights.map((badge) => <NutrientBadge key={badge} type={badge} />)
@@ -204,7 +204,7 @@ export default function BaseRecipeEditorView({
                     </div>
                     {nutritionPanel}
                 </section>
-            </aside>
+            </section>
         </div>
     );
 }
