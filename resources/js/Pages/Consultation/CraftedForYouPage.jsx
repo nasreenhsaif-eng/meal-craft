@@ -15,8 +15,10 @@ import ChooseYourMeals, {
     FixedChoicePicker,
     MealSlotCarousel,
     consultationDeckOptionsForSlotKey,
+    capDeckPreservingSelection,
     consultationDessertDeckForDay,
     consultationSideSaladDeckForDay,
+    CONSULTATION_DECK_OPTION_LIMITS,
     isFixedChoiceComplete,
     normalizeConsultationMealId,
     selectedMealsForSlotFromDecks,
@@ -539,13 +541,16 @@ export default function CraftedForYouPage({
     const scheduledSoupForDay = useCallback(
         (dayOfWeek) => {
             const scheduled = scheduledSoupConsultationMealsForDay(scheduledSoupsByWeekday, dayOfWeek);
-            if (scheduled.length > 0) {
-                return scheduled;
-            }
+            const selectedSoupIds = selectedByDay[dayOfWeek]?.soup ?? [];
+            const soupDeck = scheduled.length > 0 ? scheduled : soupOfTheDayMeals(catalogMeals);
 
-            return soupOfTheDayMeals(catalogMeals);
+            return capDeckPreservingSelection(
+                soupDeck,
+                selectedSoupIds,
+                CONSULTATION_DECK_OPTION_LIMITS.soup,
+            );
         },
-        [scheduledSoupsByWeekday, catalogMeals],
+        [scheduledSoupsByWeekday, catalogMeals, selectedByDay],
     );
 
     const basePlanTier = useMemo(() => {
@@ -1809,6 +1814,7 @@ export default function CraftedForYouPage({
             soupCatalogMeals: catalogMeals,
             dietProtocol,
             includeBreakfast: (categoryMaxSelections.breakfasts ?? 0) > 0,
+            selectedIdsByCategory: selectedByDay[calorieDay] ?? null,
         });
     }, [
         usesWeeklyCategoryLayout,
@@ -1818,6 +1824,7 @@ export default function CraftedForYouPage({
         scheduledSoupForDay,
         dietProtocol,
         categoryMaxSelections.breakfasts,
+        selectedByDay,
     ]);
 
     /**
@@ -2622,6 +2629,7 @@ export default function CraftedForYouPage({
                                                         {
                                                             preferBakedDesserts:
                                                                 isBalancedAntiInflammatoryProtocol(dietProtocol),
+                                                            selectedIds: selections.desserts ?? [],
                                                         },
                                                     );
                                                 }
@@ -2630,6 +2638,7 @@ export default function CraftedForYouPage({
                                                     return consultationSideSaladDeckForDay(
                                                         catalogMeals,
                                                         assignedForDay?.sideSalads ?? [],
+                                                        selections.sideSalads ?? [],
                                                     );
                                                 }
 

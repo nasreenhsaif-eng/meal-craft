@@ -252,7 +252,7 @@ final class FullCraftDayMenuBuilder
                 $dayMenu['sideSalads'][] = $adapted;
             } elseif ($slotType === MealPlanSlotType::Dessert && in_array($slotIndex, [1, 2], true)) {
                 $dayMenu['desserts'][] = $adapted;
-            } elseif ($slotType === MealPlanSlotType::Soup) {
+            } elseif ($slotType === MealPlanSlotType::Soup && in_array($slotIndex, [1, 2], true)) {
                 $dayMenu['soup'][] = $adapted;
             }
         }

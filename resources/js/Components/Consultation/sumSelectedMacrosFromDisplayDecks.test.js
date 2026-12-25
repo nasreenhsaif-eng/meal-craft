@@ -237,6 +237,26 @@ describe('sumSelectedMacrosFromDisplayDecks', () => {
         expect(decks.breakfasts.map((meal) => meal.id)).toEqual(['b1', 'b2']);
     });
 
+    it('caps soup options at two and keeps a selected third soup visible', () => {
+        const soups = [
+            { id: 's1', title: 'Miso Soup', mealType: 'Soup', caloriesNumber: 140 },
+            { id: 's2', title: 'Bone Broth Cup', mealType: 'Soup', caloriesNumber: 90 },
+            { id: 's3', title: 'Tomato Basil Soup', mealType: 'Soup', caloriesNumber: 130 },
+        ];
+
+        const decks = buildWeeklyConsultationDisplayDecks({
+            meals: soups,
+            assignedMealsByCategory: { soup: soups },
+            includeBreakfast: false,
+            selectedIdsByCategory: { soup: ['s3'] },
+        });
+
+        expect(CONSULTATION_DECK_OPTION_LIMITS.soup).toBe(2);
+        expect(CONSULTATION_DECK_OPTION_LIMITS.dessert).toBe(2);
+        expect(decks.soup).toHaveLength(2);
+        expect(decks.soup.map((meal) => meal.id)).toContain('s3');
+    });
+
     it('pads schedule mains up to six from the catalog', () => {
         const preferred = [
             { id: '1', mealType: 'Meal', caloriesNumber: 500 },

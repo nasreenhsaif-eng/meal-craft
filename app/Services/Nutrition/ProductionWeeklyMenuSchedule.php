@@ -229,6 +229,7 @@ final class ProductionWeeklyMenuSchedule
 
         if ($adapted !== null) {
             array_unshift($dayMenu['desserts'], $adapted);
+            $dayMenu['desserts'] = array_slice($dayMenu['desserts'], 0, 2);
         }
     }
 
@@ -332,6 +333,10 @@ final class ProductionWeeklyMenuSchedule
                     continue;
                 }
 
+                if (! in_array((int) $row->slot_index, [1, 2], true)) {
+                    continue;
+                }
+
                 $adapted = AdaptedMenuBuilder::adaptMealForProfile(
                     $profile,
                     ScheduledTiersMealResolver::forMeal($row->meal),
@@ -344,7 +349,7 @@ final class ProductionWeeklyMenuSchedule
             }
 
             if ($adaptedMeals !== []) {
-                $out[$dayNumber] = $adaptedMeals;
+                $out[$dayNumber] = array_slice($adaptedMeals, 0, 2);
             }
         }
 

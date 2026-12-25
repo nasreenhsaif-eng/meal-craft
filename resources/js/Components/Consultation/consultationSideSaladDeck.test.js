@@ -28,4 +28,17 @@ describe('consultationSideSaladDeckForDay', () => {
 
         expect(consultationSideSaladDeckForDay(catalog, []).map((meal) => meal.id)).toEqual(['a']);
     });
+
+    it('keeps a selected third side salad visible inside the two-card deck', () => {
+        const catalog = [
+            sideSalad('a', 'Kimchi Purslane Side Salad'),
+            sideSalad('b', 'Tahini Purslane Pepper Salad'),
+            sideSalad('c', 'Sauerkraut & Rocca Salad'),
+        ];
+
+        const deck = consultationSideSaladDeckForDay(catalog, catalog, ['c']);
+
+        expect(deck).toHaveLength(2);
+        expect(deck.map((meal) => meal.id)).toContain('c');
+    });
 });
