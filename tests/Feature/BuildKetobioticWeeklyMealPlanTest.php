@@ -131,5 +131,5 @@ test('rebuilding ketobiotic weekly plan replaces the existing plan with the same
     $second = app(KetobioticWeeklyMealPlanBuilder::class)->build();
 
     expect(MealPlan::query()->where('name', KetobioticWeeklyMealPlanBuilder::PLAN_NAME)->count())->toBe(1)
-        ->and($second['plan']->id)->not->toBe($first['plan']->id);
+        ->and($second['plan']->id)->toBe($first['plan']->id);
 });

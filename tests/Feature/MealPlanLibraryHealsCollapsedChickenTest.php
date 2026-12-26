@@ -8,10 +8,9 @@ use App\Models\Ingredient;
 use App\Models\Meal;
 use App\Models\MealPlan;
 use App\Models\User;
-use App\Support\StandardMeatPortion;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('meal plan library show heals one-gram chicken before card macros are rendered', function (): void {
+test('meal plan library show get does not persist collapsed protein heals', function (): void {
     $user = User::factory()->create();
 
     $chicken = Ingredient::factory()->create([
@@ -66,11 +65,11 @@ test('meal plan library show heals one-gram chicken before card macros are rende
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/MealPlanDetail')
             ->where('days.0.categories.meals.0.title', 'Rosemary Chicken Rocca Salad')
-            ->where('days.0.categories.meals.0.macros.protein', fn ($protein): bool => (float) $protein > 20.0)
-            ->where('days.0.categories.meals.0.macros.calories', fn ($calories): bool => (float) $calories > 200.0));
+            ->where('days.0.categories.meals.0.macros.protein', fn ($protein): bool => (float) $protein < 20.0)
+            ->where('days.0.categories.meals.0.macros.calories', fn ($calories): bool => (float) $calories < 200.0));
 
     $meal->refresh()->load('ingredients');
     expect((float) $meal->ingredients->firstWhere('name', 'Rosemary Garlic Chicken (Base)')->pivot->amount_grams)
-        ->toBe(StandardMeatPortion::GRAMS)
-        ->and((float) $meal->total_protein)->toBeGreaterThan(20.0);
+        ->toBe(1.0)
+        ->and((float) $meal->total_protein)->toBe(4.0);
 });

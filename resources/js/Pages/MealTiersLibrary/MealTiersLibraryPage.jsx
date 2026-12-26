@@ -367,7 +367,7 @@ export default function MealTiersLibraryPage({
                               role="dialog"
                               aria-modal="true"
                               aria-labelledby="meal-tiers-detail-title"
-                              className="relative flex max-h-[min(92dvh,calc(100dvh-2rem))] w-full max-w-5xl flex-col overflow-hidden rounded-t-[12px] bg-white shadow-2xl sm:rounded-[12px]"
+                              className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[12px] bg-white shadow-2xl sm:rounded-[12px]"
                           >
                               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-gray-200 px-4 py-4 md:px-6">
                                   <h3
@@ -389,12 +389,14 @@ export default function MealTiersLibraryPage({
                                       />
                                   </div>
                               ) : null}
-                              <MealDetailView
-                                  key={`${detailMeal.id}-${detailTier ?? 'default'}`}
-                                  meal={detailViewForMeal(detailMeal)}
-                                  embedded
-                                  onBaseRecipeClick={handleBaseRecipeClick}
-                              />
+                              <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+                                  <MealDetailView
+                                      key={`${detailMeal.id}-${detailTier ?? 'default'}`}
+                                      meal={detailViewForMeal(detailMeal)}
+                                      embedded
+                                      onBaseRecipeClick={handleBaseRecipeClick}
+                                  />
+                              </div>
                               <div className="shrink-0 border-t border-gray-100 px-4 py-3 md:px-6">
                                   <Button
                                       type="button"

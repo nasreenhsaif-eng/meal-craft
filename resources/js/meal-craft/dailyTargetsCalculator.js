@@ -82,8 +82,8 @@ export const ACTIVITY_MULTIPLIERS = {
 /** @type {Record<DietProtocolId, { proteinPercentage: number; carbPercentage: number; fatPercentage: number }>} */
 export const DIET_PROTOCOL_MACRO_PRESETS = {
     balanced: {
-        proteinPercentage: 40,
-        carbPercentage: 30,
+        proteinPercentage: 35,
+        carbPercentage: 35,
         fatPercentage: 30,
     },
     ketobiotic: {
