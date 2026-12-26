@@ -10,6 +10,13 @@ import MealIngredientRowsEditor from '../../Components/MealPlan/MealIngredientRo
 import MealDetailView from '../../Components/Molecules/MealDetailView/MealDetailView';
 import BaseRecipeDetailModal from '../../Components/Molecules/BaseRecipeDetailModal/BaseRecipeDetailModal';
 import TextInput from '../../Components/Atoms/TextInput/TextInput.jsx';
+import DropdownTextInput from '../../Components/Atoms/TextInput/DropdownTextInput.jsx';
+import {
+    ALL_MEAL_TYPES,
+    MEAL_TYPE_FILTER_OPTIONS,
+    filterMealsByProtocolAndType,
+    mealTypeCountsForProtocol,
+} from './mealTiersLibraryFilters.js';
 
 const EMPTY_ROW = Object.freeze({
     nameQuery: '',
@@ -106,6 +113,7 @@ export default function MealTiersLibraryPage({
     const [detailTier, setDetailTier] = useState(null);
     const [baseRecipeModal, setBaseRecipeModal] = useState(null);
     const [browseTab, setBrowseTab] = useState(browseTabs[0]?.id ?? 'all');
+    const [mealTypeFilter, setMealTypeFilter] = useState(ALL_MEAL_TYPES);
     const [name, setName] = useState('');
     const [category, setCategory] = useState('Meal');
     const [description, setDescription] = useState('');
@@ -122,11 +130,17 @@ export default function MealTiersLibraryPage({
     const activeBrowseTab = browseTabs.some((tab) => tab.id === browseTab)
         ? browseTab
         : (browseTabs[0]?.id ?? 'all');
-    const visibleMeals =
-        activeBrowseTab === 'all'
-            ? meals
-            : meals.filter((meal) => meal.browseTab === activeBrowseTab);
+    const mealTypeCounts = useMemo(
+        () => mealTypeCountsForProtocol(meals, activeBrowseTab),
+        [meals, activeBrowseTab],
+    );
+    const visibleMeals = useMemo(
+        () => filterMealsByProtocolAndType(meals, activeBrowseTab, mealTypeFilter),
+        [meals, activeBrowseTab, mealTypeFilter],
+    );
     const activeBrowseLabel = browseTabs.find((tab) => tab.id === activeBrowseTab)?.label ?? 'All';
+    const activeMealTypeLabel =
+        MEAL_TYPE_FILTER_OPTIONS.find((option) => option.id === mealTypeFilter)?.label ?? 'All types';
 
     const openEdit = (meal) => {
         setEditingMeal(meal);
@@ -282,15 +296,44 @@ export default function MealTiersLibraryPage({
                             />
                         ) : null}
                     </div>
-                    <MealBrowseTabs tabs={browseTabs} activeId={activeBrowseTab} onChange={setBrowseTab} />
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <MealBrowseTabs
+                            tabs={browseTabs}
+                            activeId={activeBrowseTab}
+                            onChange={setBrowseTab}
+                            ariaLabel="Meal plan protocol"
+                        />
+                        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
+                            <span className="font-body text-xs font-semibold text-body">Meal Type</span>
+                            <div className="w-[220px] shrink-0">
+                                <DropdownTextInput
+                                    label="Meal Type"
+                                    hideLabel
+                                    listboxAriaLabel="Meal Type"
+                                    value={mealTypeFilter}
+                                    options={MEAL_TYPE_FILTER_OPTIONS.map((option) => ({
+                                        value: option.id,
+                                        label: `${option.label} (${mealTypeCounts[option.id] ?? 0})`,
+                                    }))}
+                                    onChange={setMealTypeFilter}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             {visibleMeals.length === 0 ? (
                 <p className="font-body text-sm text-body">
-                    {activeBrowseTab === 'all'
+                    {meals.length === 0
                         ? 'No meals in the Meal Tiers Library yet. Copy a meal from the Meal Library to get started.'
-                        : `No ${activeBrowseLabel.toLowerCase()} meals in the Meal Tiers Library yet.`}
+                        : mealTypeFilter === ALL_MEAL_TYPES
+                          ? activeBrowseTab === 'all'
+                              ? 'No meals in the Meal Tiers Library yet. Copy a meal from the Meal Library to get started.'
+                              : `No ${activeBrowseLabel.toLowerCase()} meals in the Meal Tiers Library yet.`
+                          : activeBrowseTab === 'all'
+                            ? `No ${activeMealTypeLabel.toLowerCase()} meals in the Meal Tiers Library yet.`
+                            : `No ${activeMealTypeLabel.toLowerCase()} meals in the ${activeBrowseLabel.toLowerCase()} protocol yet.`}
                 </p>
             ) : (
                 <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

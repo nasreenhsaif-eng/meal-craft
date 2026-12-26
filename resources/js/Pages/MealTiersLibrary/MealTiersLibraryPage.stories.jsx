@@ -7,9 +7,9 @@ import MealTiersLibraryPage from './MealTiersLibraryPage.jsx';
 const WIDE = 'mx-auto w-full max-w-none';
 
 const sampleBrowseTabs = [
-    { id: 'all', label: 'All' },
-    { id: 'breakfast', label: 'Breakfast' },
-    { id: 'chicken', label: 'Chicken' },
+    { id: 'all', label: 'All', count: 6 },
+    { id: 'balanced', label: 'Balanced', count: 3 },
+    { id: 'ketobiotic', label: 'Ketobiotic', count: 4 },
 ];
 
 const sampleMeals = [
@@ -18,6 +18,7 @@ const sampleMeals = [
         title: 'Berry overnight oats',
         category: 'Breakfast',
         browseTab: 'breakfast',
+        meal_plan_tags: ['Balanced'],
         description: 'Tiered breakfast base.',
         calorieTiers: [
             {
@@ -37,6 +38,8 @@ const sampleMeals = [
         title: 'Grilled chicken plate',
         category: 'Meal',
         browseTab: 'chicken',
+        proteinFamily: 'chicken',
+        meal_plan_tags: ['Ketobiotic'],
         calorieTiers: [
             {
                 calorie_tier: 550,
@@ -44,6 +47,40 @@ const sampleMeals = [
             },
         ],
         tabValues: [550, 600, 700],
+        detailView: mealDetailViewFixture,
+    },
+    {
+        id: 'mt-3',
+        title: 'Garden side salad',
+        category: 'Side Salad',
+        browseTab: 'side_salad',
+        meal_plan_tags: ['Balanced'],
+        detailView: mealDetailViewFixture,
+    },
+    {
+        id: 'mt-4',
+        title: 'Lentil soup',
+        category: 'Soup',
+        browseTab: 'soup',
+        meal_plan_tags: ['Ketobiotic'],
+        detailView: mealDetailViewFixture,
+    },
+    {
+        id: 'mt-5',
+        title: 'Blueberry Walnut Greek Yogurt Chia Pudding',
+        category: 'Chia Pudding',
+        browseTab: 'chia_pudding',
+        meal_plan_tags: ['Balanced'],
+        detailView: mealDetailViewFixture,
+    },
+    {
+        id: 'mt-6',
+        title: 'Coconut Cacao Chia Pudding',
+        category: 'Dessert',
+        browseTab: 'dessert',
+        diet_tags: ['Vegan'],
+        isVegan: true,
+        meal_plan_tags: ['Ketobiotic'],
         detailView: mealDetailViewFixture,
     },
 ];
