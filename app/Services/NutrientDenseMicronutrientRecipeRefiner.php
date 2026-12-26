@@ -251,7 +251,7 @@ final class NutrientDenseMicronutrientRecipeRefiner
 
         if ($role === 'fish_beef') {
             return $this->findMealByName(
-                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 3),
+                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 4),
             );
         }
 
@@ -267,10 +267,10 @@ final class NutrientDenseMicronutrientRecipeRefiner
             ),
             'baked_dessert' => $this->bakedDessertMealForDay($dayNumber),
             'main' => $this->findMealByName(
-                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 1),
+                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 2),
             ),
             default => $this->findMealByName(
-                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 2),
+                NutrientDenseWeeklyRotationSchedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 3),
             ),
         };
     }

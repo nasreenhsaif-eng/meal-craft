@@ -108,6 +108,7 @@ final class KetobioticWeeklyMealPlanBuilder
 
     /**
      * Full Craft 1500 preview: breakfast slot 1 @ 300, mains 1+3 @ 400, salad 1, dessert 1.
+     * Main 1 is the daily beef plate and main 3 is the daily chicken salad plate.
      *
      * @return array{
      *     days: list<array{day_number: int, kcal: float, carbs_g: float, sugar_g: float, fat_g: float, protein_g: float}>,

@@ -8,9 +8,10 @@ use InvalidArgumentException;
 /**
  * Seven-day Ketobiotic weekly plan: same 14-slot template as Balanced, using live tiers IDs only.
  *
- * Breakfast 1 — low-carb savory egg (rotates). Breakfast 2 — honey-free coconut chia (fixed 433).
- * Mains 1–6 — all 19 Ketobiotic-tagged mains, with no consecutive-day repeats.
- * Salad 1 — rotating low-carb side. Salad 2 — Classic Garden Salad.
+ * Breakfast 1 — low-carb savory egg (rotates). Breakfast 2 — honey-free chia (433, 392, 396).
+ * Mains 1–6 — one beef, one chicken meal, one chicken salad, one fish, one liver, one vegan plate every day.
+ * Each category uses 7 unique meals across the week (42 unique mains, 0 repeats).
+ * Salad 1 — rotates 301, 409, 408, 371, 320, 336. Salad 2 — Classic Garden Salad 294 every day.
  * Dessert 1 — Berry, Coconut Meat & Nut Salad. Dessert 2 — rotating low-sugar desserts, never 433.
  * Soup 1 — rotating soup. Soup 2 — Bone Broth Cup.
  */
@@ -18,14 +19,21 @@ final class KetobioticWeeklyRotationSchedule
 {
     public const CHIA_BREAKFAST_ID = 433;
 
+    public const SPICED_CRUNCH_CHIA_ID = 392;
+
+    public const CACAO_ALMOND_CHIA_ID = 396;
+
     public const BONE_BROTH_ID = 304;
 
     public const CLASSIC_GARDEN_SALAD_ID = 294;
 
     public const BERRY_COCONUT_NUT_SALAD_ID = 436;
 
-    /** @var list<int> Honey-sweetened Greek yogurt chia bowls that use base 199. */
-    public const EXCLUDED_HONEY_CHIA_IDS = [309, 391, 392, 393, 394, 395, 396, 397];
+    /** @var list<int> Honey-sweetened Greek yogurt chia bowls that still use base 199. */
+    public const EXCLUDED_HONEY_CHIA_IDS = [309, 391, 393, 394, 395, 397];
+
+    /** @var list<int> Honey-free Ketobiotic chia breakfasts. */
+    public const KETOBIOTIC_CHIA_BREAKFAST_IDS = [433, 392, 396];
 
     /** @var list<int> Tier 3 high-carb / glaze mains. */
     public const EXCLUDED_MAIN_IDS = [283, 328, 287];
@@ -34,20 +42,20 @@ final class KetobioticWeeklyRotationSchedule
     public const EXCLUDED_SIDE_SALAD_IDS = [361];
 
     /** @var list<int> */
-    public const SWAPPED_KETOBIOTIC_MAIN_IDS = [333, 369, 322, 384, 282, 327, 288, 323, 329, 312, 410];
+    public const SWAPPED_KETOBIOTIC_MAIN_IDS = [333, 369, 453, 384, 450, 327, 288, 451, 329, 452, 410, 438, 365, 364, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449];
 
     /**
-     * All 19 Ketobiotic-tagged mains used by the weekly rotation.
+     * All 42 Ketobiotic-tagged mains used by the weekly rotation.
      *
      * @var list<int>
      */
     public const KETOBIOTIC_MAIN_IDS = [
-        318, 334,
-        317,
-        387, 413, 389,
-        339, 337,
-        282, 288, 323, 327,
-        312, 322, 329, 333, 369, 384, 410,
+        318, 334, 347, 342, 370, 438, 365,
+        450, 288, 451, 327, 367, 364, 439,
+        339, 337, 332, 440, 441, 442, 443,
+        452, 453, 329, 333, 369, 384, 410,
+        387, 413, 389, 388, 406, 417, 444,
+        317, 445, 446, 447, 448, 449, 437,
     ];
 
     /** @var list<int> Low-sugar Ketobiotic desserts. Chia pudding 433 stays in breakfast only. */
@@ -58,27 +66,23 @@ final class KetobioticWeeklyRotationSchedule
 
     /** @var array<int, string> */
     public const MEAL_NAMES = [
-        282 => 'Rosemary Garlic Chicken w Mushroom, Spinach & Roasted Sweet Potato',
         284 => 'Grilled Chicken Tikka Salad w Quinoa & Cilantro Lime Dressing',
-        288 => 'Spicy Harissa Grilled Chicken w Roasted Sweet Potato & Zucchini',
+        288 => 'Spicy Harissa Grilled Chicken w Roasted Cauliflower & Zucchini',
         292 => 'Vegan Butternut Squash, Lentil & Peanut Stew w Brown Rice',
         294 => 'Classic Garden Salad',
         298 => 'Vegan Mushroom Soup',
         301 => 'Kimchi Purslane Side Salad',
         303 => 'Miso Mushroom Soup',
         304 => 'Bone Broth Cup',
-        312 => 'Leek & Salmon in Capers, Lemon & Dill Sauce w Roasted Potato',
         313 => 'Vegan Smoky Cauliflower & Lentil Stew w Quinoa Bread & Tahini',
         315 => 'Vegan Harissa Roasted Cauliflower & Chickpea Salad w Tahini Dressing',
         317 => 'Vegan Mushroom Bowl',
         318 => 'Grilled Beef Steak Ratatouille',
         319 => 'Vegan Sri Lankan Red Lentil Dal w Quinoa Bread',
         320 => 'Tomato Parsley Salad w Sumac Za’atar Dressing',
-        322 => 'Garlic Lemon Salmon, Dill Tarragon Rice & Spicy Green Chilli Sauce',
-        323 => 'Pepper Chicken in Creamy Cajun Sauce w Roasted Potato',
         324 => 'Blackened Chicken, Grilled Peppers & Onion Salad w Quinoa, Kale & Mustard Dressing',
         327 => 'Grilled Chicken Chimichurri',
-        329 => 'Herb Coated Salmon & Roasted Potato',
+        329 => 'Herb Coated Salmon w Broccoli & Roasted Vegetables',
         332 => 'Mediterranean Crunch Salad',
         333 => 'Pan Seared Hamour',
         334 => 'Persian Herb Beef Stew',
@@ -94,8 +98,9 @@ final class KetobioticWeeklyRotationSchedule
         356 => 'Kuku Sabzi Egg Muffins',
         361 => 'Coconut Grapefruit Salad',
         364 => 'Lemon Chicken Eggplant',
+        365 => 'Moroccan Meatballs',
         367 => 'Pesto Chicken Koosa Noodles',
-        369 => 'Salmon Turmeric Rice',
+        369 => 'Salmon Turmeric Cauliflower Rice',
         370 => 'Slow Cooked Beef and Mint Basil Koosa',
         371 => 'Spiced Cauliflower Chickpea Salad',
         374 => 'Tandoori Chicken Salad',
@@ -104,10 +109,12 @@ final class KetobioticWeeklyRotationSchedule
         378 => 'Red Lentil Turmeric Soup',
         379 => 'Cauliflower Ginger Soup',
         382 => 'Thai Red Curry Chicken w Roasted Pumpkin',
-        384 => 'Blackened Salmon in Creamy Cajun Sauce w Brown Herbal Rice',
+        384 => 'Blackened Salmon in Creamy Cajun Sauce w Cauliflower Rice',
         387 => 'Seared Beef Liver w Caramelized Onion, Spinach & Chimichurri',
         388 => 'Beef & Liver Kefta w Herb Salad & Tahini',
         389 => 'Sautéed Chicken Liver w Rocca',
+        392 => 'Spiced Crunch Greek Yogurt Chia Pudding',
+        396 => 'Cacao & Almond Greek Yogurt Chia',
         398 => 'Halloumi & Spinach Scramble',
         399 => 'Greek Yogurt & Parmesan Frittata',
         400 => 'Feta & Herb Open Omelet',
@@ -133,13 +140,27 @@ final class KetobioticWeeklyRotationSchedule
         434 => 'Chocolatey Chia Fat Bombs',
         435 => 'Mixed-Nut Coconut Fat Bombs',
         436 => 'Berry, Coconut Meat & Nut Salad',
+        437 => 'Tahini Roasted Cauliflower, Avocado & Hemp Bowl',
+        438 => 'Beef Bibimbap',
+        439 => 'Thai Red Curry Chicken w Roasted Pumpkin',
+        440 => 'Grilled Chicken Tikka Salad w Cilantro Lime Dressing',
+        441 => 'Blackened Chicken, Grilled Peppers & Onion Salad w Kale & Mustard Dressing',
+        442 => 'Tandoori Chicken Salad',
+        443 => 'Tandoori Coconut Mint Salad',
+        444 => 'Spiced Beef & Liver Meatballs w Roasted Tomato Cauliflower Rice',
+        445 => 'Vegan Butternut Squash & Peanut Stew w Cauliflower Rice',
+        446 => 'Vegan Smoky Cauliflower Stew w Tahini',
+        447 => 'Vegan Harissa Roasted Cauliflower Salad w Tahini Dressing',
+        448 => 'Vegan Sri Lankan Cauliflower Stew w Tahini',
+        449 => 'Baked Eggplant w Tahini & Rocca',
+        450 => 'Rosemary Garlic Chicken w Mushroom, Spinach & Broccoli',
+        451 => 'Pepper Chicken in Creamy Cajun Sauce w Roasted Cauliflower',
+        452 => 'Leek & Salmon in Capers, Lemon & Dill Sauce w Zucchini',
+        453 => 'Garlic Lemon Salmon, Dill Tarragon Cauliflower Rice & Spicy Green Chilli Sauce',
     ];
 
     /** @var array<string, array<int, int>> */
     public const FIXED_SLOT_MEALS = [
-        MealPlanSlotType::Breakfast->value => [
-            2 => self::CHIA_BREAKFAST_ID,
-        ],
         MealPlanSlotType::Salad->value => [
             2 => self::CLASSIC_GARDEN_SALAD_ID,
         ],
@@ -154,25 +175,48 @@ final class KetobioticWeeklyRotationSchedule
     /** @var list<int> */
     public const SAVORY_BREAKFASTS = [415, 404, 398, 403, 399, 356, 400];
 
+    /** @var list<int> Honey-free chia options for breakfast slot 2. */
+    public const ROTATING_CHIA_BREAKFASTS = [433, 392, 396, 433, 392, 396, 433];
+
+    /** @var list<int> */
+    public const BEEF_MAIN_IDS = [318, 334, 347, 342, 370, 438, 365];
+
+    /** @var list<int> */
+    public const CHICKEN_MEAL_IDS = [450, 288, 451, 327, 367, 364, 439];
+
+    /** @var list<int> */
+    public const CHICKEN_SALAD_MEAL_IDS = [339, 337, 332, 440, 441, 442, 443];
+
+    /** @var list<int> */
+    public const FISH_MAIN_IDS = [452, 453, 329, 333, 369, 384, 410];
+
+    /** @var list<int> */
+    public const LIVER_MAIN_IDS = [387, 413, 389, 388, 406, 417, 444];
+
+    /** @var list<int> */
+    public const VEGAN_MAIN_IDS = [317, 445, 446, 447, 448, 449, 437];
+
     /**
-     * Six mains per day from {@see KETOBIOTIC_MAIN_IDS}.
-     * Consecutive days share no mains. Main 1 stays a chicken or chicken-salad plate
-     * and main 3 stays a fish or liver plate for the 1500 preview.
+     * Six mains per day: beef, chicken meal, chicken salad, fish, liver, vegan.
+     * Each category uses 7 unique meals across Days 1–7.
      *
      * @var array<int, array<int, int>>
      */
     public const MAIN_ROTATION = [
-        1 => [1 => 282, 2 => 333, 3 => 387, 4 => 318, 5 => 339, 6 => 317],
-        2 => [1 => 288, 2 => 369, 3 => 413, 4 => 334, 5 => 337, 6 => 322],
-        3 => [1 => 323, 2 => 384, 3 => 389, 4 => 329, 5 => 312, 6 => 410],
-        4 => [1 => 327, 2 => 282, 3 => 369, 4 => 387, 5 => 334, 6 => 339],
-        5 => [1 => 288, 2 => 333, 3 => 413, 4 => 318, 5 => 337, 6 => 322],
-        6 => [1 => 323, 2 => 384, 3 => 389, 4 => 329, 5 => 312, 6 => 317],
-        7 => [1 => 327, 2 => 282, 3 => 410, 4 => 387, 5 => 334, 6 => 339],
+        1 => [1 => 318, 2 => 450, 3 => 339, 4 => 333, 5 => 387, 6 => 317],
+        2 => [1 => 334, 2 => 288, 3 => 337, 4 => 369, 5 => 413, 6 => 445],
+        3 => [1 => 347, 2 => 451, 3 => 332, 4 => 384, 5 => 389, 6 => 446],
+        4 => [1 => 342, 2 => 327, 3 => 440, 4 => 452, 5 => 388, 6 => 447],
+        5 => [1 => 370, 2 => 367, 3 => 441, 4 => 453, 5 => 406, 6 => 448],
+        6 => [1 => 438, 2 => 364, 3 => 442, 4 => 329, 5 => 417, 6 => 449],
+        7 => [1 => 365, 2 => 439, 3 => 443, 4 => 410, 5 => 444, 6 => 437],
     ];
 
-    /** @var list<int> */
+    /** @var list<int> Ketobiotic salads rotated through slot 1. Classic Garden Salad stays in slot 2. */
     public const SIDE_SALADS = [301, 409, 408, 371, 320, 336, 301];
+
+    /** @var list<int> */
+    public const KETOBIOTIC_SALAD_IDS = [301, 409, 408, 371, 320, 336, 294];
 
     /** @var list<int> Lower-carb Ketobiotic soups for slot 1. Slot 2 stays Bone Broth Cup. */
     public const ROTATING_SOUPS = [379, 376, 303, 335, 379, 376, 303];
@@ -197,13 +241,14 @@ final class KetobioticWeeklyRotationSchedule
         return match ($slotType) {
             MealPlanSlotType::Breakfast => match ($slotIndex) {
                 1 => self::SAVORY_BREAKFASTS[$index],
+                2 => self::ROTATING_CHIA_BREAKFASTS[$index],
                 default => throw new InvalidArgumentException("Invalid breakfast slot index {$slotIndex}"),
             },
             MealPlanSlotType::Main => self::MAIN_ROTATION[$dayNumber][$slotIndex]
                 ?? throw new InvalidArgumentException("Invalid main slot index {$slotIndex}"),
             MealPlanSlotType::Salad => match ($slotIndex) {
                 1 => self::SIDE_SALADS[$index],
-                default => throw new InvalidArgumentException("Invalid salad slot index {$slotIndex}"),
+                default => throw new InvalidArgumentException("Invalid salad slot index {$slotIndex}; slot 2 is fixed in FIXED_SLOT_MEALS"),
             },
             MealPlanSlotType::Dessert => match ($slotIndex) {
                 2 => self::ROTATING_DESSERT_IDS[$index],

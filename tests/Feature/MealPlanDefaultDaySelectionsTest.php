@@ -184,5 +184,5 @@ test('stored meal plan defaults override convention primary main slots', functio
     );
 
     expect($selection['meals'])->toBe([$main3->id, $main1->id])
-        ->and(PrimaryFullCraftMainSlots::NUTRIENT_DENSE)->toBe([1, 5]);
+        ->and(PrimaryFullCraftMainSlots::NUTRIENT_DENSE)->toBe([2, 5]);
 });

@@ -70,7 +70,7 @@ class BuildKetobioticWeeklyMealPlanCommand extends Command
         );
 
         $this->line('');
-        $this->info('Daily menu pattern (breakfast 1 · chia · chicken · fish):');
+        $this->info('Daily menu pattern (breakfast 1 · chia · beef · chicken salad):');
         foreach (range(1, 7) as $day) {
             $this->line(sprintf(
                 '  Day %d: %s · %s · %s · %s',

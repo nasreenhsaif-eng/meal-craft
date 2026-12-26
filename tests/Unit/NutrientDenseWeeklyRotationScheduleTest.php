@@ -1,13 +1,12 @@
 <?php
 
 use App\Enums\MealPlanSlotType;
-use App\Services\NutrientDenseFermentedRecipeRefiner;
 use App\Services\NutrientDenseWeeklyRotationSchedule;
 use App\Support\MealTiersLibraryExclusions;
 
-test('nutrient dense rotation assigns fish daily on main slot 3', function (): void {
+test('nutrient dense rotation assigns fish daily on main slot 4', function (): void {
     foreach (range(1, 7) as $day) {
-        $main = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 3);
+        $main = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 4);
 
         expect($main)->toBeIn(NutrientDenseWeeklyRotationSchedule::FISH_MAINS);
     }
@@ -86,48 +85,89 @@ test('day slot template includes six main meal slots', function (): void {
         ->and(array_column($mainSlots, 1))->toBe([1, 2, 3, 4, 5, 6]);
 });
 
-test('nutrient dense beef mains are unique once per week on slot four', function (): void {
+test('nutrient dense beef mains rotate on slot one with no back-to-back repeats', function (): void {
     $beefMains = [];
 
     foreach (range(1, 7) as $day) {
-        $beefMains[] = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 4);
+        $beefMains[] = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 1);
     }
 
-    expect($beefMains)->toHaveCount(7)
-        ->and(array_unique($beefMains))->toHaveCount(7)
-        ->and($beefMains)->toBe(NutrientDenseWeeklyRotationSchedule::BEEF_MAINS)
-        ->and($beefMains[0])->toBe('Grilled Beef Steak Ratatouille & Saffron rice');
+    expect($beefMains)->toBe(NutrientDenseWeeklyRotationSchedule::BEEF_MAINS)
+        ->and($beefMains[0])->toBe('Eggplant & Ground Beef Stew w Quinoa Bread');
+
+    foreach (range(1, 6) as $index) {
+        expect($beefMains[$index])->not->toBe($beefMains[$index - 1])
+            ->and($beefMains[$index - 1])->toBeIn(NutrientDenseWeeklyRotationSchedule::BEEF_MAIN_POOL);
+    }
+
+    expect($beefMains[6])->toBeIn(NutrientDenseWeeklyRotationSchedule::BEEF_MAIN_POOL)
+        ->and($beefMains[6])->not->toBe($beefMains[0]);
 });
 
-test('nutrient dense main slot four stays liver-free while slot five keeps liver rotation', function (): void {
+test('nutrient dense main slot one stays liver-free while slot five keeps liver rotation', function (): void {
     foreach (range(1, 7) as $day) {
         $liver = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 5);
-        $beef = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 4);
+        $beef = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 1);
 
         expect($liver)->toBeIn(NutrientDenseWeeklyRotationSchedule::LIVER_MAINS)
-            ->and($beef)->toBeIn(NutrientDenseWeeklyRotationSchedule::BEEF_MAINS)
+            ->and($beef)->toBeIn(NutrientDenseWeeklyRotationSchedule::BEEF_MAIN_POOL)
             ->and(str_contains(strtolower($beef), 'liver'))->toBeFalse();
     }
 });
 
-test('nutrient dense vegan mains rotate daily on slot six', function (): void {
+test('nutrient dense vegan mains rotate daily on slot six with no back-to-back repeats', function (): void {
     $veganMains = [];
 
     foreach (range(1, 7) as $day) {
         $veganMains[] = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 6);
     }
 
-    expect($veganMains)->toBe(NutrientDenseWeeklyRotationSchedule::VEGAN_MAINS)
-        ->and(array_unique($veganMains))->toHaveCount(7);
+    expect($veganMains)->toBe(NutrientDenseWeeklyRotationSchedule::VEGAN_MAINS);
+
+    foreach (range(1, 6) as $index) {
+        expect($veganMains[$index])->not->toBe($veganMains[$index - 1])
+            ->and($veganMains[$index - 1])->toBeIn(NutrientDenseWeeklyRotationSchedule::VEGAN_MAIN_POOL);
+    }
+
+    expect($veganMains[6])->toBeIn(NutrientDenseWeeklyRotationSchedule::VEGAN_MAIN_POOL)
+        ->and($veganMains[6])->not->toBe($veganMains[0]);
 });
 
-test('sardine main is in fish rotation', function (): void {
-    expect(NutrientDenseWeeklyRotationSchedule::FISH_MAINS)
-        ->toContain(NutrientDenseFermentedRecipeRefiner::SARDINE_MAIN_NAME);
+test('nutrient dense rotation assigns one main from each category every day', function (): void {
+    $chickenMeals = [];
+    $chickenSalads = [];
+    $fishMains = [];
+    $liverMains = [];
+
+    foreach (range(1, 7) as $day) {
+        $beef = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 1);
+        $chicken = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 2);
+        $chickenSalad = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 3);
+        $fish = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 4);
+        $liver = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 5);
+        $vegan = NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 6);
+
+        expect($beef)->toBeIn(NutrientDenseWeeklyRotationSchedule::BEEF_MAIN_POOL)
+            ->and($chicken)->toBeIn(NutrientDenseWeeklyRotationSchedule::CHICKEN_PLATE_MAINS)
+            ->and($chickenSalad)->toBeIn(NutrientDenseWeeklyRotationSchedule::CHICKEN_SALAD_MAINS)
+            ->and($fish)->toBeIn(NutrientDenseWeeklyRotationSchedule::FISH_MAINS)
+            ->and($liver)->toBeIn(NutrientDenseWeeklyRotationSchedule::LIVER_MAINS)
+            ->and($vegan)->toBeIn(NutrientDenseWeeklyRotationSchedule::VEGAN_MAIN_POOL);
+
+        $chickenMeals[] = $chicken;
+        $chickenSalads[] = $chickenSalad;
+        $fishMains[] = $fish;
+        $liverMains[] = $liver;
+    }
+
+    expect(array_unique($chickenMeals))->toHaveCount(7)
+        ->and(array_unique($chickenSalads))->toHaveCount(7)
+        ->and(array_unique($fishMains))->toHaveCount(7)
+        ->and(array_unique($liverMains))->toHaveCount(7);
 });
 
 test('friday fish main is pan seared hamour', function (): void {
-    expect(NutrientDenseWeeklyRotationSchedule::mealNameForDay(6, MealPlanSlotType::Main, 3))
+    expect(NutrientDenseWeeklyRotationSchedule::mealNameForDay(6, MealPlanSlotType::Main, 4))
         ->toBe('Pan Seared Hamour');
 });
 

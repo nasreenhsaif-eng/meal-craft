@@ -8,8 +8,9 @@ use InvalidArgumentException;
 /**
  * Seven-day Nutrient Density weekly plan: micro-first rotation with daily fish, fermented anchors, and whole-egg breakfasts.
  *
- * Main 1 — chicken plate. Main 2 — chicken/beef salad. Main 3 — fish (mixed).
- * Main 4 — plain beef meal. Main 5 — liver (dedicated or blend). Main 6 — vegan.
+ * Main 1 — beef. Main 2 — chicken meal. Main 3 — chicken salad.
+ * Main 4 — fish. Main 5 — liver. Main 6 — vegan.
+ * Every scheduled main is a live Balanced-tagged tiers meal.
  */
 final class NutrientDenseWeeklyRotationSchedule
 {
@@ -19,7 +20,7 @@ final class NutrientDenseWeeklyRotationSchedule
     public const EGG_MAIN_NAMES = [
         'Beef Bibimbap',
         'Beef & Liver Kefta w Herb Salad & Tahini',
-        'Spiced Beef & Liver Meatballs w Roasted Tomato Couscous',
+        'Spiced Beef & Liver Meatballs w Roasted Tomato Quinoa',
     ];
 
     /** @var list<string> */
@@ -90,59 +91,68 @@ final class NutrientDenseWeeklyRotationSchedule
         'Smashed Beans & Eggs',
     ];
 
-    /** @var list<string> */
+    /** @var list<string> Balanced chicken meals — main slot 2, one unique per weekday. */
     public const CHICKEN_PLATE_MAINS = [
-        'Tamarind Honey & Sesame Chicken w Garlicky Green Beans',
         BalancedCanonicalMealRecipeRefiner::ROSEMARY_GARLIC_CHICKEN_PLATE_NAME,
+        'Tamarind Honey & Sesame Chicken w Garlicky Green Beans',
+        'Harissa Chicken Balls w Quinoa Cucumber Herb Salad & Eggplant Dip',
         'Rosemary Garlic Chicken w Pomegranate Glaze, Beetroot & Rocca',
-        'Grilled Chicken Chimichurri',
-        'Spicy Harissa Grilled Chicken w Roasted Sweet Potato & Zucchini',
         'Pepper Chicken in Creamy Cajun Sauce w Roasted Potato',
-        'Grilled Sumac Chicken Skewers w Zereshk & Turmeric Rice & Roasted Mixed Vegetables',
+        'Grilled Chicken Chimichurri',
+        'Thai Red Curry Chicken w Roasted Pumpkin',
     ];
 
-    /** @var list<string> */
+    /** @var list<string> Balanced chicken salad meals — main slot 3, one unique per weekday. */
     public const CHICKEN_SALAD_MAINS = [
+        'Grilled Chicken Tikka Salad w Quinoa & Cilantro Lime Dressing',
+        'Blackened Chicken, Grilled Peppers & Onion Salad w Quinoa, Kale & Mustard Dressing',
         'Rosemary Chicken Rocca Salad',
         'Turmeric Chicken Kale Salad',
         'Chicken Thai Mango Salad',
-        'Tandoori Coconut Mint Salad',
-        'Mediterranean Crunch Salad',
         'Tandoori Chicken Salad',
-        'Blackened Chicken, Grilled Peppers & Onion Salad w Quinoa, Kale & Mustard Dressing',
+        'Tandoori Coconut Mint Salad',
     ];
 
-    /** @var list<string> Fish daily — salmon, mackerel, sardine rotation. */
+    /** @var list<string> Balanced fish — main slot 4, one unique per weekday. */
     public const FISH_MAINS = [
         BalancedCanonicalMealRecipeRefiner::BAKED_SALMON_NAME,
-        'Grilled Mackerel w Roasted Vegetables',
-        NutrientDenseFermentedRecipeRefiner::SARDINE_MAIN_NAME,
+        'Leek & Salmon in Capers, Lemon & Dill Sauce w Roasted Potato',
+        'Garlic Lemon Salmon, Dill Tarragon Rice & Spicy Green Chilli Sauce',
         'Citrus Herb Salmon with Asparagus & Sweet Potato',
         'Salmon Cashew Cream & Roasted Mixed Vegetables',
         'Pan Seared Hamour',
         'Grilled Salmon Mango Salsa',
     ];
 
-    /** @var list<string> */
+    /** @var list<string> Balanced liver mains — slot 5, one unique per weekday. */
     public const LIVER_MAINS = [
+        'Seared Beef Liver w Caramelized Onion, Spinach & Chimichurri',
+        'Beef & Liver Kefta w Herb Salad & Tahini',
+        'Spiced Beef & Liver Meatballs w Roasted Tomato Quinoa',
+        NutrientDenseLiverMealRecipeRefiner::BEEF_LIVER_STUFFED_ZUCCHINI_NAME,
         'Seared Beef Liver w Roasted Beetroot, Chard & Chimichurri',
         NutrientDenseLiverMealRecipeRefiner::SAUTEED_CHICKEN_LIVER_NAME,
-        'Beef & Liver Kefta w Herb Salad & Tahini',
-        'Chili Beef Stuffed Peppers',
-        'Eggplant & Ground Beef Stew w Quinoa Bread',
         NutrientDenseLiverMealRecipeRefiner::PERI_PERI_CHICKEN_LIVER_NAME,
-        'Spiced Beef & Liver Meatballs w Roasted Tomato Couscous',
     ];
 
-    /** @var list<string> Plain beef mains (no liver) — main slot 4, one per weekday. */
-    public const BEEF_MAINS = [
-        'Grilled Beef Steak Ratatouille & Saffron rice',
+    /** @var list<string> Balanced beef pool used by the weekly rotation. */
+    public const BEEF_MAIN_POOL = [
+        'Eggplant & Ground Beef Stew w Quinoa Bread',
+        'Grilled Beef Steak Ratatouille',
         'Beef Bibimbap',
-        'Persian Herb Beef Stew',
-        'Beef Shawarma Platter',
-        'Sumac Beef Baba Ghanoush',
-        'Eggplant Beef Stew Quinoa Bread',
-        'Okra Beef Curry',
+        'Chili Beef Stuffed Peppers',
+        'Italian Meatballs in Marinara w Buckwheat Spaghetti',
+    ];
+
+    /** @var list<string> Plain beef mains — main slot 1. Five-meal pool, no back-to-back repeats. */
+    public const BEEF_MAINS = [
+        'Eggplant & Ground Beef Stew w Quinoa Bread',
+        'Grilled Beef Steak Ratatouille',
+        'Beef Bibimbap',
+        'Chili Beef Stuffed Peppers',
+        'Italian Meatballs in Marinara w Buckwheat Spaghetti',
+        'Eggplant & Ground Beef Stew w Quinoa Bread',
+        'Grilled Beef Steak Ratatouille',
     ];
 
     /** @var list<string> Micro-dense side salads — tahini + purslane/rocco + pepper. */
@@ -156,15 +166,24 @@ final class NutrientDenseWeeklyRotationSchedule
         'Roasted Eggplant Rocca Salad',
     ];
 
-    /** @var list<string> Legume + green vegan mains. */
+    /** @var list<string> Balanced vegan pool used by the weekly rotation. */
+    public const VEGAN_MAIN_POOL = [
+        BalancedCanonicalMealRecipeRefiner::VEGAN_BUTTERNUT_PEANUT_STEW_NAME,
+        'Vegan Smoky Cauliflower & Lentil Stew w Quinoa Bread & Tahini',
+        'Vegan Sri Lankan Red Lentil Dal w Quinoa Bread',
+        'Vegan Harissa Roasted Cauliflower & Chickpea Salad w Tahini Dressing',
+        'Baked Eggplant Lentils Hummus',
+    ];
+
+    /** @var list<string> Vegan mains — slot 6. Five-meal pool, no back-to-back repeats. */
     public const VEGAN_MAINS = [
         BalancedCanonicalMealRecipeRefiner::VEGAN_BUTTERNUT_PEANUT_STEW_NAME,
         'Vegan Smoky Cauliflower & Lentil Stew w Quinoa Bread & Tahini',
         'Vegan Sri Lankan Red Lentil Dal w Quinoa Bread',
         'Vegan Harissa Roasted Cauliflower & Chickpea Salad w Tahini Dressing',
         'Baked Eggplant Lentils Hummus',
-        'Spiced Cauliflower Chickpea Salad',
-        'Vegan Mushroom Bowl',
+        BalancedCanonicalMealRecipeRefiner::VEGAN_BUTTERNUT_PEANUT_STEW_NAME,
+        'Vegan Smoky Cauliflower & Lentil Stew w Quinoa Bread & Tahini',
     ];
 
     /**
@@ -203,10 +222,10 @@ final class NutrientDenseWeeklyRotationSchedule
                 default => throw new InvalidArgumentException("Invalid breakfast slot index {$slotIndex}"),
             },
             MealPlanSlotType::Main => match ($slotIndex) {
-                1 => self::CHICKEN_PLATE_MAINS[$index],
-                2 => self::CHICKEN_SALAD_MAINS[$index],
-                3 => self::FISH_MAINS[$index],
-                4 => self::BEEF_MAINS[$index],
+                1 => self::BEEF_MAINS[$index],
+                2 => self::CHICKEN_PLATE_MAINS[$index],
+                3 => self::CHICKEN_SALAD_MAINS[$index],
+                4 => self::FISH_MAINS[$index],
                 5 => self::LIVER_MAINS[$index],
                 6 => self::VEGAN_MAINS[$index],
                 default => throw new InvalidArgumentException("Invalid main slot index {$slotIndex}"),
@@ -254,11 +273,13 @@ final class NutrientDenseWeeklyRotationSchedule
             self::NUTRIENT_DENSE_DESSERTS,
             self::CHIA_DESSERTS,
             self::EGG_BREAKFASTS,
+            self::BEEF_MAIN_POOL,
             self::CHICKEN_PLATE_MAINS,
             self::CHICKEN_SALAD_MAINS,
             self::FISH_MAINS,
             self::LIVER_MAINS,
             self::BEEF_MAINS,
+            self::VEGAN_MAIN_POOL,
             self::VEGAN_MAINS,
             self::MICRO_DENSE_SIDE_SALADS,
         ] as $list) {

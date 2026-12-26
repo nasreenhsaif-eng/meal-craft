@@ -150,7 +150,7 @@ final class AdaptedMenuBuilder
             'fixed_meals' => $fixedPortionMeals,
             'scheduled_soups_by_weekday' => ProductionWeeklyMenuSchedule::scheduledSoupsByWeekday($profile, null, $scheduleOptions),
             'scheduled_full_craft_by_weekday' => $scheduledFullCraft,
-            'production_meal_plan_id' => ProductionWeeklyMenuSchedule::resolveProductionMealPlan()?->id,
+            'production_meal_plan_id' => ProductionWeeklyMenuSchedule::resolveProductionMealPlan($profile)?->id,
         ];
     }
 

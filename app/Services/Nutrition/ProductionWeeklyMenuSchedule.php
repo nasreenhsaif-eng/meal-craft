@@ -10,6 +10,7 @@ use App\Models\Meal;
 use App\Models\MealPlan;
 use App\Models\MealPlanDayMeal;
 use App\Services\BalancedWeeklyRotationSchedule;
+use App\Services\KetobioticWeeklyMealPlanBuilder;
 use App\Services\NutrientDenseWeeklyMealPlanBuilder;
 use App\Services\NutrientDenseWeeklyRotationSchedule;
 use App\Support\ChiaDessertMeals;
@@ -29,6 +30,10 @@ final class ProductionWeeklyMenuSchedule
         $protocol = $profile !== null
             ? DietProtocol::tryFromStored($profile->diet_protocol)
             : null;
+
+        if ($protocol === DietProtocol::Ketobiotic) {
+            return self::resolveKetobioticProductionMealPlan();
+        }
 
         if ($protocol === DietProtocol::NutrientDense || $protocol === DietProtocol::Balanced) {
             $configuredId = config('customer_nutrition.nutrient_dense_production_meal_plan_id');
@@ -88,6 +93,29 @@ final class ProductionWeeklyMenuSchedule
         return MealPlan::query()
             ->where('schema_type', MealPlanSchemaType::WeeklyStructured)
             ->published()
+            ->latest('id')
+            ->first();
+    }
+
+    public static function resolveKetobioticProductionMealPlan(): ?MealPlan
+    {
+        $published = MealPlan::query()
+            ->where('schema_type', MealPlanSchemaType::WeeklyStructured)
+            ->published()
+            ->where('name', KetobioticWeeklyMealPlanBuilder::PLAN_NAME)
+            ->latest('id')
+            ->first();
+
+        if ($published !== null) {
+            return $published;
+        }
+
+        return MealPlan::query()
+            ->where('schema_type', MealPlanSchemaType::WeeklyStructured)
+            ->where(function ($query): void {
+                $query->where('name', KetobioticWeeklyMealPlanBuilder::PLAN_NAME)
+                    ->orWhere('plan_category', 'ketobiotic');
+            })
             ->latest('id')
             ->first();
     }
