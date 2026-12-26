@@ -39,8 +39,8 @@ export default function MealPlanCard({
     const btnRow = '!h-[36px] !min-h-[36px] !px-3 !text-[12px]';
 
     return (
-        <article className={`relative ${DECK_SHELL} ${className}`.trim()}>
-            <div className="relative flex w-full min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-white shadow-none">
+        <article className={`relative h-full ${DECK_SHELL} ${className}`.trim()}>
+            <div className="relative flex h-full w-full min-h-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-white shadow-none">
                 <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-soft">
                     {showImage ? (
                         <img
@@ -75,7 +75,7 @@ export default function MealPlanCard({
                     )}
                 </div>
 
-                <div className="relative flex flex-col gap-0 px-3 pb-2 pt-0">
+                <div className="relative flex flex-1 flex-col gap-0 px-3 pb-2 pt-0">
                     {showImage ? (
                         <div className="min-h-[2.5rem] shrink-0">
                             <h3
@@ -92,17 +92,15 @@ export default function MealPlanCard({
                         </div>
                     ) : null}
 
-                    {dateRangeLabel ? (
-                        <p
-                            className={`text-center font-body text-sm font-semibold text-[#5A6B44] ${
-                                showImage ? 'mt-1' : 'mt-2'
-                            }`}
-                        >
-                            {dateRangeLabel}
-                        </p>
-                    ) : null}
+                    <p
+                        className={`min-h-[1.25rem] text-center font-body text-sm font-semibold text-[#5A6B44] ${
+                            showImage ? 'mt-1' : 'mt-2'
+                        }`}
+                    >
+                        {dateRangeLabel ?? '\u00a0'}
+                    </p>
 
-                    <div className="mt-2 w-full shrink-0 pb-0.5">
+                    <div className="mt-auto w-full shrink-0 pt-2 pb-0.5">
                         <Button
                             type="button"
                             label={primaryActionLabel}

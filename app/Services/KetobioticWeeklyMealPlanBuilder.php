@@ -7,7 +7,6 @@ use App\Enums\MealPlanSlotType;
 use App\Models\Meal;
 use App\Models\MealCalorieTier;
 use App\Models\MealPlan;
-use App\Models\MealPlanDayMeal;
 use App\Support\CraftLibraryTierMap;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +35,11 @@ final class KetobioticWeeklyMealPlanBuilder
     public function build(): array
     {
         return DB::transaction(function (): array {
-            $this->removeExistingPlan();
-
             [$dailyProtein, $dailyCarbs, $dailyFat] = $this->referenceDailyMacros();
 
             $slots = $this->buildSlotPayload();
 
-            $plan = app(MealPlanService::class)->createWeeklyStructuredPlanFromScheduler(
+            $plan = app(MealPlanService::class)->upsertWeeklyStructuredPlanFromScheduler(
                 self::PLAN_NAME,
                 self::PLAN_GOAL,
                 MealPlanLibraryCategory::Ketobiotic,
@@ -261,17 +258,5 @@ final class KetobioticWeeklyMealPlanBuilder
             'fat_g' => (float) ($persisted['fat'] ?? 0),
             'protein_g' => (float) ($persisted['protein'] ?? 0),
         ];
-    }
-
-    private function removeExistingPlan(): void
-    {
-        $existing = MealPlan::query()->where('name', self::PLAN_NAME)->first();
-
-        if ($existing === null) {
-            return;
-        }
-
-        MealPlanDayMeal::query()->where('meal_plan_id', $existing->id)->delete();
-        $existing->delete();
     }
 }

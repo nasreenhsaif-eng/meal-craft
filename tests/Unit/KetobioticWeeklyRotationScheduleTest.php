@@ -36,34 +36,48 @@ test('ketobiotic weekly rotation excludes coconut grapefruit salad from the side
         ->toBe(KetobioticWeeklyRotationSchedule::CLASSIC_GARDEN_SALAD_ID);
 });
 
-test('ketobiotic weekly rotation includes swapped chicken and fish mains', function (): void {
+test('ketobiotic weekly rotation includes every ketobiotic main', function (): void {
     $scheduled = KetobioticWeeklyRotationSchedule::allScheduledMealIds();
 
-    foreach (KetobioticWeeklyRotationSchedule::SWAPPED_KETOBIOTIC_MAIN_IDS as $mealId) {
+    foreach (KetobioticWeeklyRotationSchedule::KETOBIOTIC_MAIN_IDS as $mealId) {
         expect($scheduled)->toContain($mealId);
     }
 });
 
-test('ketobiotic weekly rotation fills both dessert slots from the low-sugar pool', function (): void {
+test('ketobiotic weekly rotation pins the berry coconut salad and keeps chia out of desserts', function (): void {
     foreach (range(1, 7) as $day) {
         $dessertOne = KetobioticWeeklyRotationSchedule::mealIdForDay($day, MealPlanSlotType::Dessert, 1);
         $dessertTwo = KetobioticWeeklyRotationSchedule::mealIdForDay($day, MealPlanSlotType::Dessert, 2);
 
-        expect($dessertOne)->toBeIn(KetobioticWeeklyRotationSchedule::KETOBIOTIC_DESSERT_IDS)
-            ->and($dessertTwo)->toBeIn(KetobioticWeeklyRotationSchedule::KETOBIOTIC_DESSERT_IDS)
-            ->and($dessertOne)->not->toBe($dessertTwo);
+        expect($dessertOne)->toBe(KetobioticWeeklyRotationSchedule::BERRY_COCONUT_NUT_SALAD_ID)
+            ->and($dessertTwo)->toBeIn(KetobioticWeeklyRotationSchedule::ROTATING_DESSERT_IDS)
+            ->and($dessertOne)->not->toBe($dessertTwo)
+            ->and($dessertTwo)->not->toBe(KetobioticWeeklyRotationSchedule::CHIA_BREAKFAST_ID);
     }
 
-    expect(KetobioticWeeklyRotationSchedule::mealIdForDay(1, MealPlanSlotType::Dessert, 2))
-        ->toBe(434)
+    expect(KetobioticWeeklyRotationSchedule::mealIdForDay(1, MealPlanSlotType::Dessert, 1))
+        ->toBe(436)
+        ->and(KetobioticWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 1))
+        ->toBe('Berry, Coconut Meat & Nut Salad')
+        ->and(KetobioticWeeklyRotationSchedule::mealIdForDay(1, MealPlanSlotType::Dessert, 2))
+        ->toBe(426)
         ->and(KetobioticWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Soup, 2))
         ->toBe('Bone Broth Cup');
+
+    $dessertIds = [];
+
+    foreach (range(1, 7) as $day) {
+        $dessertIds[] = KetobioticWeeklyRotationSchedule::mealIdForDay($day, MealPlanSlotType::Dessert, 1);
+        $dessertIds[] = KetobioticWeeklyRotationSchedule::mealIdForDay($day, MealPlanSlotType::Dessert, 2);
+    }
+
+    expect($dessertIds)->not->toContain(433);
 });
 
-test('ketobiotic weekly rotation schedules only the swapped mains and lower-carb soups', function (): void {
+test('ketobiotic weekly rotation schedules only ketobiotic mains and lower-carb soups', function (): void {
     $scheduled = KetobioticWeeklyRotationSchedule::allScheduledMealIds();
-    $allowedMains = KetobioticWeeklyRotationSchedule::SWAPPED_KETOBIOTIC_MAIN_IDS;
-    $removed = [292, 313, 340, 319, 317, 315, 387, 413, 389, 318, 334, 375, 378, 407, 298];
+    $allowedMains = KetobioticWeeklyRotationSchedule::KETOBIOTIC_MAIN_IDS;
+    $removed = [292, 313, 340, 319, 315, 375, 378, 407, 298];
 
     foreach (range(1, 7) as $day) {
         $dayMains = [];
@@ -84,6 +98,29 @@ test('ketobiotic weekly rotation schedules only the swapped mains and lower-carb
 
     foreach ($removed as $mealId) {
         expect($scheduled)->not->toContain($mealId);
+    }
+});
+
+test('ketobiotic weekly rotation has no same-day option duplicates and no consecutive main repeats', function (): void {
+    $previousMains = [];
+
+    foreach (range(1, 7) as $day) {
+        $dayIds = [];
+        $dayMains = [];
+
+        foreach (MealPlanSlotType::daySlotTemplate() as [$slotType, $slotIndex]) {
+            $mealId = KetobioticWeeklyRotationSchedule::mealIdForDay($day, $slotType, $slotIndex);
+            $dayIds[] = $mealId;
+
+            if ($slotType === MealPlanSlotType::Main) {
+                $dayMains[] = $mealId;
+            }
+        }
+
+        expect($dayIds)->toHaveCount(count(array_unique($dayIds)))
+            ->and(array_intersect($previousMains, $dayMains))->toBe([]);
+
+        $previousMains = $dayMains;
     }
 });
 
