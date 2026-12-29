@@ -1,3 +1,5 @@
+import { formatVanillaPodLine, formatVanillaPodShoppingAmount } from './formatVanillaPodQuantity.js';
+
 /** One large egg is stored and calculated as 50 g. Display uses counts. */
 export const LARGE_EGG_GRAMS = 50;
 
@@ -118,7 +120,7 @@ export function formatWholeEggCountForServings(name, quantity, unit = 'g', multi
  * @param {unknown} name
  * @param {unknown} quantity
  * @param {unknown} [unit]
- * @param {{ multiplier?: unknown; gramSuffix?: string }} [options]
+ * @param {{ multiplier?: unknown; gramSuffix?: string; kitchenCueBands?: Array<{ below: number | null; upTo: number; label: string }> }} [options]
  * @returns {string}
  */
 export function formatIngredientQuantityLine(name, quantity, unit = 'g', options = {}) {
@@ -144,6 +146,20 @@ export function formatIngredientQuantityLine(name, quantity, unit = 'g', options
     const unitLabel = String(unit ?? 'g').trim() || 'g';
 
     if (isGramUnit(unitLabel)) {
+        const vanillaPodLine = formatVanillaPodLine(trimmedName, scaled);
+
+        if (vanillaPodLine) {
+            return vanillaPodLine;
+        }
+
+        const cueBand = (Array.isArray(options.kitchenCueBands) ? options.kitchenCueBands : []).find((band) =>
+            band?.below != null ? scaled < Number(band.below) : scaled <= Number(band?.upTo),
+        );
+
+        if (cueBand?.label) {
+            return `${cueBand.label} ${trimmedName}`;
+        }
+
         return `${formatted}${suffix} ${trimmedName}`.trim();
     }
 
@@ -160,5 +176,7 @@ export function formatIngredientQuantityLine(name, quantity, unit = 'g', options
  * @returns {string}
  */
 export function formatShoppingEggAmount(name, amount, unit, fallbackLabel) {
-    return formatWholeEggCount(name, amount, unit) ?? fallbackLabel;
+    const vanillaPodAmount = isGramUnit(unit) ? formatVanillaPodShoppingAmount(name, amount) : null;
+
+    return formatWholeEggCount(name, amount, unit) ?? vanillaPodAmount ?? fallbackLabel;
 }

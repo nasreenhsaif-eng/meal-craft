@@ -16,6 +16,32 @@ describe('parseIngredientDisplayLine', () => {
         });
     });
 
+    it('parses vanilla pod lines back into grams', () => {
+        expect(parseIngredientDisplayLine('¼ vanilla pod (scraped seeds)')).toEqual({
+            name: 'Vanilla Pods',
+            amount: 1,
+            unit: 'g',
+        });
+        expect(parseIngredientDisplayLine('1½ vanilla pods (scraped seeds)')).toEqual({
+            name: 'Vanilla Pods',
+            amount: 6,
+            unit: 'g',
+        });
+    });
+
+    it('parses cue-only spice lines', () => {
+        expect(parseIngredientDisplayLine('a pinch Cinnamon')).toEqual({
+            name: 'Cinnamon',
+            amount: 0.5,
+            unit: 'g',
+        });
+        expect(parseIngredientDisplayLine('¼ tsp Sea Salt')).toEqual({
+            name: 'Sea Salt',
+            amount: 1,
+            unit: 'g',
+        });
+    });
+
     it('returns name-only when no quantity', () => {
         expect(parseIngredientDisplayLine('Salt')).toEqual({
             name: 'Salt',

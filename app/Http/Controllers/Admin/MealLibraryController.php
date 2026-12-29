@@ -41,6 +41,7 @@ use App\Support\MealTiersLibraryPresentation;
 use App\Support\RawPrepIngredientPresentation;
 use App\Support\SaladMealPresentation;
 use App\Support\SickleCellNutrientRdi;
+use App\Support\VanillaPodPresentation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -1080,6 +1081,14 @@ class MealLibraryController extends Controller
             }
         }
 
+        if (VanillaPodPresentation::isVanillaPodIngredient($ingredient)) {
+            $podLabel = VanillaPodPresentation::formatLine($grams);
+
+            if ($podLabel !== null) {
+                return $podLabel;
+            }
+        }
+
         if (RawPrepIngredientPresentation::isRawPrepIngredient($ingredient)) {
             return RawPrepIngredientPresentation::formatLine($grams, $formattedGrams, $ingredient);
         }
@@ -1101,7 +1110,7 @@ class MealLibraryController extends Controller
             $adaptedAmount = $adaptedRow['adapted_amount'] ?? null;
 
             if ($adaptedAmount !== null && $unit !== '' && $unit !== 'g') {
-                if (KitchenSpoonPresentation::appliesTo($ingredient) && $grams > 0) {
+                if (KitchenSpoonPresentation::appliesToGrams($ingredient, $grams)) {
                     return KitchenSpoonPresentation::formatLibraryLine($ingredient, $grams, $formattedGrams);
                 }
 
@@ -1117,7 +1126,7 @@ class MealLibraryController extends Controller
             }
         }
 
-        if ($grams > 0 && KitchenSpoonPresentation::appliesTo($ingredient)) {
+        if (KitchenSpoonPresentation::appliesToGrams($ingredient, $grams)) {
             return KitchenSpoonPresentation::formatLibraryLine($ingredient, $grams, $formattedGrams);
         }
 
@@ -1604,6 +1613,7 @@ class MealLibraryController extends Controller
             )),
             'is_g6pd_trigger' => IngredientG6pdSafety::ingredientHasEffectiveG6pdTrigger($ingredient),
             'is_prepared_base' => $ingredient->isPreparedBaseIngredient(),
+            'kitchen_cue_bands' => KitchenSpoonPresentation::smallMeasureBands($ingredient),
             'finished_weight_grams' => $ingredient->finished_weight_grams !== null
                 ? (float) $ingredient->finished_weight_grams
                 : null,

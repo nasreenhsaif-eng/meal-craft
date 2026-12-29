@@ -114,6 +114,10 @@ final class EggIngredientPresentation
             }
         }
 
+        if (VanillaPodPresentation::isVanillaPodName($name)) {
+            return VanillaPodPresentation::shoppingAmountLabel($grams) ?? $gramsLabel;
+        }
+
         return $gramsLabel;
     }
 

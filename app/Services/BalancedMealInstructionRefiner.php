@@ -90,9 +90,23 @@ final class BalancedMealInstructionRefiner
                 continue;
             }
 
+            $mealInstructions = $instructions;
+
+            if (
+                $libraryKey === MealLibraryKey::Tiers
+                && $mealName === 'Saffron Pumpkin Muffin'
+                && ! $meal->ingredients()->where('name', 'Honey (Raw)')->exists()
+            ) {
+                $mealInstructions = str_replace(
+                    'whisk the pumpkin puree, eggs, bloomed saffron (with liquid), and raw honey',
+                    'whisk the pumpkin puree, eggs, and bloomed saffron (with liquid)',
+                    $mealInstructions,
+                );
+            }
+
             $meal->update([
-                'instructions' => $instructions,
-                'description' => $instructions,
+                'instructions' => $mealInstructions,
+                'description' => $mealInstructions,
             ]);
             $applied = true;
         }

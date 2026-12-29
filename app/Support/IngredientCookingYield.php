@@ -349,9 +349,9 @@ final class IngredientCookingYield
             $cooked += self::estimatedCookedGrams($ingredient, $input);
         }
 
-        $cooked = round($cooked, 1);
-        $rawInput = round($rawInput, 1);
-        $baseGrams = round($baseGrams, 1);
+        $cooked = self::roundYieldDisplayGrams($cooked);
+        $rawInput = self::roundYieldDisplayGrams($rawInput);
+        $baseGrams = self::roundYieldDisplayGrams($baseGrams);
 
         if ($cooked <= 0) {
             return [
@@ -380,6 +380,22 @@ final class IngredientCookingYield
             'finished_base_grams' => $baseGrams,
             'note' => $note,
         ];
+    }
+
+    /**
+     * Kitchen display grams for yield notes: nearest 5 g at 50 g+, otherwise nearest 1 g.
+     */
+    private static function roundYieldDisplayGrams(float $grams): float
+    {
+        if ($grams <= 0) {
+            return 0.0;
+        }
+
+        if ($grams >= 50.0) {
+            return round($grams / 5.0) * 5.0;
+        }
+
+        return round($grams);
     }
 
     private static function formatGrams(float $grams): string

@@ -35,4 +35,23 @@ describe('formatWholeEggCount', () => {
         expect(formatIngredientQuantityLine('Egg', 55, 'g')).toBe('55g Egg');
         expect(formatShoppingEggAmount('Egg', 55, 'g', '55 g')).toBe('55 g');
     });
+
+    it('uses server kitchen cue bands for small amounts', () => {
+        const kitchenCueBands = [
+            { below: 0.8, upTo: 0.8, label: 'a pinch' },
+            { below: null, upTo: 2, label: '¼ tsp' },
+        ];
+
+        expect(formatIngredientQuantityLine('Cinnamon', 0.2, 'g', { kitchenCueBands })).toBe('a pinch Cinnamon');
+        expect(formatIngredientQuantityLine('Cinnamon', 2, 'g', { kitchenCueBands })).toBe('¼ tsp Cinnamon');
+        expect(formatIngredientQuantityLine('Cinnamon', 5, 'g', { kitchenCueBands })).toBe('5g Cinnamon');
+    });
+
+    it('shows vanilla pods as pod counts', () => {
+        expect(formatIngredientQuantityLine('Vanilla Pods', 1, 'g')).toBe('¼ vanilla pod (scraped seeds)');
+        expect(formatIngredientQuantityLine('Vanilla Pods', 2, 'g', { multiplier: 2 })).toBe(
+            '1 vanilla pod (scraped seeds)',
+        );
+        expect(formatShoppingEggAmount('Vanilla Pods', 2, 'g', '2 g')).toBe('½ pod');
+    });
 });

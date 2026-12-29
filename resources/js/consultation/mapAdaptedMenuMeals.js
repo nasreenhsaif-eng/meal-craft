@@ -37,7 +37,7 @@ import { buildNutritionalDataFromNutrition } from '../meal-library/buildNutritio
 import { formatIngredientQuantityLine } from '../meal-library/formatWholeEggQuantity.js';
 
 /**
- * @param {Array<{ name?: string; adapted_amount_grams?: number; unit?: string; adapted_amount?: number | null }>} [ingredients]
+ * @param {Array<{ name?: string; adapted_amount_grams?: number; kitchen_cue_line?: string | null; unit?: string; adapted_amount?: number | null }>} [ingredients]
  * @returns {string[]}
  */
 function buildAdaptedIngredientLines(ingredients) {
@@ -50,6 +50,11 @@ function buildAdaptedIngredientLines(ingredients) {
             const name = String(row?.name ?? '').trim();
             if (!name) {
                 return null;
+            }
+
+            const kitchenCueLine = String(row.kitchen_cue_line ?? '').trim();
+            if (kitchenCueLine !== '') {
+                return kitchenCueLine;
             }
 
             const grams = Number(row.adapted_amount_grams ?? 0);

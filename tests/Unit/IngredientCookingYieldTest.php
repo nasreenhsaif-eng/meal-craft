@@ -118,5 +118,40 @@ test('meal yield summary combines raw shrink and base finished grams', function 
     expect($summary['estimated_cooked_grams'])->toBe(155.0)
         ->and($summary['raw_or_dry_input_grams'])->toBe(100.0)
         ->and($summary['finished_base_grams'])->toBe(80.0)
-        ->and($summary['note'])->toContain('155');
+        ->and($summary['note'])->toContain('155')
+        ->and($summary['note'])->not->toMatch('/\d+\.\d+/');
+});
+
+test('meal yield summary rounds display grams so notes never show decimals', function (): void {
+    $chicken = new Ingredient([
+        'name' => ChickenBreastYield::RAW_INGREDIENT_NAME,
+        'calories' => 120,
+        'usda_food_category' => 'Proteins',
+    ]);
+    $chia = new Ingredient([
+        'name' => 'Chia Seeds',
+        'calories' => 486,
+        'usda_food_category' => 'Fats/Nuts',
+    ]);
+    $base = new Ingredient([
+        'name' => 'Homemade Coconut Milk (Base)',
+        'calories' => 180,
+        'usda_food_category' => IngredientLibraryCategory::BaseIngredient,
+    ]);
+
+    $chicken->setRelation('pivot', (object) ['amount_grams' => 101]);
+    $chia->setRelation('pivot', (object) ['amount_grams' => 8.2]);
+    $base->setRelation('pivot', (object) ['amount_grams' => 60]);
+
+    $chickenSummary = IngredientCookingYield::mealYieldSummary([$chicken]);
+    $chiaSummary = IngredientCookingYield::mealYieldSummary([$chia, $base]);
+
+    expect($chickenSummary['estimated_cooked_grams'])->toBe(75.0)
+        ->and($chickenSummary['raw_or_dry_input_grams'])->toBe(100.0)
+        ->and($chickenSummary['note'])->toContain('Estimated cooked yield: 75 g')
+        ->and($chickenSummary['note'])->not->toMatch('/\d+\.\d+/')
+        ->and($chiaSummary['estimated_cooked_grams'])->toBe(70.0)
+        ->and($chiaSummary['raw_or_dry_input_grams'])->toBe(8.0)
+        ->and($chiaSummary['note'])->toContain('Estimated cooked yield: 70 g')
+        ->and($chiaSummary['note'])->not->toMatch('/\d+\.\d+/');
 });

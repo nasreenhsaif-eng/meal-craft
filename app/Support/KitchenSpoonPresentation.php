@@ -31,6 +31,18 @@ final class KitchenSpoonPresentation
     /** Finely sliced fresh chillies (g per tsp). */
     private const FRESH_CHILLI_G_PER_TSP = 2.0;
 
+    /** Small amounts at or below this use pinch, drops, or ¼ tsp cues. */
+    private const SMALL_MEASURE_MAX_GRAMS = 2.0;
+
+    /** Dry spices, salt, and powders below this show as a pinch. */
+    private const PINCH_BELOW_GRAMS = 0.8;
+
+    /** Extracts and liquid essences below this show as a few drops. */
+    private const DROPS_BELOW_GRAMS = 1.0;
+
+    /** Raw garlic up to this weight shows as a clove count. */
+    private const GARLIC_CLOVE_MAX_GRAMS = 5.0;
+
     /**
      * Name-fragment overrides for dry spice / seed teaspoon densities (g per tsp).
      * Longer / more specific needles should appear before shorter ones.
@@ -86,6 +98,30 @@ final class KitchenSpoonPresentation
         return self::isSauceDressingOrPaste($ingredient);
     }
 
+    /**
+     * Whether a kitchen cue applies at this weight. Extra powders, spices, and
+     * essences only get a cue in the small-measure range.
+     */
+    public static function appliesToGrams(Ingredient $ingredient, float $grams): bool
+    {
+        if ($grams <= 0 || VanillaPodPresentation::isVanillaPodIngredient($ingredient)) {
+            return false;
+        }
+
+        if (self::isRawGarlic($ingredient)) {
+            return $grams <= self::GARLIC_CLOVE_MAX_GRAMS;
+        }
+
+        if (self::appliesTo($ingredient)) {
+            return true;
+        }
+
+        return $grams <= self::SMALL_MEASURE_MAX_GRAMS
+            && (self::isExtractOrEssence($ingredient)
+                || self::isAdditionalDrySpiceOrPowder($ingredient)
+                || self::isSesameSeeds($ingredient));
+    }
+
     public static function isSauceDressingOrPaste(Ingredient $ingredient): bool
     {
         $name = strtolower(trim($ingredient->name));
@@ -115,8 +151,16 @@ final class KitchenSpoonPresentation
      */
     public static function labelForGrams(Ingredient $ingredient, float $grams): ?string
     {
-        if ($grams <= 0 || ! self::appliesTo($ingredient)) {
+        if (! self::appliesToGrams($ingredient, $grams)) {
             return null;
+        }
+
+        if (self::isRawGarlic($ingredient)) {
+            return $grams <= self::SMALL_MEASURE_MAX_GRAMS ? '½ clove' : '1 clove';
+        }
+
+        if ($grams <= self::SMALL_MEASURE_MAX_GRAMS) {
+            return self::labelForSmallGrams($ingredient, $grams);
         }
 
         if (self::isDrySpoonIngredient($ingredient)) {
@@ -124,6 +168,58 @@ final class KitchenSpoonPresentation
         }
 
         return self::labelForLiquidOrPasteGrams($ingredient, $grams);
+    }
+
+    /**
+     * Cue-only recipe line for small amounts, e.g. "a pinch Cinnamon".
+     */
+    public static function smallMeasureLine(Ingredient $ingredient, float $grams, ?string $displayName = null): ?string
+    {
+        $maxGrams = self::isRawGarlic($ingredient) ? self::GARLIC_CLOVE_MAX_GRAMS : self::SMALL_MEASURE_MAX_GRAMS;
+
+        if ($grams <= 0 || $grams > $maxGrams) {
+            return null;
+        }
+
+        $label = self::labelForGrams($ingredient, $grams);
+
+        if ($label === null || $label === '') {
+            return null;
+        }
+
+        return $label.' '.($displayName ?? $ingredient->name);
+    }
+
+    /**
+     * Cue ranges for client-side recipe lines, ordered from smallest to largest.
+     *
+     * @return list<array{below: float|null, upTo: float, label: string}>
+     */
+    public static function smallMeasureBands(Ingredient $ingredient): array
+    {
+        if (! self::appliesToGrams($ingredient, 1.0)) {
+            return [];
+        }
+
+        if (self::isRawGarlic($ingredient)) {
+            return [
+                ['below' => null, 'upTo' => self::SMALL_MEASURE_MAX_GRAMS, 'label' => '½ clove'],
+                ['below' => null, 'upTo' => self::GARLIC_CLOVE_MAX_GRAMS, 'label' => '1 clove'],
+            ];
+        }
+
+        $bands = [];
+        $tinyLabel = self::labelForSmallGrams($ingredient, 0.1);
+
+        if ($tinyLabel === 'a few drops') {
+            $bands[] = ['below' => self::DROPS_BELOW_GRAMS, 'upTo' => self::DROPS_BELOW_GRAMS, 'label' => $tinyLabel];
+        } elseif ($tinyLabel === 'a pinch') {
+            $bands[] = ['below' => self::PINCH_BELOW_GRAMS, 'upTo' => self::PINCH_BELOW_GRAMS, 'label' => $tinyLabel];
+        }
+
+        $bands[] = ['below' => null, 'upTo' => self::SMALL_MEASURE_MAX_GRAMS, 'label' => '¼ tsp'];
+
+        return $bands;
     }
 
     /**
@@ -145,6 +241,12 @@ final class KitchenSpoonPresentation
      */
     public static function formatTierLine(Ingredient $ingredient, float $grams, string $formattedGrams): string
     {
+        $smallLine = self::smallMeasureLine($ingredient, $grams);
+
+        if ($smallLine !== null) {
+            return $smallLine;
+        }
+
         $gramsPart = self::appendToGrams($formattedGrams.'g', $ingredient, $grams);
 
         return $ingredient->name.' — '.$gramsPart;
@@ -155,6 +257,12 @@ final class KitchenSpoonPresentation
      */
     public static function formatLibraryLine(Ingredient $ingredient, float $grams, string $formattedGrams): string
     {
+        $smallLine = self::smallMeasureLine($ingredient, $grams);
+
+        if ($smallLine !== null) {
+            return $smallLine;
+        }
+
         $gramsPart = self::appendToGrams($formattedGrams.'g', $ingredient, $grams);
 
         return $gramsPart.' '.$ingredient->name;
@@ -168,6 +276,84 @@ final class KitchenSpoonPresentation
             || KitchenPortionRounding::isFreshChilli($ingredient);
     }
 
+    private static function isRawGarlic(Ingredient $ingredient): bool
+    {
+        return in_array(strtolower(trim($ingredient->name)), ['garlic (raw)', 'garlic', 'fresh garlic', 'garlic (fresh)'], true);
+    }
+
+    private static function isSesameSeeds(Ingredient $ingredient): bool
+    {
+        return preg_match('/^(?:(?:black|white|toasted)\s+)?sesame seeds?$/', strtolower(trim($ingredient->name))) === 1;
+    }
+
+    private static function labelForSmallGrams(Ingredient $ingredient, float $grams): string
+    {
+        if (self::isSesameSeeds($ingredient)) {
+            return '¼ tsp';
+        }
+
+        if (self::isExtractOrEssence($ingredient)) {
+            return $grams < self::DROPS_BELOW_GRAMS ? 'a few drops' : '¼ tsp';
+        }
+
+        $isDry = self::isDrySpoonIngredient($ingredient) || self::isAdditionalDrySpiceOrPowder($ingredient);
+
+        if ($isDry && $grams < self::PINCH_BELOW_GRAMS) {
+            return 'a pinch';
+        }
+
+        return '¼ tsp';
+    }
+
+    private static function isExtractOrEssence(Ingredient $ingredient): bool
+    {
+        $name = strtolower(trim($ingredient->name));
+
+        if (preg_match('/\b(extract|essence)\b/', $name) === 1) {
+            return true;
+        }
+
+        if (preg_match('/\b(rose|orange blossom|orange flower|blossom|kewra) water\b/', $name) === 1) {
+            return true;
+        }
+
+        return str_contains($name, 'vanilla')
+            && preg_match('/\b(pod|pods|bean|beans|powder)\b/', $name) !== 1;
+    }
+
+    public static function isSmallSpiceBlendBase(Ingredient $ingredient, float $grams): bool
+    {
+        return $grams > 0
+            && $grams <= self::SMALL_MEASURE_MAX_GRAMS
+            && str_contains(strtolower($ingredient->name), '(base)')
+            && self::isAdditionalDrySpiceOrPowder($ingredient);
+    }
+
+    private static function isAdditionalDrySpiceOrPowder(Ingredient $ingredient): bool
+    {
+        $name = strtolower(trim($ingredient->name));
+        $category = strtolower(trim((string) ($ingredient->usda_food_category ?? '')));
+
+        if ($name === '' || str_contains($name, '(raw)') || str_contains($name, 'fresh')) {
+            return false;
+        }
+
+        if (str_contains($name, '(base)')) {
+            return preg_match('/\b(seasoning|spices?|ras el hanout|masala|za.?atar)\b/', $name) === 1
+                && preg_match('/\b(paste|sauce|dressing|marinade|rub)\b/', $name) !== 1;
+        }
+
+        if (preg_match('/\b(paste|sauce|dressing|pod|pods|gochujang|galangal|horseradish|lemongrass)\b/', $name) === 1) {
+            return false;
+        }
+
+        if (preg_match('/\b(powder|seasoning|spices?)\b/', $name) === 1) {
+            return true;
+        }
+
+        return str_contains($category, 'spice');
+    }
+
     private static function labelForDryGrams(Ingredient $ingredient, float $grams): string
     {
         $gPerTsp = self::gramsPerTeaspoonForDry($ingredient);
@@ -176,14 +362,9 @@ final class KitchenSpoonPresentation
             $gPerTsp = self::DEFAULT_DRY_G_PER_TSP;
         }
 
-        // Very small salt/pepper pinches.
-        if ($grams <= 0.5 && self::isPinchFriendlySpice($ingredient)) {
-            return 'pinch';
-        }
-
         $teaspoons = $grams / $gPerTsp;
 
-        return self::formatFromTeaspoons($teaspoons, allowPinch: true);
+        return self::formatFromTeaspoons($teaspoons);
     }
 
     private static function labelForLiquidOrPasteGrams(Ingredient $ingredient, float $grams): string
@@ -192,13 +373,13 @@ final class KitchenSpoonPresentation
             && ! LiquidIngredientPresentation::isCookingOilIngredient($ingredient)) {
             $teaspoons = $grams / self::PASTE_G_PER_TSP;
 
-            return self::formatFromTeaspoons(max(0.25, $teaspoons), allowPinch: false);
+            return self::formatFromTeaspoons(max(0.25, $teaspoons));
         }
 
         $ml = LiquidIngredientPresentation::millilitersFromGrams($grams, $ingredient);
 
         if ($ml <= 0) {
-            return 'pinch';
+            return '¼ tsp';
         }
 
         // Prefer cups for larger liquid volumes.
@@ -215,14 +396,10 @@ final class KitchenSpoonPresentation
 
         // Oils always show at least a half teaspoon when present.
         if (LiquidIngredientPresentation::isCookingOilIngredient($ingredient)) {
-            return self::formatFromTeaspoons(max(0.5, $teaspoons), allowPinch: false);
+            return self::formatFromTeaspoons(max(0.5, $teaspoons));
         }
 
-        if ($ml < 1.25) {
-            return 'pinch';
-        }
-
-        return self::formatFromTeaspoons(max(0.25, $teaspoons), allowPinch: false);
+        return self::formatFromTeaspoons(max(0.25, $teaspoons));
     }
 
     private static function gramsPerTeaspoonForDry(Ingredient $ingredient): float
@@ -255,27 +432,10 @@ final class KitchenSpoonPresentation
         return self::DEFAULT_DRY_G_PER_TSP;
     }
 
-    private static function isPinchFriendlySpice(Ingredient $ingredient): bool
-    {
-        $name = strtolower(trim($ingredient->name));
-
-        foreach (['salt', 'pepper', 'chili flake', 'chilli flake', 'saffron', 'nutmeg'] as $needle) {
-            if (str_contains($name, $needle)) {
-                return true;
-            }
-        }
-
-        return KitchenPortionRounding::isFineMeasureSpice($ingredient);
-    }
-
-    private static function formatFromTeaspoons(float $teaspoons, bool $allowPinch): string
+    private static function formatFromTeaspoons(float $teaspoons): string
     {
         if ($teaspoons <= 0) {
-            return $allowPinch ? 'pinch' : '¼ tsp';
-        }
-
-        if ($allowPinch && $teaspoons < 0.125) {
-            return 'pinch';
+            return '¼ tsp';
         }
 
         // Promote to tablespoons when at least ~2½ tsp.
@@ -324,7 +484,7 @@ final class KitchenSpoonPresentation
             return '0 tsp';
         }
 
-        if (abs($teaspoons - 0.25) < 0.01) {
+        if ($teaspoons < 0.26) {
             return '¼ tsp';
         }
 

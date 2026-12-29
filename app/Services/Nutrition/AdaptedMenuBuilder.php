@@ -19,6 +19,7 @@ use App\Support\CulinaryBreakfastRebalancer;
 use App\Support\CulinaryPortionConstraints;
 use App\Support\EggIngredientPresentation;
 use App\Support\KitchenPortionRounding;
+use App\Support\KitchenSpoonPresentation;
 use App\Support\MealPlanSlotBasedDayNutrition;
 use App\Support\MealTiersCalorieTabs;
 use App\Support\PureCookingFatNutrition;
@@ -91,6 +92,13 @@ final class AdaptedMenuBuilder
             if (
                 ChiaDessertMeals::isChiaDessert($meal)
                 && $meal->name !== ChiaDessertMeals::resolveMealNameForProfile((string) $meal->name, $profile)
+            ) {
+                continue;
+            }
+
+            if (
+                ChiaDessertMeals::isKetobioticDairyFreeVariant((string) $meal->name)
+                && ! ChiaDessertMeals::usesKetobioticDairyFreeVariants($profile)
             ) {
                 continue;
             }
@@ -1352,6 +1360,7 @@ final class AdaptedMenuBuilder
                 'name' => $ingredient->name,
                 'baseline_amount_grams' => round($baselineGrams, 2),
                 'adapted_amount_grams' => $authoredGrams,
+                'kitchen_cue_line' => KitchenSpoonPresentation::smallMeasureLine($ingredient, $authoredGrams),
                 'baseline_amount' => null,
                 'adapted_amount' => null,
                 'unit' => 'g',
@@ -1888,6 +1897,7 @@ final class AdaptedMenuBuilder
                 'name' => $ingredient->name,
                 'baseline_amount_grams' => round($baselineGrams, 2),
                 'adapted_amount_grams' => $adaptedGrams,
+                'kitchen_cue_line' => KitchenSpoonPresentation::smallMeasureLine($ingredient, $adaptedGrams),
                 'baseline_amount' => $hasDisplayAmount ? (float) $pivotAmount : null,
                 'adapted_amount' => $hasDisplayAmount && $baselineGrams > 0
                     ? round((float) $pivotAmount * ($adaptedGrams / $baselineGrams), 4)
@@ -1967,6 +1977,7 @@ final class AdaptedMenuBuilder
                 'name' => $ingredient->name,
                 'baseline_amount_grams' => round($baselineGrams, 2),
                 'adapted_amount_grams' => $adaptedGrams,
+                'kitchen_cue_line' => KitchenSpoonPresentation::smallMeasureLine($ingredient, $adaptedGrams),
                 'baseline_amount' => $hasDisplayAmount ? (float) $pivotAmount : null,
                 'adapted_amount' => $hasDisplayAmount ? round((float) $pivotAmount * $multiplier, 4) : null,
                 'unit' => $hasDisplayAmount ? (string) $unitRaw : 'g',

@@ -81,6 +81,10 @@ final class RawPrepIngredientPresentation
             return $displayName.' ('.$suffix.')';
         }
 
+        if (KitchenSpoonPresentation::isSmallSpiceBlendBase($ingredient, $grams)) {
+            return KitchenSpoonPresentation::smallMeasureLine($ingredient, $grams, $displayName).' ('.$suffix.')';
+        }
+
         return sprintf('%sg %s (%s)', $formattedGrams, $displayName, $suffix);
     }
 

@@ -301,6 +301,14 @@ final class MealTiersLibraryPresentation
             }
         }
 
+        if (VanillaPodPresentation::isVanillaPodIngredient($ingredient)) {
+            $podLabel = VanillaPodPresentation::formatLine($grams);
+
+            if ($podLabel !== null) {
+                return $podLabel;
+            }
+        }
+
         if (RawPrepIngredientPresentation::isRawPrepIngredient($ingredient)) {
             return RawPrepIngredientPresentation::formatLine($grams, $formattedGrams, $ingredient);
         }
@@ -317,7 +325,7 @@ final class MealTiersLibraryPresentation
             return RawPrepIngredientPresentation::formatBaseLine($grams, $formattedGrams, $ingredient);
         }
 
-        if (KitchenSpoonPresentation::appliesTo($ingredient)) {
+        if (KitchenSpoonPresentation::appliesToGrams($ingredient, $grams)) {
             return KitchenSpoonPresentation::formatTierLine($ingredient, $grams, $formattedGrams);
         }
 

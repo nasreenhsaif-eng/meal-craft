@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\DietProtocol;
 use App\Models\CustomerProfile;
 use App\Models\Meal;
 use App\Services\BalancedChiaDessertRecipeRefiner;
@@ -11,6 +12,27 @@ use App\Services\BalancedChiaDessertRecipeRefiner;
  */
 final class ChiaDessertMeals
 {
+    /**
+     * Honey-free coconut versions served to dairy-free Ketobiotic profiles.
+     *
+     * @var array<string, string>
+     */
+    public const KETOBIOTIC_DAIRY_FREE_VARIANTS = [
+        'Spiced Crunch Greek Yogurt Chia Pudding' => 'Spiced Crunch Coconut Chia Pudding',
+        'Cacao & Almond Greek Yogurt Chia' => 'Cacao & Almond Chia Pudding',
+    ];
+
+    public static function isKetobioticDairyFreeVariant(string $mealName): bool
+    {
+        return in_array($mealName, self::KETOBIOTIC_DAIRY_FREE_VARIANTS, true);
+    }
+
+    public static function usesKetobioticDairyFreeVariants(CustomerProfile $profile): bool
+    {
+        return DietProtocol::tryFromStored($profile->diet_protocol) === DietProtocol::Ketobiotic
+            && self::profileAvoidsDairy($profile);
+    }
+
     /**
      * @return list<string>
      */
@@ -83,6 +105,14 @@ final class ChiaDessertMeals
             return $mealName;
         }
 
+        if (self::usesKetobioticDairyFreeVariants($profile)) {
+            $greekName = self::greekVariantMealName($mealName) ?? $mealName;
+
+            return self::KETOBIOTIC_DAIRY_FREE_VARIANTS[$greekName]
+                ?? self::coconutVariantMealName($mealName)
+                ?? $mealName;
+        }
+
         if (self::profileAvoidsDairy($profile)) {
             return self::coconutVariantMealName($mealName) ?? $mealName;
         }
@@ -103,7 +133,7 @@ final class ChiaDessertMeals
             ->with('ingredients')
             ->first();
 
-        if (! $resolved instanceof Meal) {
+        if (! $resolved instanceof Meal && ! self::usesKetobioticDairyFreeVariants($profile)) {
             $resolved = Meal::queryForMealLibrary()
                 ->where('name', $resolvedName)
                 ->with('ingredients')
