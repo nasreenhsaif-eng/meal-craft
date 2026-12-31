@@ -202,6 +202,7 @@ export default function MealTiersLibraryPage({
                 line: String(row.line),
                 ingredientId: Number(row.ingredient_id ?? row.ingredientId ?? 0) || undefined,
                 isBaseRecipe: Boolean(row.is_base_recipe ?? row.isBaseRecipe),
+                hasDiyBreakdown: Boolean(row.has_diy_breakdown ?? row.hasDiyBreakdown),
             }));
 
     const detailViewForMeal = (meal) => {

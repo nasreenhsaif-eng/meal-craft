@@ -130,6 +130,39 @@ export const salmonCashewCreamMealDetailFixture: MealDetailModel = {
         'Lemon Juice — 5 g',
         'Parsley — 3 g',
     ],
+    ingredientSections: [
+        {
+            title: 'Main / plated portions',
+            items: [
+                { line: '150g Salmon (raw, before cooking)', ingredientId: 1, isBaseRecipe: false },
+                {
+                    line: '90g Roasted Mixed Vegetables (cooked plated portion)',
+                    ingredientId: 2,
+                    isBaseRecipe: true,
+                    hasDiyBreakdown: true,
+                },
+            ],
+        },
+        {
+            title: 'Seasonings / spices',
+            items: [{ line: '1 clove Garlic (Raw)', ingredientId: 3, isBaseRecipe: false }],
+        },
+        {
+            title: 'Sauces & dressings',
+            items: [
+                {
+                    line: '20g Cashew Cream (cooked plated portion)',
+                    ingredientId: 4,
+                    isBaseRecipe: true,
+                    hasDiyBreakdown: true,
+                },
+            ],
+        },
+        {
+            title: 'Garnish',
+            items: [{ line: '3g Fresh Parsley', ingredientId: 5, isBaseRecipe: false }],
+        },
+    ],
     instructions: [
         'Prepare Roasted Mixed Vegetables (Base) per base recipe instructions.',
         'Pan-roast salmon fillet until cooked through, 4–5 minutes per side.',

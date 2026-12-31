@@ -60,7 +60,7 @@ test('classifies butternut squash as a vegetable not a fat', function () {
     $seeds = Ingredient::factory()->make(['name' => 'Pumpkin Seeds', 'usda_food_category' => 'Nuts']);
 
     expect(MealIngredientDisplayOrder::groupRank($squash))->toBe(MealIngredientDisplayOrder::GROUP_VEGETABLES)
-        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($squash))->toBe('carbs_veg')
+        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($squash))->toBe('main')
         ->and(MealIngredientDisplayOrder::groupRank($butter))->toBe(MealIngredientDisplayOrder::GROUP_FATS)
         ->and(MealIngredientDisplayOrder::groupRank($seeds))->toBe(MealIngredientDisplayOrder::GROUP_FATS);
 });

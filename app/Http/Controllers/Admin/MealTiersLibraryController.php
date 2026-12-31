@@ -33,12 +33,24 @@ class MealTiersLibraryController extends Controller
     {
         $this->copyService->purgeExcludedFromTiersLibrary();
 
-        $mealRows = Meal::queryForMealTiersLibrary()
-            ->with(['ingredients', 'calorieTiers.ingredients'])
-            ->get()
-            ->map(fn (Meal $meal): array => $this->toMealRow($meal))
-            ->values()
-            ->all();
+        $mealRows = [];
+
+        Meal::queryForMealTiersLibrary()
+            ->with([
+                'ingredients' => function ($query): void {
+                    $query->withCount('components');
+                },
+                'calorieTiers.ingredients' => function ($query): void {
+                    $query->withCount('components');
+                },
+            ])
+            ->chunk(8, function ($meals) use (&$mealRows): void {
+                foreach ($meals as $meal) {
+                    $mealRows[] = $this->toMealRow($meal);
+                    $meal->unsetRelation('ingredients');
+                    $meal->unsetRelation('calorieTiers');
+                }
+            });
 
         $classicMeals = Meal::queryForMealLibrary()
             ->get(['id', 'name', 'category'])
@@ -359,6 +371,7 @@ class MealTiersLibraryController extends Controller
                 'line' => (string) ($row['line'] ?? ''),
                 'ingredientId' => (int) ($row['ingredient_id'] ?? 0),
                 'isBaseRecipe' => (bool) ($row['is_base_recipe'] ?? false),
+                'hasDiyBreakdown' => (bool) ($row['has_diy_breakdown'] ?? $row['hasDiyBreakdown'] ?? false),
             ],
             $defaultTier['ingredients'] ?? [],
         );

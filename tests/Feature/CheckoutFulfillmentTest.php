@@ -110,5 +110,48 @@ test('customer home offers profile, meals plan, and summary destinations', funct
             ->where('mealPlanSummaryUrl', route('app.meal-plan'))
             ->where('fulfillmentUrl', route('checkout.fulfillment'))
             ->where('chooseByFridayLabel', MealPlanDateRange::dayLabel($chooseByFriday))
-            ->where('showPlanReady', true));
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', null));
+});
+
+test('customer home exposes diy fulfillment so the meal deadline can stay hidden', function () {
+    $customer = User::factory()->customer()->create();
+    $profile = CustomerProfile::factory()->for($customer)->create();
+    $profile->craftPlans()->create([
+        'craft_key' => 'full',
+        'fulfillment_choice' => 'diy',
+        'week_duration' => 5,
+        'selected_weekdays' => [1, 2, 3, 4, 5],
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('app.home'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('App/Home')
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', 'diy')
+            ->has('chooseByFridayLabel'));
+});
+
+test('customer home exposes partner kitchen fulfillment so the meal deadline can stay visible', function () {
+    $customer = User::factory()->customer()->create();
+    $profile = CustomerProfile::factory()->for($customer)->create();
+    $profile->craftPlans()->create([
+        'craft_key' => 'full',
+        'fulfillment_choice' => 'partner_kitchen',
+        'week_duration' => 5,
+        'selected_weekdays' => [1, 2, 3, 4, 5],
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('app.home'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('App/Home')
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', 'partner_kitchen')
+            ->has('chooseByFridayLabel'));
 });

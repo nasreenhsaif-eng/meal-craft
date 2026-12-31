@@ -96,6 +96,7 @@ class CustomerAppController extends Controller
                 'craftKey' => $latestCraftPlan->craft_key,
                 'weekDuration' => $latestCraftPlan->week_duration,
                 'submittedAt' => $latestCraftPlan->submitted_at?->toIso8601String(),
+                'fulfillmentChoice' => $latestCraftPlan->fulfillment_choice,
             ] : null,
             'planDateRange' => $planDateRange,
             'showPlanReady' => $showPlanReady,

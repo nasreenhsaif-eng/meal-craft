@@ -62,8 +62,8 @@ test('salad meal detail view separates salad and dressing ingredients and instru
             ->has('meals', 1)
             ->where('meals.0.title', 'Classic Garden Salad')
             ->has('meals.0.detailView.ingredientSections', 2)
-            ->where('meals.0.detailView.ingredientSections.0.title', 'Salad')
-            ->where('meals.0.detailView.ingredientSections.1.title', 'Dressing')
+            ->where('meals.0.detailView.ingredientSections.0.title', 'Main / plated portions')
+            ->where('meals.0.detailView.ingredientSections.1.title', 'Sauces & dressings')
             ->has('meals.0.detailView.instructionSections', 2)
             ->where('meals.0.detailView.instructionSections.0.title', 'Dressing')
             ->where('meals.0.detailView.instructionSections.1.title', 'Salad'));

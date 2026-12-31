@@ -224,7 +224,7 @@ test('copying a classic chicken meal into the tiers library creates a new row wi
             ->component('Admin/MealTiersLibrary')
             ->where('meals.0.title', 'Rosemary Garlic Chicken')
             ->where('meals.0.detailView.shortDescription', '')
-            ->where('meals.0.calorieTiers.0.ingredientSections.0.title', 'Protein')
+            ->where('meals.0.calorieTiers.0.ingredientSections.0.title', 'Main / plated portions')
             ->where('meals.0.calorieTiers.0.ingredientSections.0.items.0.ingredientId', fn ($id) => is_int($id) && $id > 0)
             ->where('meals.0.calorieTiers.0.ingredientSections.0.items.0.isBaseRecipe', false)
             ->where('meals.0.calorieTiers.0.ingredients.0.name', 'Chicken Breast')

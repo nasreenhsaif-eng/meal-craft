@@ -1,33 +1,17 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
+import { IconHeart, IconShield, IconTag } from '../../Components/Atoms/SvgIcons.jsx';
+import CategoryBadge from '../../Components/MealSystem/CategoryBadges.jsx';
 import CustomerAppBottomNav from '../../Components/Molecules/Customer/CustomerAppBottomNav.jsx';
 import FulfillmentOptionCards from '../../Components/Molecules/Customer/FulfillmentOptionCards.jsx';
 import CustomerInertiaShell from '../../Layouts/CustomerInertiaShell.jsx';
 import { formatCalorieRange } from '../../meal-craft/dailyTargetsCalculator.js';
 
-/** @type {Array<{ title: string; description: string; ctaHint?: string; ctaHref?: string }>} */
-const HOME_FEATURE_TEASERS = [
-    {
-        title: 'Ingredient Scanner',
-        description:
-            'Instantly identify harmful additives and verify food quality with our smart scanner.',
-        ctaHint: 'Coming soon',
-    },
-    {
-        title: 'Non-Toxic Kitchen Guide',
-        description:
-            'Audit your kitchen tools and discover which items may be leaching harmful chemicals into your food.',
-        ctaHint: 'Take the Quiz ›',
-        ctaHref: '/non-toxic-kitchen-guide',
-    },
-    {
-        title: 'Health Tracking',
-        description:
-            'Monitor inflammation markers and track your wellness journey with detailed insights.',
-        ctaHint: 'Coming soon',
-    },
-];
+const PLAYFAIR = { fontFamily: '"Playfair Display", Georgia, serif' };
+
+const KITCHEN_GUIDE_HREF = '/non-toxic-kitchen-guide';
+const SCANNER_HREF = '/shop/scanner';
 
 /**
  * @param {{
@@ -47,6 +31,57 @@ function dailyCaloriesDisplay(profile) {
     const snapped = Number(profile?.dailyCalorieTarget);
 
     return Number.isFinite(snapped) && snapped > 0 ? snapped : null;
+}
+
+/**
+ * @param {string | null | undefined} style
+ */
+function macroStyleLabel(style) {
+    if (typeof style !== 'string' || style.trim() === '') {
+        return '—';
+    }
+
+    return style.replaceAll('_', ' ');
+}
+
+/**
+ * @param {{ label: string; value: string }} props
+ */
+function TargetPill({ label, value }) {
+    return (
+        <div className="min-w-0 rounded-card border border-[#556C37]/25 bg-white px-ds-md py-ds-sm">
+            <p className="m-0 font-montserrat text-caption font-semibold uppercase tracking-wide text-[#916F19]">
+                {label}
+            </p>
+            <p className="m-0 mt-1 truncate font-montserrat text-sm font-semibold capitalize text-heading">
+                {value}
+            </p>
+        </div>
+    );
+}
+
+/**
+ * @param {{
+ *   Icon: typeof IconShield;
+ *   className?: string;
+ *   muted?: boolean;
+ * }} props
+ */
+function FeatureIcon({ Icon, className = '', muted = false }) {
+    return (
+        <span
+            className={[
+                'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-card',
+                muted ? 'bg-white text-form-label' : 'bg-[#556C37]/10 text-[#556C37]',
+                className,
+            ]
+                .join(' ')
+                .trim()}
+            aria-hidden="true"
+        >
+            <Icon className="h-5 w-5" />
+        </span>
+    );
 }
 
 /**
@@ -71,6 +106,7 @@ function dailyCaloriesDisplay(profile) {
  * @param {() => void} [props.onBackFromReceive]
  * @param {(choice: 'partner_kitchen' | 'diy') => void} [props.onFulfillmentContinue]
  * @param {string} [props.chooseByFridayLabel]
+ * @param {'diy' | 'partner_kitchen' | null} [props.fulfillmentChoice]
  * @param {boolean} [props.showPlanReady]
  * @param {boolean} [props.preview] Marketing embed — same UI, no navigation.
  * @param {'' | 'partner_kitchen' | 'diy'} [props.initialFulfillmentSelected] Storybook: pre-select receive option.
@@ -91,6 +127,7 @@ export function WelcomeBackInner({
     onBackFromReceive,
     onFulfillmentContinue,
     chooseByFridayLabel = '',
+    fulfillmentChoice = null,
     showPlanReady = true,
     preview = false,
     initialFulfillmentSelected = '',
@@ -98,6 +135,8 @@ export function WelcomeBackInner({
     const isReceive = mode === 'receive';
     const dailyCaloriesLabel = dailyCaloriesDisplay(profile);
     const homeHref = String(homeUrl || '/app').split('?')[0] || '/app';
+    const showChooseMeals = !isReceive && Boolean(profile) && showPlanReady;
+    const showMealDeadline = showChooseMeals && fulfillmentChoice === 'partner_kitchen';
 
     return (
         <CustomerInertiaShell
@@ -117,126 +156,188 @@ export function WelcomeBackInner({
                 )
             }
         >
-            <div className="w-full min-w-0 rounded-[16px] border border-gray-200 bg-white px-4 py-6 shadow-sm sm:p-8">
-                {isReceive ? (
-                    typeof onBackFromReceive === 'function' ? (
+            {isReceive ? (
+                <div className="w-full min-w-0 rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg">
+                    {typeof onBackFromReceive === 'function' ? (
                         <button
                             type="button"
                             onClick={onBackFromReceive}
-                            className="mb-3 inline-flex items-center gap-1 font-montserrat text-sm font-semibold text-[#5A6B44] hover:underline"
+                            className="mb-3 inline-flex min-h-10 items-center gap-1 font-montserrat text-sm font-semibold text-[#556C37] hover:underline"
                         >
                             ← Back to home
                         </button>
                     ) : (
                         <Link
                             href={homeHref}
-                            className="mb-3 inline-flex items-center gap-1 font-montserrat text-sm font-semibold text-[#5A6B44] hover:underline"
+                            className="mb-3 inline-flex min-h-10 items-center gap-1 font-montserrat text-sm font-semibold text-[#556C37] hover:underline"
                         >
                             ← Back to home
                         </Link>
-                    )
-                ) : null}
+                    )}
 
-                <h1 className="font-montserrat text-3xl font-semibold tracking-tight text-heading">
-                    {isReceive
-                        ? 'How would you like to receive your meal plan?'
-                        : `Welcome back${customerName ? `, ${customerName}` : ''}`}
-                </h1>
-
-                {isReceive ? (
+                    <h1 className="font-montserrat text-3xl font-semibold tracking-tight text-heading">
+                        How would you like to receive your meal plan?
+                    </h1>
                     <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-body sm:text-base">
                         Choose between fresh daily preparation delivered to your door or self-prepared recipes at
                         home.
                     </p>
-                ) : (
-                    <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-body sm:text-base">
-                        Looking forward to crafting your meals!
-                    </p>
-                )}
-
-                {!isReceive && profile ? (
-                    <dl className="mt-8 grid w-full gap-4 rounded-[12px] bg-surface-soft p-4 text-sm sm:grid-cols-2 sm:p-5">
-                        <div className="min-w-0">
-                            <dt className="text-body">Daily calories</dt>
-                            <dd className="mt-1 text-lg font-semibold text-heading">{dailyCaloriesLabel ?? '—'}</dd>
-                        </div>
-                        <div className="min-w-0">
-                            <dt className="text-body">Macro style</dt>
-                            <dd className="mt-1 text-lg font-semibold capitalize text-heading">
-                                {profile.macroSplitStyle?.replace('_', ' ')}
-                            </dd>
-                        </div>
-                    </dl>
-                ) : null}
-
-                {!isReceive && profile && showPlanReady ? (
-                    <div className="mt-6">
-                        <p className="max-w-2xl font-body text-sm leading-relaxed text-body sm:text-base">
-                            Your meal plan is ready.
-                        </p>
-                        <p className="mt-2 max-w-2xl font-body text-[11px] leading-snug tracking-wide text-[#777777] uppercase sm:text-xs">
-                            Please submit your choices prior to end of day Friday
-                            {chooseByFridayLabel ? (
-                                <>
-                                    ,{' '}
-                                    <span className="font-semibold text-body">{chooseByFridayLabel}</span>
-                                </>
-                            ) : null}
-                            , or our system will automatically choose the meals for your kind self!
-                        </p>
-                        <div className="mt-6 flex w-full justify-center">
-                            <Button
-                                type="button"
-                                label="Choose your meals"
-                                variant="primary"
-                                onClick={onChooseMeals}
-                                className="min-w-[200px] uppercase tracking-[0.08em]"
-                            />
-                        </div>
-                    </div>
-                ) : null}
-
-                {!isReceive ? (
-                    <ul className="mt-8 flex w-full min-w-0 flex-col gap-3">
-                        {HOME_FEATURE_TEASERS.map((feature) => (
-                            <li
-                                key={feature.title}
-                                className="rounded-[12px] border border-gray-200 bg-surface-soft px-4 py-4 sm:px-5"
-                            >
-                                <h2 className="font-montserrat text-base font-semibold tracking-tight text-heading">
-                                    {feature.title}
-                                </h2>
-                                <p className="mt-2 font-body text-sm leading-relaxed text-body">
-                                    {feature.description}
-                                </p>
-                                {feature.ctaHref ? (
-                                    <Link
-                                        href={feature.ctaHref}
-                                        className="mt-3 inline-flex font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-[#5A6B44] hover:underline"
-                                    >
-                                        {feature.ctaHint}
-                                    </Link>
-                                ) : (
-                                    <p className="mt-3 font-montserrat text-xs font-bold uppercase tracking-[0.08em] text-[#5A6B44]">
-                                        {feature.ctaHint}
-                                    </p>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                ) : null}
-
-                {isReceive ? (
                     <FulfillmentOptionCards
                         deliveryUrl={deliveryUrl}
-                        className="mt-8"
+                        className="mt-ds-lg"
                         initialSelected={initialFulfillmentSelected}
                         onContinue={
                             typeof onFulfillmentContinue === 'function' ? onFulfillmentContinue : undefined
                         }
                     />
-                ) : null}
-            </div>
+                </div>
+            ) : (
+                <div className="flex w-full min-w-0 flex-col gap-ds-md">
+                    <section
+                        className="rounded-card border border-[#556C37]/30 bg-white p-ds-md shadow-sm sm:p-ds-lg"
+                        aria-labelledby="app-home-greeting"
+                    >
+                        <div className="flex flex-col gap-ds-md md:flex-row md:items-end md:justify-between md:gap-ds-lg">
+                            <div className="min-w-0 flex-1">
+                                <h1
+                                    id="app-home-greeting"
+                                    className="m-0 text-3xl font-semibold tracking-tight text-heading sm:text-4xl"
+                                    style={PLAYFAIR}
+                                >
+                                    {`Welcome back${customerName ? `, ${customerName}` : ''}`}
+                                </h1>
+                                <p className="mt-ds-sm max-w-2xl font-body text-sm leading-relaxed text-body sm:text-base">
+                                    Looking forward to crafting your meals!
+                                </p>
+
+                                {profile ? (
+                                    <div className="mt-ds-md flex flex-wrap gap-ds-sm">
+                                        <TargetPill
+                                            label="Daily calories"
+                                            value={dailyCaloriesLabel != null ? String(dailyCaloriesLabel) : '—'}
+                                        />
+                                        <TargetPill
+                                            label="Macro style"
+                                            value={macroStyleLabel(profile.macroSplitStyle)}
+                                        />
+                                    </div>
+                                ) : null}
+
+                                {showChooseMeals ? (
+                                    <div className="mt-ds-md">
+                                        <p className="m-0 max-w-2xl font-body text-sm leading-relaxed text-body">
+                                            Your meal plan is ready.
+                                        </p>
+                                        {showMealDeadline ? (
+                                            <p className="mt-ds-sm max-w-2xl font-body text-caption leading-snug tracking-wide text-form-label uppercase sm:text-xs">
+                                                Please submit your choices prior to end of day Friday
+                                                {chooseByFridayLabel ? (
+                                                    <>
+                                                        ,{' '}
+                                                        <span className="font-semibold text-body">
+                                                            {chooseByFridayLabel}
+                                                        </span>
+                                                    </>
+                                                ) : null}
+                                                , or our system will automatically choose the meals for your kind
+                                                self!
+                                            </p>
+                                        ) : null}
+                                    </div>
+                                ) : null}
+                            </div>
+
+                            {showChooseMeals ? (
+                                <Button
+                                    type="button"
+                                    label="Choose your meals"
+                                    variant="primary"
+                                    onClick={onChooseMeals}
+                                    className="w-full min-w-[200px] uppercase tracking-[0.08em] md:w-auto md:shrink-0"
+                                />
+                            ) : null}
+                        </div>
+                    </section>
+
+                    <div className="grid grid-cols-1 gap-ds-md md:grid-cols-2">
+                        <article className="flex min-w-0 flex-col rounded-card border-2 border-[#556C37] bg-[#556C37]/5 p-ds-md shadow-sm sm:p-ds-lg">
+                            <div className="flex items-start gap-ds-sm">
+                                <FeatureIcon Icon={IconShield} />
+                                <div className="min-w-0">
+                                    <h2 className="m-0 font-montserrat text-base font-semibold tracking-tight text-heading">
+                                        Non-Toxic Kitchen Guide
+                                    </h2>
+                                    <p className="mt-ds-sm font-body text-sm leading-relaxed text-body">
+                                        Audit your kitchen tools and discover which items may be leaching harmful
+                                        chemicals into your food.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="mt-ds-md">
+                                <Button
+                                    type="button"
+                                    label="Take the Quiz"
+                                    variant="reversed"
+                                    size="sm"
+                                    disabled={preview}
+                                    className="w-full sm:w-auto"
+                                    onClick={() => {
+                                        if (!preview) {
+                                            router.visit(KITCHEN_GUIDE_HREF);
+                                        }
+                                    }}
+                                />
+                            </div>
+                        </article>
+
+                        <article className="flex min-w-0 flex-col rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg">
+                            <div className="flex items-start gap-ds-sm">
+                                <FeatureIcon Icon={IconTag} />
+                                <div className="min-w-0">
+                                    <h2 className="m-0 font-montserrat text-base font-semibold tracking-tight text-heading">
+                                        Ingredient Scanner
+                                    </h2>
+                                    <p className="mt-ds-sm font-body text-sm leading-relaxed text-body">
+                                        Instantly identify harmful additives and verify food quality with our
+                                        smart scanner.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="mt-ds-md">
+                                <Button
+                                    type="button"
+                                    label="Open Scanner"
+                                    variant="reversed"
+                                    size="sm"
+                                    disabled={preview}
+                                    className="w-full sm:w-auto"
+                                    onClick={() => {
+                                        if (!preview) {
+                                            router.visit(SCANNER_HREF);
+                                        }
+                                    }}
+                                />
+                            </div>
+                        </article>
+
+                        <article className="flex min-w-0 flex-col gap-ds-sm rounded-card border border-border-light bg-surface-soft p-ds-md sm:flex-row sm:items-center sm:justify-between sm:p-ds-lg md:col-span-2">
+                            <div className="flex min-w-0 items-start gap-ds-sm">
+                                <FeatureIcon Icon={IconHeart} muted />
+                                <div className="min-w-0">
+                                    <h2 className="m-0 font-montserrat text-base font-semibold tracking-tight text-form-label">
+                                        Health Tracking
+                                    </h2>
+                                    <p className="mt-ds-sm font-body text-sm leading-relaxed text-form-label">
+                                        Monitor inflammation markers and track your wellness journey with detailed
+                                        insights.
+                                    </p>
+                                </div>
+                            </div>
+                            <CategoryBadge label="Coming Soon" className="self-start sm:self-center" />
+                        </article>
+                    </div>
+                </div>
+            )}
         </CustomerInertiaShell>
     );
 }
@@ -253,7 +354,7 @@ export function WelcomeBackInner({
  * @param {string} [props.consultationUrl]
  * @param {string} [props.consultationEditUrl]
  * @param {string} [props.chooseByFridayLabel]
- * @param {{ craftKey?: string; weekDuration?: number; submittedAt?: string } | null} [props.craftPlan]
+ * @param {{ craftKey?: string; weekDuration?: number; submittedAt?: string; fulfillmentChoice?: 'diy' | 'partner_kitchen' | null } | null} [props.craftPlan]
  * @param {boolean} [props.showPlanReady]
  */
 export default function Home({
@@ -288,6 +389,7 @@ export default function Home({
             mealPlanSummaryUrl={mealPlanSummaryUrl}
             cartUrl={cartUrl}
             chooseByFridayLabel={chooseByFridayLabel}
+            fulfillmentChoice={craftPlan?.fulfillmentChoice ?? null}
             showPlanReady={showPlanReady}
             onChooseMeals={() => setMode('receive')}
             onBackFromReceive={() => setMode('welcome')}
@@ -300,4 +402,3 @@ export default function Home({
         />
     );
 }
-

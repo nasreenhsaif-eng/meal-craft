@@ -30,6 +30,7 @@ use App\Support\IngredientLibraryNameMatcher;
 use App\Support\KitchenPortionRounding;
 use App\Support\KitchenSpoonPresentation;
 use App\Support\LiquidIngredientPresentation;
+use App\Support\MealDetailIngredientPresentation;
 use App\Support\MealFoodFilterCatalog;
 use App\Support\MealImagePath;
 use App\Support\MealInstructionsText;
@@ -80,7 +81,7 @@ class MealLibraryController extends Controller
 
         $meals = Meal::queryForMealLibrary()
             ->with(['ingredients' => function ($query): void {
-                $query->orderBy('ingredients.name');
+                $query->withCount('components')->orderBy('ingredients.name');
             }])
             ->get()
             ->map(fn (Meal $meal): array => $this->toMealRow($meal))
@@ -1003,15 +1004,20 @@ class MealLibraryController extends Controller
         $yieldSummary = IngredientCookingYield::mealYieldSummary($meal->ingredients, $adaptedGramsByIngredientId);
         $detailView['cookingYieldNote'] = $yieldSummary['note'] !== '' ? $yieldSummary['note'] : null;
 
-        if (SaladMealPresentation::isSaladMeal($meal)) {
-            $ingredientSections = SaladMealPresentation::ingredientSectionsForMeal(
-                $meal,
-                $this->adaptedIngredientLineFormatter($meal, $adaptedIngredients),
-            );
+        $ingredientSections = MealDetailIngredientPresentation::sectionsForMeal(
+            $meal,
+            $this->adaptedIngredientLineFormatter($meal, $adaptedIngredients),
+            $adaptedGramsByIngredientId,
+        );
 
-            if ($ingredientSections !== []) {
-                $detailView['ingredientSections'] = $ingredientSections;
-            }
+        if ($ingredientSections !== []) {
+            $detailView['ingredientSections'] = $ingredientSections;
+            $detailView['ingredientItems'] = array_merge(
+                ...array_map(
+                    static fn (array $section): array => $section['items'],
+                    $ingredientSections,
+                ),
+            );
         }
 
         return $detailView;
@@ -1295,13 +1301,19 @@ class MealLibraryController extends Controller
             'imageAlt' => $meal->name,
         ];
 
+        $ingredientSections = MealDetailIngredientPresentation::sectionsForMeal($meal, $formatLine);
+
+        if ($ingredientSections !== []) {
+            $payload['ingredientSections'] = $ingredientSections;
+            $payload['ingredientItems'] = array_merge(
+                ...array_map(
+                    static fn (array $section): array => $section['items'],
+                    $ingredientSections,
+                ),
+            );
+        }
+
         if (SaladMealPresentation::isSaladMeal($meal)) {
-            $ingredientSections = SaladMealPresentation::ingredientSectionsForMeal($meal, $formatLine);
-
-            if ($ingredientSections !== []) {
-                $payload['ingredientSections'] = $ingredientSections;
-            }
-
             $instructionSections = SaladMealPresentation::instructionSectionsForMeal($meal);
 
             if ($instructionSections !== []) {

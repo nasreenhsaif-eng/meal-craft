@@ -52,9 +52,11 @@
   --text-copy: 16px;
   --text-caption: 12px;
 
-  --spacing-sm: var(--spacing-sm);
-  --spacing-md: var(--spacing-md);
-  --spacing-lg: var(--spacing-lg);
+  /* Design-system spacing. Named `--spacing-ds-*` so Tailwind `max-w-*` / `w-*` / `h-*`
+     keep the default container and spacing scales. Utilities: p-ds-sm, gap-ds-md, m-ds-lg. */
+  --spacing-ds-sm: var(--spacing-ds-sm);
+  --spacing-ds-md: var(--spacing-ds-md);
+  --spacing-ds-lg: var(--spacing-ds-lg);
 
   /* Product corner radius (cards, inputs, buttons) → rounded-card */
   --radius-card: 12px;
@@ -100,9 +102,9 @@
   --text-caption-size: 12px;
 
   /* Spacing Values */
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
+  --spacing-ds-sm: 8px;
+  --spacing-ds-md: 16px;
+  --spacing-ds-lg: 24px;
 
   /* Radius */
   --radius-card: 12px;
@@ -129,7 +131,7 @@
   .mc-auth-body { @apply min-h-screen bg-white antialiased; }
   /* `py-8` keeps everything visible on 13" laptops at 100% zoom; drop extra gutter below sm. */
   .mc-auth-outer { @apply flex min-h-screen items-center justify-center px-4 py-6 sm:px-6 sm:py-8; }
-  /* 28rem ≡ Tailwind max-w-md (theme --spacing-md is 16px, so max-w-md cannot be used). */
+  /* 28rem ≡ Tailwind max-w-md. */
   .mc-auth-card { @apply w-full max-w-[28rem]; }
   .mc-auth-slot-contents { display: contents; }
 

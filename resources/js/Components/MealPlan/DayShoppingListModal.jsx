@@ -22,7 +22,7 @@ function formatAmount(amount, unit, name = '') {
 /** Avoid flex-1 + max-h parent (collapses to header/footer). Body sizes to content up to this cap. */
 const BODY_SCROLL_STYLE = { maxHeight: 'min(60dvh, 480px)' };
 
-// max-w-lg resolves to --spacing-lg (24px) in this theme; use xl/2xl container tokens.
+// max-w-lg is 32rem on the container scale; this dialog uses max-w-xl.
 const DIALOG_SHELL =
     'relative z-10 flex w-full max-w-xl flex-col overflow-hidden rounded-t-[16px] bg-white shadow-2xl sm:rounded-[16px]';
 

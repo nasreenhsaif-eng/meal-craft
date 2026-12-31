@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement, useState } from 'react';
+import { Fragment, type ReactElement, useCallback, useState } from 'react';
 import SafetyAlerts from '../../MealSystem/SafetyAlerts.jsx';
 import NutrientBadge from '../../MealSystem/NutrientBadge.jsx';
 import MealCraftLogo from '../../Atoms/Logo/MealCraftLogo.jsx';
@@ -44,6 +44,7 @@ export type MealIngredientItem = {
     line: string;
     ingredientId?: number;
     isBaseRecipe?: boolean;
+    hasDiyBreakdown?: boolean;
     cleanPick?: Record<string, unknown> | null;
 };
 
@@ -171,8 +172,41 @@ function normalizeIngredientItem(item: string | MealIngredientItem): MealIngredi
         line: String(item.line ?? ''),
         ingredientId: item.ingredientId,
         isBaseRecipe: item.isBaseRecipe,
+        hasDiyBreakdown: item.hasDiyBreakdown,
         cleanPick: item.cleanPick ?? null,
     };
+}
+
+function isCookedPlatedPortionLine(line: string): boolean {
+    return /\(cooked plated portion\)/i.test(line);
+}
+
+function canExpandDiyBreakdown(item: MealIngredientItem): boolean {
+    if (item.ingredientId == null || item.ingredientId <= 0) {
+        return false;
+    }
+
+    if (item.hasDiyBreakdown === false) {
+        return false;
+    }
+
+    if (item.hasDiyBreakdown === true) {
+        return true;
+    }
+
+    return item.isBaseRecipe === true || isCookedPlatedPortionLine(item.line);
+}
+
+function sectionItems(section: MealIngredientSection | null | undefined): Array<string | MealIngredientItem> {
+    return Array.isArray(section?.items) ? section.items : [];
+}
+
+function visibleIngredientSections(sections: MealIngredientSection[] | undefined): MealIngredientSection[] {
+    if (!Array.isArray(sections)) {
+        return [];
+    }
+
+    return sections.filter((section) => sectionItems(section).length > 0);
 }
 
 function CleanPickBadge({
@@ -191,23 +225,94 @@ function CleanPickBadge({
     );
 }
 
+function MealIngredientDiyPanel({
+    detailView,
+    loading,
+    error,
+}: {
+    detailView: MealDetailModel | null;
+    loading: boolean;
+    error: string | null;
+}): ReactElement {
+    if (loading) {
+        return (
+            <p className="mt-2 font-body text-xs text-[#555555]">Loading DIY ingredients…</p>
+        );
+    }
+
+    if (error) {
+        return (
+            <p className="mt-2 font-body text-xs text-[#555555]">{error}</p>
+        );
+    }
+
+    const diyItems = Array.isArray(detailView?.ingredientItems) && detailView.ingredientItems.length > 0
+        ? detailView.ingredientItems
+        : (Array.isArray(detailView?.ingredients) ? detailView.ingredients : []);
+    const diyLines = diyItems
+        .map((item) => normalizeIngredientItem(item).line.trim())
+        .filter((line) => line !== '' && line !== 'No component ingredients on file.');
+    const instructionSteps = mealInstructionStepsForDisplay(detailView?.instructions ?? []).filter(
+        (step) => step.trim() !== '' && step !== 'No written instructions on file.',
+    );
+
+    if (diyLines.length === 0 && instructionSteps.length === 0) {
+        return (
+            <p className="mt-2 font-body text-xs text-[#555555]">No DIY breakdown on file.</p>
+        );
+    }
+
+    return (
+        <div className="mt-2 space-y-3 rounded-[12px] border border-gray-200 bg-[#F8F9F6] px-3 py-3">
+            {diyLines.length > 0 ? (
+                <div className="space-y-1">
+                    <p className="font-montserrat text-[10px] font-bold uppercase tracking-[0.12em] text-[#5A6B44]">
+                        DIY ingredients
+                    </p>
+                    <ul className="space-y-1 font-montserrat text-xs font-medium leading-relaxed text-[#374151] sm:text-sm">
+                        {diyLines.map((line, idx) => (
+                            <li key={`${idx}-${line}`}>{line}</li>
+                        ))}
+                    </ul>
+                </div>
+            ) : null}
+            {instructionSteps.length > 0 ? (
+                <div className="space-y-1">
+                    <p className="font-montserrat text-[10px] font-bold uppercase tracking-[0.12em] text-[#5A6B44]">
+                        DIY instructions
+                    </p>
+                    <ol className="list-decimal space-y-2 pl-4 font-montserrat text-xs font-medium leading-relaxed text-[#374151] sm:text-sm">
+                        {instructionSteps.map((step, idx) => (
+                            <li key={`${idx}-${step}`} className="whitespace-pre-line pl-1">
+                                {step}
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
 function MealIngredientLine({
     item,
-    onBaseRecipeClick,
+    expanded,
+    onToggleDiy,
 }: {
     item: string | MealIngredientItem;
-    onBaseRecipeClick?: (item: MealIngredientItem) => void;
+    expanded: boolean;
+    onToggleDiy?: () => void;
 }): ReactElement {
     const normalized = normalizeIngredientItem(item);
-    const canOpenBaseRecipe =
-        normalized.isBaseRecipe === true && normalized.ingredientId != null && typeof onBaseRecipeClick === 'function';
+    const canExpand = typeof onToggleDiy === 'function' && canExpandDiyBreakdown(normalized);
 
-    if (canOpenBaseRecipe) {
+    if (canExpand) {
         return (
             <button
                 type="button"
+                aria-expanded={expanded}
                 className="text-left underline decoration-[#5A6B44]/40 underline-offset-2 outline-none hover:text-[#5A6B44] focus-visible:ring-2 focus-visible:ring-[#5A6B44]/35"
-                onClick={() => onBaseRecipeClick(normalized)}
+                onClick={onToggleDiy}
             >
                 {normalized.line}
             </button>
@@ -226,11 +331,14 @@ export default function MealDetailView({
     inlineIngredients = false,
     shoppingCheckedKeys,
     onToggleShoppingIngredient,
-    onBaseRecipeClick,
     afterIngredients = null,
 }: MealDetailViewProps): ReactElement {
     const [mediaFailed, setMediaFailed] = useState(false);
     const [cleanPickProduct, setCleanPickProduct] = useState<Record<string, unknown> | null>(null);
+    const [expandedDiyIds, setExpandedDiyIds] = useState<Record<number, boolean>>({});
+    const [diyViews, setDiyViews] = useState<Record<number, MealDetailModel | null>>({});
+    const [diyLoadingIds, setDiyLoadingIds] = useState<Record<number, boolean>>({});
+    const [diyErrors, setDiyErrors] = useState<Record<number, string | null>>({});
     const shopRegion = readStoredShopRegion('GLOBAL');
     const {
         shortDescription,
@@ -260,20 +368,85 @@ export default function MealDetailView({
     const scBadges = sickleCellHighlights.filter((b) => b !== G6PD_HIGHLIGHT_BADGE);
 
     const shoppingEnabled = typeof onToggleShoppingIngredient === 'function' && !inlineIngredients;
-    const hasIngredientSections = Array.isArray(ingredientSections) && ingredientSections.length > 0;
+    const visibleSections = visibleIngredientSections(ingredientSections);
+    const hasIngredientSections = visibleSections.length > 0;
+
+    const loadDiyBreakdown = useCallback(async (ingredientId: number) => {
+        setDiyLoadingIds((current) => ({ ...current, [ingredientId]: true }));
+        setDiyErrors((current) => ({ ...current, [ingredientId]: null }));
+
+        try {
+            const response = await fetch(`/api/ingredients/${ingredientId}/detail-view`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                throw new Error('Could not load DIY breakdown.');
+            }
+
+            const payload = (await response.json()) as { detailView?: MealDetailModel };
+            setDiyViews((current) => ({ ...current, [ingredientId]: payload.detailView ?? null }));
+        } catch (loadError) {
+            setDiyErrors((current) => ({
+                ...current,
+                [ingredientId]: loadError instanceof Error ? loadError.message : 'Could not load DIY breakdown.',
+            }));
+        } finally {
+            setDiyLoadingIds((current) => ({ ...current, [ingredientId]: false }));
+        }
+    }, []);
+
+    const toggleDiyBreakdown = useCallback(
+        (item: MealIngredientItem) => {
+            const ingredientId = item.ingredientId;
+            if (ingredientId == null || !canExpandDiyBreakdown(item)) {
+                return;
+            }
+
+            const nextOpen = !expandedDiyIds[ingredientId];
+            setExpandedDiyIds((current) => ({ ...current, [ingredientId]: nextOpen }));
+
+            if (nextOpen && diyViews[ingredientId] == null && !diyLoadingIds[ingredientId]) {
+                void loadDiyBreakdown(ingredientId);
+            }
+        },
+        [diyLoadingIds, diyViews, expandedDiyIds, loadDiyBreakdown],
+    );
 
     const renderIngredientContent = (item: string | MealIngredientItem, idSuffix: string) => {
         const normalized = normalizeIngredientItem(item);
+        const ingredientId = normalized.ingredientId ?? 0;
+        const expanded = Boolean(expandedDiyIds[ingredientId]);
+        const canExpand = canExpandDiyBreakdown(normalized);
         const cleanPickBadge =
             normalized.cleanPick && typeof normalized.cleanPick === 'object' ? (
                 <CleanPickBadge onClick={() => setCleanPickProduct(normalized.cleanPick ?? null)} />
             ) : null;
+        const line = (
+            <MealIngredientLine
+                item={item}
+                expanded={expanded}
+                onToggleDiy={canExpand ? () => toggleDiyBreakdown(normalized) : undefined}
+            />
+        );
+        const diyPanel =
+            canExpand && expanded ? (
+                <MealIngredientDiyPanel
+                    detailView={diyViews[ingredientId] ?? null}
+                    loading={Boolean(diyLoadingIds[ingredientId])}
+                    error={diyErrors[ingredientId] ?? null}
+                />
+            ) : null;
 
         if (!shoppingEnabled || !onToggleShoppingIngredient) {
             return (
-                <span className="inline-flex flex-wrap items-center gap-1">
-                    <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />
-                    {cleanPickBadge}
+                <span className="block">
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                        {line}
+                        {cleanPickBadge}
+                    </span>
+                    {diyPanel}
                 </span>
             );
         }
@@ -282,30 +455,49 @@ export default function MealDetailView({
 
         if (!row) {
             return (
-                <span className="inline-flex flex-wrap items-center gap-1">
-                    <MealIngredientLine item={item} onBaseRecipeClick={onBaseRecipeClick} />
-                    {cleanPickBadge}
+                <span className="block">
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                        {line}
+                        {cleanPickBadge}
+                    </span>
+                    {diyPanel}
                 </span>
             );
         }
 
         return (
-            <span className="flex flex-wrap items-center gap-1">
-                <ShoppingIngredientCheckboxRow
-                    row={{ ...row, label: normalized.line }}
-                    checked={shoppingCheckedKeys?.has(row.key) ?? false}
-                    onToggle={onToggleShoppingIngredient}
-                    checkboxId={`meal-shop-${idSuffix}-${row.key}`}
-                />
-                {cleanPickBadge}
+            <span className="block">
+                <span className="flex flex-wrap items-center gap-1">
+                    <ShoppingIngredientCheckboxRow
+                        row={{ ...row, label: normalized.line }}
+                        checked={shoppingCheckedKeys?.has(row.key) ?? false}
+                        onToggle={onToggleShoppingIngredient}
+                        checkboxId={`meal-shop-${idSuffix}-${row.key}`}
+                    />
+                    {canExpand ? (
+                        <button
+                            type="button"
+                            aria-expanded={expanded}
+                            className="font-montserrat text-xs font-semibold text-[#5A6B44] underline underline-offset-2"
+                            onClick={() => toggleDiyBreakdown(normalized)}
+                        >
+                            {expanded ? 'Hide DIY' : 'Show DIY'}
+                        </button>
+                    ) : null}
+                    {cleanPickBadge}
+                </span>
+                {diyPanel}
             </span>
         );
     };
     const hasStructuredIngredientItems = Array.isArray(ingredientItems) && ingredientItems.length > 0;
     const flatIngredientItems = hasStructuredIngredientItems
         ? ingredientItems
-        : ingredients.map((line) => ({ line }));
-    const hasInstructionSections = Array.isArray(instructionSections) && instructionSections.length > 0;
+        : (Array.isArray(ingredients) ? ingredients : []).map((line) => ({ line }));
+    const visibleInstructionSections = Array.isArray(instructionSections)
+        ? instructionSections.filter((section) => Array.isArray(section?.steps) && section.steps.length > 0)
+        : [];
+    const hasInstructionSections = visibleInstructionSections.length > 0;
     const mealBlurb = String(shortDescription || description || '').trim();
 
     return (
@@ -461,8 +653,8 @@ export default function MealDetailView({
                         {inlineIngredients ? (
                             <p className="font-montserrat text-sm font-medium leading-relaxed text-[#374151] md:text-[15px]">
                                 {(hasIngredientSections
-                                    ? ingredientSections.flatMap((section) =>
-                                          section.items.map((item) => normalizeIngredientItem(item).line),
+                                    ? visibleSections.flatMap((section) =>
+                                          sectionItems(section).map((item) => normalizeIngredientItem(item).line),
                                       )
                                     : flatIngredientItems.map((item) => item.line)
                                 )
@@ -472,13 +664,13 @@ export default function MealDetailView({
                             </p>
                         ) : hasIngredientSections ? (
                             <div className="space-y-6">
-                                {ingredientSections.map((section) => (
+                                {visibleSections.map((section) => (
                                     <div key={section.title} className="space-y-3">
                                         <h3 className="font-montserrat text-sm font-bold uppercase tracking-[0.12em] text-[#5A6B44]">
                                             {section.title}
                                         </h3>
                                         <ul className="space-y-1 font-montserrat text-sm font-medium leading-relaxed text-[#374151] md:text-[15px]">
-                                            {section.items.map((item, idx) => {
+                                            {sectionItems(section).map((item, idx) => {
                                                 const normalized = normalizeIngredientItem(item);
 
                                                 return (
@@ -526,13 +718,13 @@ export default function MealDetailView({
                             </h2>
                             {hasInstructionSections ? (
                                 <div className="space-y-6">
-                                    {instructionSections.map((section) => (
+                                    {visibleInstructionSections.map((section) => (
                                         <div key={section.title} className="space-y-3">
                                             <h3 className="font-montserrat text-sm font-bold uppercase tracking-[0.12em] text-[#5A6B44]">
                                                 {section.title}
                                             </h3>
                                             <ol className="list-decimal space-y-4 pl-5 font-montserrat text-sm font-medium leading-relaxed text-[#374151] marker:font-bold md:text-[15px] md:pl-6">
-                                                {section.steps.map((step, idx) => (
+                                                {(Array.isArray(section.steps) ? section.steps : []).map((step, idx) => (
                                                     <li
                                                         key={`${section.title}-${idx}`}
                                                         className="whitespace-pre-line pl-2"
