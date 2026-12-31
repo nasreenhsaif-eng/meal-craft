@@ -395,6 +395,70 @@ export function IconTag({ className }) {
     );
 }
 
+/** Region / locale globe for compact shop selectors. */
+export function IconGlobe({ className }) {
+    return (
+        <svg className={className} width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.25" stroke="currentColor" strokeWidth="1.7" />
+            <path d="M3.75 12h16.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            <path
+                d="M12 3.75c2.2 2.3 3.3 5.05 3.3 8.25s-1.1 5.95-3.3 8.25c-2.2-2.3-3.3-5.05-3.3-8.25s1.1-5.95 3.3-8.25Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+            />
+        </svg>
+    );
+}
+
+/** Camera glyph for the idle scanner viewfinder. */
+export function IconCamera({ className }) {
+    return (
+        <svg className={className} width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M4.5 8.5h2.2l1.1-1.8A1.5 1.5 0 0 1 9.1 6h5.8a1.5 1.5 0 0 1 1.3.7l1.1 1.8h2.2A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+            />
+            <circle cx="12" cy="13.2" r="3.1" stroke="currentColor" strokeWidth="1.7" />
+        </svg>
+    );
+}
+
+/** Ingredient scanner — corner scan brackets framing barcode bars. */
+export function IconScanBarcode({ className }) {
+    return (
+        <svg className={className} width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V8M20 16v1.5A2.5 2.5 0 0 1 17.5 20H16M8 20H6.5A2.5 2.5 0 0 1 4 17.5V16"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <path d="M8.25 9.25v5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            <path d="M10.85 9.25v5.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M13.45 9.25v5.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            <path d="M16.05 9.25v5.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+        </svg>
+    );
+}
+
+/** Health tracking — pulse / activity line. */
+export function IconActivity({ className }) {
+    return (
+        <svg className={className} width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M3.5 12h3.2l1.8-5.2 3.4 10.4 2.1-5.2H20.5"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
 /** Period Tracker tab — Figma Initial Prototype Analysis icon. */
 export function IconPeriodAnalysis({ className }) {
     return (

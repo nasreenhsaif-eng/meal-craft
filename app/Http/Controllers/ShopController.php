@@ -110,11 +110,22 @@ class ShopController extends Controller
 
     public function scanner(Request $request, ShopProductPresenter $presenter): Response
     {
+        $user = $request->user();
+        $authenticated = $user !== null;
+
         return Inertia::render('Shop/Scanner', [
             'regions' => $presenter->regions(),
             'selectedRegion' => $presenter->normalizeRegion($request->query('region')),
             'shopUrl' => route('shop.index'),
             'analyzeUrl' => route('api.scanner.analyze'),
+            'authenticated' => $authenticated,
+            'customerName' => $user?->name ?? '',
+            'homeUrl' => $authenticated ? route('app.home') : route('home'),
+            'cartUrl' => $authenticated ? route('app.cart') : route('login'),
+            'profileUrl' => route('app.profile'),
+            'appShopUrl' => route('app.shop'),
+            'favouritesUrl' => route('app.favourites'),
+            'toolsUrl' => route('app.tools'),
         ]);
     }
 }

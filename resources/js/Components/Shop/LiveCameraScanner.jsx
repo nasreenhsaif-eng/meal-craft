@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '../Atoms/Button/Button.jsx';
+import { IconCamera } from '../Atoms/SvgIcons.jsx';
 import {
     shouldAutoStartCameraOnMount,
     shouldStopCamera,
@@ -8,22 +10,8 @@ import {
 
 const BARCODE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code'];
 
-function CameraGlyph({ className }) {
-    return (
-        <svg className={className} width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-                d="M4.5 8.5h2.2l1.1-1.8A1.5 1.5 0 0 1 9.1 6h5.8a1.5 1.5 0 0 1 1.3.7l1.1 1.8h2.2A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-            />
-            <circle cx="12" cy="13.2" r="3.1" stroke="currentColor" strokeWidth="1.7" />
-        </svg>
-    );
-}
-
 function ViewfinderGuides() {
-    const corner = 'pointer-events-none absolute h-8 w-8 border-[#556C37]';
+    const corner = 'pointer-events-none absolute h-8 w-8 border-brand-primary';
 
     return (
         <>
@@ -262,11 +250,11 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
     const showIdleChrome = !streaming;
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-ds-sm">
             <div
                 className={[
                     'relative aspect-[4/3] w-full overflow-hidden rounded-3xl',
-                    streaming ? 'bg-[#262A22]' : 'bg-[#F1F4EC]',
+                    streaming ? 'bg-heading' : 'bg-brand-primary/10',
                 ].join(' ')}
             >
                 <video
@@ -276,10 +264,10 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
                     muted
                 />
                 {showIdleChrome ? (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm px-ds-lg text-center">
                         <ViewfinderGuides />
-                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#556C37] shadow-sm">
-                            <CameraGlyph className="h-7 w-7" />
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-primary shadow-sm">
+                            <IconCamera className="h-7 w-7" />
                         </span>
                         <p className="font-body text-sm text-body">Camera is off</p>
                     </div>
@@ -288,35 +276,35 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
                 )}
             </div>
             {status && status !== 'Camera is off' ? <p className="font-body text-sm text-body">{status}</p> : null}
-            {error ? <p className="font-body text-sm text-[#C44F5D]">{error}</p> : null}
+            {error ? <p className="font-body text-sm text-status-error">{error}</p> : null}
             {streaming ? (
-                <button
-                    type="button"
+                <Button
+                    variant="reversed"
+                    className="w-full"
                     onClick={() => stopCamera('modeSwitchedOff')}
                     disabled={disabled}
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[12px] border border-[#556C37]/20 bg-white px-4 font-montserrat text-sm font-semibold text-[#556C37] disabled:opacity-50"
                 >
                     Stop camera
-                </button>
+                </Button>
             ) : (
-                <button
-                    type="button"
+                <Button
+                    variant="primary"
+                    className="w-full"
                     onClick={() => void startCamera()}
                     disabled={disabled}
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[#556C37] px-4 font-montserrat text-sm font-semibold text-white disabled:opacity-50"
                 >
                     Start rear camera
-                </button>
+                </Button>
             )}
             {streaming ? (
-                <button
-                    type="button"
+                <Button
+                    variant="reversed"
+                    className="w-full"
                     onClick={captureFrame}
                     disabled={!ready || !streaming || disabled}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border border-gray-200 bg-white px-4 font-montserrat text-sm font-semibold text-heading disabled:opacity-50"
                 >
                     Capture label photo
-                </button>
+                </Button>
             ) : null}
         </div>
     );
