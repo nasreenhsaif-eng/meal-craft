@@ -414,11 +414,7 @@ final class MealPlanLibraryTierPreview
                 $categories['sideSalads'] = [];
             }
 
-            // Dessert options stay available when the tier does not preselect dessert.
-
-            if (! $map['include_soup']) {
-                $categories['soup'] = [];
-            }
+            // Dessert and soup options stay available when the tier does not preselect them.
 
             if ($map['breakfast'] <= 0) {
                 $categories['breakfasts'] = [];

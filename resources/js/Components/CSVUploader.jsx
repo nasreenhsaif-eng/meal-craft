@@ -13,6 +13,7 @@ import TextInput from './Atoms/TextInput/TextInput.jsx';
  *  accept?: string;
  *  className?: string;
  *  uploadBusyLabel?: string;
+ *  showFileLabel?: boolean;
  * }} props
  */
 export default function CSVUploader({
@@ -23,6 +24,7 @@ export default function CSVUploader({
     accept = '.csv,text/csv',
     className = '',
     uploadBusyLabel = 'Uploading…',
+    showFileLabel = true,
 }) {
     const id = useId();
     const inputRef = useRef(null);
@@ -52,17 +54,34 @@ export default function CSVUploader({
         'font-montserrat text-xs font-bold uppercase tracking-[0.14em] text-[#5A6B44] underline underline-offset-2';
 
     return (
-        <div className={`flex flex-wrap items-end gap-4 ${className}`.trim()}>
+        <div className={`flex flex-wrap gap-4 ${showFileLabel ? 'items-end' : 'items-center'} ${className}`.trim()}>
             <div className="relative w-full min-w-0 sm:w-[340px]">
-                <TextInput
-                    label="Choose file"
-                    placeholder="Select a CSV…"
-                    value={fileName}
-                    onChange={() => {}}
-                    className="!max-w-none"
-                    id={`${id}-text`}
-                    readOnly
-                />
+                {showFileLabel ? (
+                    <TextInput
+                        label="Choose file"
+                        placeholder="Select a CSV…"
+                        value={fileName}
+                        onChange={() => {}}
+                        className="!max-w-none"
+                        id={`${id}-text`}
+                        readOnly
+                    />
+                ) : (
+                    <>
+                        <label htmlFor={`${id}-text`} className="sr-only">
+                            Choose file
+                        </label>
+                        <TextInput
+                            label=""
+                            placeholder="Select a CSV…"
+                            value={fileName}
+                            onChange={() => {}}
+                            className="!max-w-none [&>label]:sr-only [&>label]:mb-0"
+                            id={`${id}-text`}
+                            readOnly
+                        />
+                    </>
+                )}
                 <input
                     ref={inputRef}
                     id={`${id}-file`}
@@ -86,7 +105,7 @@ export default function CSVUploader({
                 className="h-[49px] min-h-[49px]"
             />
 
-            <div className="flex flex-wrap items-center gap-4 pb-1">
+            <div className="flex min-h-[49px] flex-wrap items-center gap-4">
                 {typeof onDownloadMealCraftCsvTemplate === 'function' ? (
                     <button
                         type="button"

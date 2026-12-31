@@ -8,6 +8,8 @@
  * `finished_weight_grams` (cooked yield) when available, else the raw component sum.
  */
 
+import { parseVanillaPodLine } from '../../meal-library/formatVanillaPodQuantity.js';
+
 /**
  * @typedef {{
  *   key: string;
@@ -41,6 +43,15 @@ const PREP_STATE_SUFFIX_RE =
 
 /** Leading kitchen spoon / pinch labels, e.g. "(1 tbsp) ", "(½ tsp) ", "(pinch) ". */
 const SPOON_PREFIX_RE = /^\([^)]*\)\s+/u;
+
+/** Approximate shopping grams for cue-only lines such as "a pinch Cinnamon". */
+const KITCHEN_CUE_GRAMS = {
+    'a pinch': 0.5,
+    'a few drops': 0.5,
+    '¼ tsp': 1,
+    '½ clove': 2,
+    '1 clove': 4,
+};
 
 /**
  * Strip spoon prefixes and prep-state suffixes so the same food merges to one line.
@@ -96,6 +107,22 @@ export function parseIngredientDisplayLine(line) {
         }
 
         return { name, amount, unit };
+    }
+
+    const vanillaPod = parseVanillaPodLine(raw);
+
+    if (vanillaPod) {
+        return vanillaPod;
+    }
+
+    const cueMatch = raw.match(/^(a pinch|a few drops|¼ tsp|½ clove|1 clove)\s+(.+)$/iu);
+
+    if (cueMatch) {
+        return {
+            name: cueMatch[2].trim(),
+            amount: KITCHEN_CUE_GRAMS[cueMatch[1].toLowerCase()],
+            unit: 'g',
+        };
     }
 
     return { name: raw, amount: 0, unit: 'g' };

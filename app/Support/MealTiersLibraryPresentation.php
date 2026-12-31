@@ -92,6 +92,7 @@ final class MealTiersLibraryPresentation
                 'amount_grams' => $grams,
                 'line' => self::ingredientAmountLine($ingredient, $grams),
                 'is_base_recipe' => $ingredient->isPreparedBaseIngredient(),
+                'has_diy_breakdown' => MealDetailIngredientPresentation::hasDiyBreakdown($ingredient),
             ];
         }
 
@@ -141,9 +142,9 @@ final class MealTiersLibraryPresentation
     }
 
     /**
-     * Protein, then carbs and vegetables, then fats and sauces, then seasonings.
+     * Main plated portions, then cooking fats, seasonings, sauces, then garnish.
      *
-     * @return list<array{title: string, items: list<array{line: string, ingredientId: int, isBaseRecipe: bool}>}>
+     * @return list<array{title: string, items: list<array{line: string, ingredientId: int, isBaseRecipe: bool, hasDiyBreakdown: bool}>}>
      */
     public static function ingredientSections(MealCalorieTier $tier): array
     {
@@ -152,77 +153,35 @@ final class MealTiersLibraryPresentation
 
     /**
      * @param  iterable<Ingredient>  $ingredients
-     * @return list<array{title: string, items: list<array{line: string, ingredientId: int, isBaseRecipe: bool}>}>
+     * @return list<array{title: string, items: list<array{line: string, ingredientId: int, isBaseRecipe: bool, hasDiyBreakdown: bool}>}>
      */
     public static function ingredientSectionsFromIngredients(iterable $ingredients): array
     {
-        $grouped = [
-            'protein' => ['title' => __('Protein'), 'items' => []],
-            'carbs_veg' => ['title' => __('Carbs and vegetables'), 'items' => []],
-            'fat_sauce' => ['title' => __('Fats and sauces'), 'items' => []],
-            'seasoning' => ['title' => __('Seasonings'), 'items' => []],
-            'other' => ['title' => __('Other'), 'items' => []],
-        ];
-
-        foreach (self::sortedIngredients($ingredients) as $ingredient) {
-            $grams = (float) ($ingredient->pivot->amount_grams ?? 0);
-            $line = self::ingredientAmountLine($ingredient, $grams);
-            $key = self::tiersLibraryGroupKey($ingredient);
-            $grouped[$key]['items'][] = self::structuredIngredientItem($ingredient, $line);
-        }
-
-        return array_values(array_filter(
-            $grouped,
-            static fn (array $section): bool => $section['items'] !== [],
-        ));
+        return MealDetailIngredientPresentation::sectionsFromIngredients(
+            $ingredients,
+            static fn (Ingredient $ingredient, float $grams): string => self::ingredientAmountLine($ingredient, $grams),
+        );
     }
 
     /**
-     * @return array{line: string, ingredientId: int, isBaseRecipe: bool}
+     * @return array{line: string, ingredientId: int, isBaseRecipe: bool, hasDiyBreakdown: bool}
      */
     public static function structuredIngredientItem(Ingredient $ingredient, string $line): array
     {
-        return [
-            'line' => $line,
-            'ingredientId' => (int) $ingredient->id,
-            'isBaseRecipe' => $ingredient->isPreparedBaseIngredient(),
-        ];
+        return MealDetailIngredientPresentation::structuredItem($ingredient, $line);
     }
 
     public static function tiersLibraryGroupRank(Ingredient $ingredient): int
     {
-        return match (self::tiersLibraryGroupKey($ingredient)) {
-            'protein' => 10,
-            'carbs_veg' => 20,
-            'fat_sauce' => 30,
-            'seasoning' => 40,
-            default => 50,
-        };
+        return MealDetailIngredientPresentation::groupRank($ingredient);
     }
 
     /**
-     * @return 'protein'|'carbs_veg'|'fat_sauce'|'seasoning'|'other'
+     * @return 'main'|'fats'|'seasonings'|'sauces'|'garnish'
      */
     public static function tiersLibraryGroupKey(Ingredient $ingredient): string
     {
-        $rank = MealIngredientDisplayOrder::groupRank($ingredient);
-
-        if ($rank === MealIngredientDisplayOrder::GROUP_PROTEIN) {
-            return 'protein';
-        }
-
-        $name = strtolower($ingredient->name);
-
-        if (str_contains($name, 'garlic') && ! str_contains($name, 'sauce')) {
-            return 'seasoning';
-        }
-
-        return match ($rank) {
-            MealIngredientDisplayOrder::GROUP_CARBS, MealIngredientDisplayOrder::GROUP_VEGETABLES => 'carbs_veg',
-            MealIngredientDisplayOrder::GROUP_FATS, MealIngredientDisplayOrder::GROUP_SAUCES => 'fat_sauce',
-            MealIngredientDisplayOrder::GROUP_HERBS_SPICES => 'seasoning',
-            default => 'other',
-        };
+        return MealDetailIngredientPresentation::groupKey($ingredient);
     }
 
     /**
@@ -253,15 +212,11 @@ final class MealTiersLibraryPresentation
     }
 
     /**
-     * Within a combined group: carbs before vegetables; fats before sauces.
+     * Within the plated group: protein, then carbs, then vegetables.
      */
     public static function tiersLibrarySubRank(Ingredient $ingredient): int
     {
-        return match (MealIngredientDisplayOrder::groupRank($ingredient)) {
-            MealIngredientDisplayOrder::GROUP_CARBS, MealIngredientDisplayOrder::GROUP_FATS => 0,
-            MealIngredientDisplayOrder::GROUP_VEGETABLES, MealIngredientDisplayOrder::GROUP_SAUCES => 1,
-            default => 0,
-        };
+        return MealDetailIngredientPresentation::mainGroupSubRank($ingredient);
     }
 
     /**
@@ -301,6 +256,14 @@ final class MealTiersLibraryPresentation
             }
         }
 
+        if (VanillaPodPresentation::isVanillaPodIngredient($ingredient)) {
+            $podLabel = VanillaPodPresentation::formatLine($grams);
+
+            if ($podLabel !== null) {
+                return $podLabel;
+            }
+        }
+
         if (RawPrepIngredientPresentation::isRawPrepIngredient($ingredient)) {
             return RawPrepIngredientPresentation::formatLine($grams, $formattedGrams, $ingredient);
         }
@@ -317,7 +280,7 @@ final class MealTiersLibraryPresentation
             return RawPrepIngredientPresentation::formatBaseLine($grams, $formattedGrams, $ingredient);
         }
 
-        if (KitchenSpoonPresentation::appliesTo($ingredient)) {
+        if (KitchenSpoonPresentation::appliesToGrams($ingredient, $grams)) {
             return KitchenSpoonPresentation::formatTierLine($ingredient, $grams, $formattedGrams);
         }
 

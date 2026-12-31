@@ -39,6 +39,7 @@ export function OnboardingOptionButton({
             type="button"
             onClick={onSelect}
             disabled={disabled}
+            aria-disabled={disabled}
             aria-pressed={selected}
             aria-busy={busy}
             aria-describedby={selected && describedBy ? describedBy : undefined}

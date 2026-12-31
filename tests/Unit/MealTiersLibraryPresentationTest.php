@@ -25,8 +25,8 @@ test('orders tiers library ingredients protein then carbs and vegetables then fa
         'Brown Rice',
         'Spinach',
         'Olive Oil',
-        'Garlic Sauce',
         'Black Pepper',
+        'Garlic Sauce',
     ]);
 });
 
@@ -40,12 +40,12 @@ test('keeps rosemary garlic chicken base in the protein group', function () {
 
     $sorted = MealTiersLibraryPresentation::sortedIngredients([$pepper, $garlic, $chicken]);
 
-    expect(MealTiersLibraryPresentation::tiersLibraryGroupKey($chicken))->toBe('protein')
-        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($garlic))->toBe('seasoning')
+    expect(MealTiersLibraryPresentation::tiersLibraryGroupKey($chicken))->toBe('main')
+        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($garlic))->toBe('main')
         ->and(array_map(fn (Ingredient $ingredient): string => $ingredient->name, $sorted))->toBe([
             'Rosemary Garlic Chicken (Base)',
-            'Black Pepper',
             'Garlic (Raw)',
+            'Black Pepper',
         ]);
 });
 
@@ -63,12 +63,11 @@ test('groups bell pepper with carbs and vegetables not seasonings', function () 
         $chicken,
     ]);
 
-    expect(MealTiersLibraryPresentation::tiersLibraryGroupKey($bell))->toBe('carbs_veg')
-        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($black))->toBe('seasoning')
+    expect(MealTiersLibraryPresentation::tiersLibraryGroupKey($bell))->toBe('main')
+        ->and(MealTiersLibraryPresentation::tiersLibraryGroupKey($black))->toBe('seasonings')
         ->and(array_column($sections, 'title'))->toBe([
-            'Protein',
-            'Carbs and vegetables',
-            'Seasonings',
+            'Main / plated portions',
+            'Seasonings / spices',
         ]);
 });
 
@@ -87,14 +86,13 @@ test('groups tiers library ingredients into protein carbs-veg fats-sauces and se
     ]);
 
     expect(array_column($sections, 'title'))->toBe([
-        'Protein',
-        'Carbs and vegetables',
-        'Seasonings',
+        'Main / plated portions',
+        'Seasonings / spices',
     ])
         ->and($sections[0]['items'][0]['line'])->toContain('raw, before cooking')
         ->and($sections[0]['items'][0]['ingredientId'])->toBe((int) $chicken->id)
         ->and($sections[0]['items'][0]['isBaseRecipe'])->toBeFalse()
-        ->and($sections[1]['items'][0]['line'])->toContain('dry weight');
+        ->and($sections[0]['items'][1]['line'])->toContain('dry weight');
 });
 
 test('structured tier sections mark prepared base ingredients as clickable base recipes', function () {

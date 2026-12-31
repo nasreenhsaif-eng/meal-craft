@@ -14,6 +14,8 @@ class AdaptedMenuController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
+        $this->ensureAdaptedMenuMemoryLimit();
+
         $user = $request->user();
 
         $profile = AdminConsultationPreviewProfile::resolve($user);
@@ -43,5 +45,37 @@ class AdaptedMenuController extends Controller
             'scheduled_full_craft_by_weekday' => $menu['scheduled_full_craft_by_weekday'],
             'production_meal_plan_id' => $menu['production_meal_plan_id'],
         ]);
+    }
+
+    /**
+     * Building the tiers catalog plus the weekly schedule peaks above Herd's 128M default.
+     */
+    private function ensureAdaptedMenuMemoryLimit(): void
+    {
+        $current = ini_get('memory_limit');
+
+        if ($current === false || $current === '-1') {
+            return;
+        }
+
+        if ($this->memoryLimitInBytes($current) >= 512 * 1024 * 1024) {
+            return;
+        }
+
+        ini_set('memory_limit', '512M');
+    }
+
+    private function memoryLimitInBytes(string $limit): int
+    {
+        $limit = trim($limit);
+        $unit = strtolower(substr($limit, -1));
+        $value = (int) $limit;
+
+        return match ($unit) {
+            'g' => $value * 1024 * 1024 * 1024,
+            'm' => $value * 1024 * 1024,
+            'k' => $value * 1024,
+            default => (int) $limit,
+        };
     }
 }

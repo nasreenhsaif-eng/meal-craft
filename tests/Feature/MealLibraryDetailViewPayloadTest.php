@@ -26,7 +26,7 @@ test('meal library index includes detailView on each meal for the detail modal',
         'short_description' => 'Great for mornings.',
         'description' => "Step one\nStep two",
         'highlight' => 'Great for mornings.',
-        'meal_plan_tags' => ['Balanced', 'Ketogenic'],
+        'meal_plan_tags' => ['Balanced', 'Ketobiotic'],
         'meal_plan_tag' => 'Balanced',
         'diet_tags' => ['Vegan'],
         'cycle_phases' => ['follicular', 'ovulatory'],
@@ -60,13 +60,13 @@ test('meal library index includes detailView on each meal for the detail modal',
             ->where('meals.0.detailView.imageAlt', 'Detail Payload Meal')
             ->where('meals.0.detailView.imageUrl', MealImagePath::resolveUrl('images/meals/placeholder.svg'))
             ->where('meals.0.detailView.cyclePhases', ['Follicular', 'Ovulatory'])
-            ->where('meals.0.detailView.dietaryTags', ['Balanced', 'Ketogenic', 'Vegan'])
+            ->where('meals.0.detailView.dietaryTags', ['Balanced', 'Ketobiotic', 'Vegan'])
             ->has('meals.0.detailView.ingredients', 1)
             ->has('meals.0.detailView.instructions', 2)
             ->has('meals.0.detailView.nutritionalData.sections', 3)
             ->has('meals.0.editForm')
             ->where('meals.0.editForm.name', 'Detail Payload Meal')
-            ->where('meals.0.editForm.mealPlanTags', ['Balanced', 'Ketogenic'])
+            ->where('meals.0.editForm.mealPlanTags', ['Balanced', 'Ketobiotic'])
             ->where('meals.0.editForm.cyclePhaseValues', ['follicular', 'ovulatory'])
             ->where('meals.0.editForm.isBulk', false)
             ->where('meals.0.editForm.servingsCount', ''));

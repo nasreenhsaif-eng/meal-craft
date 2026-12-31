@@ -44,7 +44,7 @@ describe('applyLibraryTierPortions', () => {
         expect(day.categories.meals[0].library_calorie_tier).toBe(500);
         expect(day.categories.meals[0].library_calorie_tier_id).toBe(1500);
         expect(day.categories.desserts).toHaveLength(1);
-        expect(day.categories.soup).toHaveLength(0);
+        expect(day.categories.soup).toHaveLength(1);
     });
 
     it('loads the 2000 authored 600 kcal main tabs', () => {
@@ -62,6 +62,7 @@ describe('applyLibraryTierPortions', () => {
         expect(day.categories.breakfasts[0].macros.calories).toBe(300);
         expect(day.categories.meals[0].macros.calories).toBe(400);
         expect(day.categories.desserts).toHaveLength(1);
+        expect(day.categories.soup).toHaveLength(1);
         expect(day.categories.sideSalads[0].macros.calories).toBe(150);
     });
 

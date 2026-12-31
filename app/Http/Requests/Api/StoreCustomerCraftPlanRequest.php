@@ -11,7 +11,17 @@ class StoreCustomerCraftPlanRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canAccessCustomerPortal() ?? false;
+        $user = $this->user();
+
+        if ($user?->canAccessCustomerPortal() !== true) {
+            return false;
+        }
+
+        if ($this->input('fulfillment_choice') === 'partner_kitchen') {
+            return $user->canAccessPartnerKitchen();
+        }
+
+        return true;
     }
 
     /**

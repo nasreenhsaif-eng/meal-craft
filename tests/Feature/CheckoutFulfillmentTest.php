@@ -3,8 +3,6 @@
 use App\Enums\OnboardingStep;
 use App\Models\CustomerProfile;
 use App\Models\User;
-use App\Support\MealPlanDateRange;
-use Illuminate\Support\Carbon;
 
 test('guests cannot visit the fulfillment selection page', function () {
     $this->get(route('checkout.fulfillment'))
@@ -34,14 +32,24 @@ test('completed customers can choose how to receive their meal plan', function (
             ->where('shopUrl', route('app.shop'))
             ->where('mealPlanSummaryUrl', route('app.meal-plan'))
             ->where('deliveryUrl', route('checkout.delivery'))
-            ->where('recipesUrl', route('meal-plan.recipes')));
+            ->where('recipesUrl', route('meal-plan.recipes'))
+            ->where('canAccessPartnerKitchen', false));
 });
 
-test('completed customers can open the fresh delivery checkout step', function () {
+test('completed customers cannot open the partner kitchen delivery checkout step', function () {
     $customer = User::factory()->customer()->create();
     CustomerProfile::factory()->for($customer)->create();
 
     $this->actingAs($customer)
+        ->get(route('checkout.delivery'))
+        ->assertRedirect($customer->homePath())
+        ->assertSessionHas('error', 'Partner Kitchen is coming soon.');
+});
+
+test('admins can open the fresh delivery checkout step', function () {
+    $admin = User::factory()->create();
+
+    $this->actingAs($admin)
         ->get(route('checkout.delivery'))
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
@@ -54,10 +62,9 @@ test('completed customers can open the fresh delivery checkout step', function (
 });
 
 test('partner kitchen delivery from consultation flags resume choose meals', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create();
+    $admin = User::factory()->create();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->get(route('checkout.delivery', ['resume' => 'choose_meals']))
         ->assertSuccessful()
         ->assertSessionHas('checkout_resume_choose_meals', true);
@@ -91,11 +98,6 @@ test('customer home offers profile, meals plan, and summary destinations', funct
         'submitted_at' => now(),
     ]);
 
-    $chooseByFriday = now()->startOfDay();
-    if (! $chooseByFriday->isFriday()) {
-        $chooseByFriday = $chooseByFriday->next(Carbon::FRIDAY);
-    }
-
     $this->actingAs($customer)
         ->get(route('app.home'))
         ->assertSuccessful()
@@ -109,6 +111,51 @@ test('customer home offers profile, meals plan, and summary destinations', funct
             ->where('consultationEditUrl', route('consultation.crafted-for-you.edit'))
             ->where('mealPlanSummaryUrl', route('app.meal-plan'))
             ->where('fulfillmentUrl', route('checkout.fulfillment'))
-            ->where('chooseByFridayLabel', MealPlanDateRange::dayLabel($chooseByFriday))
-            ->where('showPlanReady', true));
+            ->where('chooseByFridayLabel', null)
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', null)
+            ->where('canAccessPartnerKitchen', false));
+});
+
+test('customer home exposes diy fulfillment so the meal deadline can stay hidden', function () {
+    $customer = User::factory()->customer()->create();
+    $profile = CustomerProfile::factory()->for($customer)->create();
+    $profile->craftPlans()->create([
+        'craft_key' => 'full',
+        'fulfillment_choice' => 'diy',
+        'week_duration' => 5,
+        'selected_weekdays' => [1, 2, 3, 4, 5],
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('app.home'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('App/Home')
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', 'diy')
+            ->where('chooseByFridayLabel', null));
+});
+
+test('customer home hides partner kitchen deadline prompts for regular users', function () {
+    $customer = User::factory()->customer()->create();
+    $profile = CustomerProfile::factory()->for($customer)->create();
+    $profile->craftPlans()->create([
+        'craft_key' => 'full',
+        'fulfillment_choice' => 'partner_kitchen',
+        'week_duration' => 5,
+        'selected_weekdays' => [1, 2, 3, 4, 5],
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($customer)
+        ->get(route('app.home'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('App/Home')
+            ->where('showPlanReady', true)
+            ->where('craftPlan.fulfillmentChoice', 'partner_kitchen')
+            ->where('canAccessPartnerKitchen', false)
+            ->where('chooseByFridayLabel', null));
 });

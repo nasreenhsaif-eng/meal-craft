@@ -21,6 +21,19 @@ function useCartActive(cartUrl) {
 }
 
 /**
+ * @returns {string | null}
+ */
+function useFlashError() {
+    try {
+        const error = usePage().props?.flash?.error;
+
+        return typeof error === 'string' && error.trim() !== '' ? error : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
  * @param {object} props
  * @param {import('react').ReactNode} props.children
  * @param {string} [props.customerName]
@@ -47,6 +60,15 @@ export default function CustomerLayout({
     const resolvedFrameVariant = frameVariant ?? (isOnboarding ? 'auth' : 'app');
     const hasFooterNav = footerNav != null;
     const cartActive = useCartActive(cartUrl);
+    const flashError = useFlashError();
+    const flashErrorBanner = flashError ? (
+        <div
+            role="alert"
+            className="mb-3 rounded-[12px] border border-[#C44F5D]/40 bg-[#C44F5D]/10 px-4 py-3 font-montserrat text-sm font-semibold text-[#7A2F38]"
+        >
+            {flashError}
+        </div>
+    ) : null;
     const cartClassName = [
         'inline-flex h-10 shrink-0 items-center justify-end gap-1.5 font-montserrat text-sm font-semibold transition-colors',
         cartActive ? 'text-[#5A6B44]' : 'text-body hover:text-heading',
@@ -97,7 +119,10 @@ export default function CustomerLayout({
     if (isOnboarding) {
         return (
             <CustomerOnboardingPhoneFrame embedded={embedded} variant={resolvedFrameVariant}>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white pb-4">{children}</div>
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white pb-4">
+                    {flashErrorBanner}
+                    {children}
+                </div>
             </CustomerOnboardingPhoneFrame>
         );
     }
@@ -115,6 +140,7 @@ export default function CustomerLayout({
                         .join(' ')
                         .trim()}
                 >
+                    {flashErrorBanner}
                     {children}
                 </main>
                 {footerNav}

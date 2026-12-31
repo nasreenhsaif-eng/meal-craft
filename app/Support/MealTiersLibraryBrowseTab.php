@@ -6,7 +6,7 @@ use App\Enums\RecipeCategory;
 use App\Models\Meal;
 
 /**
- * Browse filters for Meal Library and Meal Tiers Library.
+ * Browse filters for Meal Library meal types and Meal Tiers Library plan protocols.
  */
 final class MealTiersLibraryBrowseTab
 {
@@ -34,6 +34,10 @@ final class MealTiersLibraryBrowseTab
 
     public const Vegan = 'vegan';
 
+    public const Ketobiotic = 'ketobiotic';
+
+    public const Balanced = 'balanced';
+
     /** @deprecated Orphan mains without a protein family; not shown as a browse tab. */
     public const Meal = 'meal';
 
@@ -45,6 +49,7 @@ final class MealTiersLibraryBrowseTab
     public static function tabs(): array
     {
         return [
+            ['id' => self::Ketobiotic, 'label' => 'Ketobiotic'],
             ['id' => self::Breakfast, 'label' => 'Breakfast'],
             ['id' => self::Chicken, 'label' => 'Chicken'],
             ['id' => self::Beef, 'label' => 'Beef'],
@@ -70,20 +75,23 @@ final class MealTiersLibraryBrowseTab
     {
         /** @var array<string, int> $counts */
         $counts = [];
+        $total = 0;
 
         foreach ($meals as $meal) {
+            $total++;
+
             $tabId = is_array($meal)
                 ? (string) ($meal['browseTab'] ?? '')
                 : self::forMeal($meal);
 
-            if ($tabId === '') {
-                continue;
+            if ($tabId !== '' && $tabId !== self::Ketobiotic) {
+                $counts[$tabId] = ($counts[$tabId] ?? 0) + 1;
             }
 
-            $counts[$tabId] = ($counts[$tabId] ?? 0) + 1;
+            if (self::mealHasKetobioticTag($meal)) {
+                $counts[self::Ketobiotic] = ($counts[self::Ketobiotic] ?? 0) + 1;
+            }
         }
-
-        $total = array_sum($counts);
         $tabs = [
             [
                 'id' => self::All,
@@ -94,6 +102,68 @@ final class MealTiersLibraryBrowseTab
 
         foreach (self::tabs() as $tab) {
             $count = $counts[$tab['id']] ?? 0;
+
+            if ($count <= 0) {
+                continue;
+            }
+
+            $tabs[] = [
+                'id' => $tab['id'],
+                'label' => $tab['label'],
+                'count' => $count,
+            ];
+        }
+
+        return $tabs;
+    }
+
+    /**
+     * Plan-protocol browse tabs for Meal Tiers Library only.
+     *
+     * @return list<array{id: string, label: string}>
+     */
+    public static function protocolTabs(): array
+    {
+        return [
+            ['id' => self::Balanced, 'label' => 'Balanced'],
+            ['id' => self::Ketobiotic, 'label' => 'Ketobiotic'],
+        ];
+    }
+
+    /**
+     * All, Balanced, and Ketobiotic tabs with live meal_plan_tags counts.
+     *
+     * @param  iterable<int, Meal|array<string, mixed>>  $meals
+     * @return list<array{id: string, label: string, count: int}>
+     */
+    public static function protocolTabsForMeals(iterable $meals): array
+    {
+        $total = 0;
+        $balanced = 0;
+        $ketobiotic = 0;
+
+        foreach ($meals as $meal) {
+            $total++;
+
+            if (self::mealHasBalancedTag($meal)) {
+                $balanced++;
+            }
+
+            if (self::mealHasKetobioticTag($meal)) {
+                $ketobiotic++;
+            }
+        }
+
+        $tabs = [
+            [
+                'id' => self::All,
+                'label' => 'All',
+                'count' => $total,
+            ],
+        ];
+
+        foreach (self::protocolTabs() as $tab) {
+            $count = $tab['id'] === self::Balanced ? $balanced : $ketobiotic;
 
             if ($count <= 0) {
                 continue;
@@ -167,6 +237,44 @@ final class MealTiersLibraryBrowseTab
         }
 
         return self::Meal;
+    }
+
+    /**
+     * @param  Meal|array<string, mixed>  $meal
+     */
+    public static function mealHasKetobioticTag(Meal|array $meal): bool
+    {
+        return self::mealHasPlanTag($meal, 'Ketobiotic');
+    }
+
+    /**
+     * @param  Meal|array<string, mixed>  $meal
+     */
+    public static function mealHasBalancedTag(Meal|array $meal): bool
+    {
+        return self::mealHasPlanTag($meal, 'Balanced');
+    }
+
+    /**
+     * @param  Meal|array<string, mixed>  $meal
+     */
+    private static function mealHasPlanTag(Meal|array $meal, string $expected): bool
+    {
+        $tags = $meal instanceof Meal
+            ? $meal->meal_plan_tags
+            : ($meal['meal_plan_tags'] ?? $meal['mealPlanTags'] ?? []);
+
+        if (! is_array($tags)) {
+            return false;
+        }
+
+        foreach ($tags as $tag) {
+            if (is_string($tag) && strcasecmp(trim($tag), $expected) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

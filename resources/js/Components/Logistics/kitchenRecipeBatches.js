@@ -1,3 +1,5 @@
+import { formatVanillaPodLine } from '../../meal-library/formatVanillaPodQuantity.js';
+
 /**
  * @typedef {{
  *   id: number;
@@ -320,6 +322,12 @@ export function mergeKitchenRecipeBatches(mealBatches, baseBatches) {
 export function formatScaledIngredientDisplay(ingredient) {
     if (ingredient.totalAmount !== null && ingredient.unit && ingredient.unit !== 'g') {
         return `${round(ingredient.totalAmount, 2)}${ingredient.unit} ${ingredient.name}`;
+    }
+
+    const vanillaPodLine = formatVanillaPodLine(ingredient.name, ingredient.totalGrams);
+
+    if (vanillaPodLine) {
+        return vanillaPodLine;
     }
 
     return `${round(ingredient.totalGrams, 1)}g ${ingredient.name}`;

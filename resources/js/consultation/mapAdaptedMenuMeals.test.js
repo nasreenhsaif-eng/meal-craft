@@ -79,6 +79,23 @@ describe('mapAdaptedApiMealToConsultationMeal', () => {
         expect(mapped.adaptedIngredients[0].adapted_amount_grams).toBe(100);
     });
 
+    it('uses server kitchen cue lines for small spice amounts', () => {
+        const mapped = mapAdaptedApiMealToConsultationMeal({
+            id: 433,
+            name: 'Coconut Cacao Chia Pudding',
+            slot: 'dessert',
+            adapted_nutrition: { calories: 117, protein: 2, carbs: 8, fat: 9 },
+            ingredients: [
+                { id: 1, name: 'Chia Seeds', adapted_amount_grams: 10, kitchen_cue_line: null },
+                { id: 2, name: 'Cinnamon', adapted_amount_grams: 0.2, kitchen_cue_line: 'a pinch Cinnamon' },
+                { id: 3, name: 'Sea Salt', adapted_amount_grams: 0.2, kitchen_cue_line: 'a pinch Sea Salt' },
+            ],
+        });
+
+        expect(mapped.detailView.ingredients).toEqual(['10g Chia Seeds', 'a pinch Cinnamon', 'a pinch Sea Salt']);
+        expect(mapped.adaptedIngredients[1].adapted_amount_grams).toBe(0.2);
+    });
+
     it('omits the library calorie tab when the adapted payload does not include one', () => {
         const mapped = mapAdaptedApiMealToConsultationMeal({
             id: 13,

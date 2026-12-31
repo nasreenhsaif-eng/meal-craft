@@ -1577,8 +1577,9 @@ new #[Title('Meals')] class extends Component {
                                         $line = $hasDisplay
                                             ? rtrim(rtrim(number_format((float) $amt, 2, '.', ''), '0'), '.').' '.$p->unit
                                             : rtrim(rtrim(number_format((float) $p->amount_grams, 2, '.', ''), '0'), '.').'g';
+                                        $cueLine = \App\Support\KitchenSpoonPresentation::smallMeasureLine($ingredient, (float) $p->amount_grams);
                                     @endphp
-                                    <li>{{ $ingredient->name }} — {{ $line }}</li>
+                                    <li>{{ $cueLine ?? $ingredient->name.' — '.$line }}</li>
                                 @endforeach
                             </ul>
                         @endif

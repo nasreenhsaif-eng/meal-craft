@@ -346,7 +346,7 @@ test('bulk import maps delimited meal plan tags and cycle phases from optional c
     ]);
 
     $csv = "Meal_Name,Category,Ingredient_Quantities,Instructions,Description_Highlight,Meal_Plan_Tags,Cycle_Phase,Total_Calories\n"
-        ."Taggy Bowl,Meal,Rice:100g,Hi,Note,\"Balanced | Ketogenic\",\"follicular, ovulatory\",130\n";
+        ."Taggy Bowl,Meal,Rice:100g,Hi,Note,\"Balanced | Ketobiotic\",\"follicular, ovulatory\",130\n";
 
     $file = UploadedFile::fake()->createWithContent('library-tags.csv', $csv);
 
@@ -355,7 +355,7 @@ test('bulk import maps delimited meal plan tags and cycle phases from optional c
         ->assertOk();
 
     $meal = Meal::query()->where('name', 'Taggy Bowl')->firstOrFail();
-    expect($meal->meal_plan_tags)->toBe(['Balanced', 'Ketogenic'])
+    expect($meal->meal_plan_tags)->toBe(['Balanced', 'Ketobiotic'])
         ->and($meal->cycle_phases)->toBe(['follicular', 'ovulatory'])
         ->and($meal->meal_plan_tag)->toBe('Balanced')
         ->and($meal->cycle_phase)->toBe(CyclePhase::Follicular);

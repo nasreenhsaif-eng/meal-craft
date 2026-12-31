@@ -34,6 +34,7 @@ class CheckoutController extends Controller
             'mealPlanSummaryUrl' => route('app.meal-plan'),
             'deliveryUrl' => route('checkout.delivery'),
             'recipesUrl' => route('meal-plan.recipes'),
+            'canAccessPartnerKitchen' => $user?->canAccessPartnerKitchen() ?? false,
         ]);
     }
 
@@ -126,6 +127,12 @@ class CheckoutController extends Controller
         abort_if($profile === null, 404);
 
         CustomerIntake::applyCheckout($profile, $request->validated());
+
+        if ($user?->canAccessPartnerKitchen() !== true) {
+            return redirect()
+                ->route('app.profile')
+                ->with('success', 'Your details were confirmed.');
+        }
 
         // Hard redirect so payment always boots in a fresh document (avoids blank SPA roots).
         return redirect()

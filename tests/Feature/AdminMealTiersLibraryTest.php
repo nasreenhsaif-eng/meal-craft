@@ -48,10 +48,96 @@ test('the meal tiers library index only includes tiers meals', function () {
             ->component('Admin/MealTiersLibrary')
             ->has('meals', 1)
             ->where('meals.0.title', $tiers->name)
+            ->where('meals.0.category', 'Meal')
             ->where('meals.0.browseTab', 'chicken')
-            ->has('browseTabs')
+            ->where('meals.0.proteinFamily', 'chicken')
+            ->where('meals.0.diet_tags', [])
+            ->where('meals.0.isVegan', false)
+            ->where('meals.0.meal_plan_tags', [])
+            ->has('browseTabs', 1)
             ->where('browseTabs.0.id', 'all')
-            ->where('browseTabs.1.id', 'chicken'));
+            ->where('browseTabs.0.count', 1));
+});
+
+test('the meal tiers library payload keeps chia pudding badges and overlapping vegan tags', function () {
+    $user = User::factory()->create();
+
+    Meal::factory()->create([
+        'name' => 'Blueberry Walnut Greek Yogurt Chia Pudding',
+        'library_key' => MealLibraryKey::Tiers,
+        'category' => RecipeCategory::ChiaPudding,
+        'diet_tags' => ['Vegetarian'],
+        'meal_plan_tags' => ['Balanced'],
+        'library_sort_order' => 1,
+    ]);
+    Meal::factory()->create([
+        'name' => 'Coconut Cacao Chia Pudding',
+        'library_key' => MealLibraryKey::Tiers,
+        'category' => RecipeCategory::Dessert,
+        'diet_tags' => ['Vegan'],
+        'meal_plan_tags' => ['Ketobiotic'],
+        'library_sort_order' => 2,
+    ]);
+    Meal::factory()->create([
+        'name' => 'Vegan Lentil Bowl',
+        'library_key' => MealLibraryKey::Tiers,
+        'category' => RecipeCategory::Meal,
+        'diet_tags' => ['Vegan'],
+        'meal_plan_tags' => ['Balanced'],
+        'library_sort_order' => 3,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.meal-tiers-library'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/MealTiersLibrary')
+            ->has('meals', 3)
+            ->where('meals.0.title', 'Blueberry Walnut Greek Yogurt Chia Pudding')
+            ->where('meals.0.category', 'Chia Pudding')
+            ->where('meals.0.browseTab', 'chia_pudding')
+            ->where('meals.0.isVegan', false)
+            ->where('meals.1.title', 'Coconut Cacao Chia Pudding')
+            ->where('meals.1.category', 'Dessert')
+            ->where('meals.1.isVegan', true)
+            ->where('meals.1.diet_tags', ['Vegan'])
+            ->where('meals.2.title', 'Vegan Lentil Bowl')
+            ->where('meals.2.category', 'Meal')
+            ->where('meals.2.browseTab', 'vegan')
+            ->where('meals.2.isVegan', true));
+});
+
+test('the meal tiers library browse tabs are plan protocols from meal plan tags', function () {
+    $user = User::factory()->create();
+
+    Meal::factory()->create([
+        'name' => 'Balanced Tiers Plate',
+        'library_key' => MealLibraryKey::Tiers,
+        'meal_plan_tags' => ['Balanced'],
+    ]);
+    Meal::factory()->create([
+        'name' => 'Ketobiotic Tiers Plate',
+        'library_key' => MealLibraryKey::Tiers,
+        'meal_plan_tags' => ['Ketobiotic'],
+    ]);
+    Meal::factory()->create([
+        'name' => 'Shared Protocol Plate',
+        'library_key' => MealLibraryKey::Tiers,
+        'meal_plan_tags' => ['Balanced', 'Ketobiotic'],
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('admin.meal-tiers-library'))
+        ->assertSuccessful()
+        ->assertInertia(fn ($page) => $page
+            ->component('Admin/MealTiersLibrary')
+            ->has('browseTabs', 3)
+            ->where('browseTabs.0.id', 'all')
+            ->where('browseTabs.0.count', 3)
+            ->where('browseTabs.1.id', 'balanced')
+            ->where('browseTabs.1.count', 2)
+            ->where('browseTabs.2.id', 'ketobiotic')
+            ->where('browseTabs.2.count', 2));
 });
 
 test('copying a classic chicken meal into the tiers library creates a new row with calorie tabs', function () {
@@ -138,7 +224,7 @@ test('copying a classic chicken meal into the tiers library creates a new row wi
             ->component('Admin/MealTiersLibrary')
             ->where('meals.0.title', 'Rosemary Garlic Chicken')
             ->where('meals.0.detailView.shortDescription', '')
-            ->where('meals.0.calorieTiers.0.ingredientSections.0.title', 'Protein')
+            ->where('meals.0.calorieTiers.0.ingredientSections.0.title', 'Main / plated portions')
             ->where('meals.0.calorieTiers.0.ingredientSections.0.items.0.ingredientId', fn ($id) => is_int($id) && $id > 0)
             ->where('meals.0.calorieTiers.0.ingredientSections.0.items.0.isBaseRecipe', false)
             ->where('meals.0.calorieTiers.0.ingredients.0.name', 'Chicken Breast')

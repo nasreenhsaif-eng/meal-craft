@@ -1,21 +1,22 @@
 <?php
 
 use App\Http\Controllers\Api\ConsultationResumeDraftController;
-use App\Models\CustomerProfile;
 use App\Models\User;
+use App\Support\AdminConsultationPreviewProfile;
 use App\Support\PartnerKitchenPrice;
 use Database\Seeders\PartnerKitchenPriceSeeder;
 
 test('partner kitchen ticket uses billed days from the consultation draft', function () {
     $this->seed(PartnerKitchenPriceSeeder::class);
 
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'daily_calorie_target' => 1200,
-    ]);
+    ])->save();
 
     // Older submitted plan must not override the in-progress draft choice.
-    $customer->customerProfile->craftPlans()->create([
+    $profile->craftPlans()->create([
         'craft_key' => 'full',
         'week_duration' => 7,
         'plan_weeks' => 4,
@@ -25,7 +26,7 @@ test('partner kitchen ticket uses billed days from the consultation draft', func
 
     $expectedAmount = PartnerKitchenPrice::amountForBilledDays('full', 1200, 20);
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->withSession([
             ConsultationResumeDraftController::SESSION_DRAFT_KEY => [
                 'craftKey' => 'full',

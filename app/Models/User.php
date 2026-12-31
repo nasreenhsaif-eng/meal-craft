@@ -47,6 +47,14 @@ class User extends Authenticatable
         return $this->canAccessAdminPortal();
     }
 
+    /**
+     * Partner Kitchen is an admin preview until the customer path launches.
+     */
+    public function canAccessPartnerKitchen(): bool
+    {
+        return $this->isAdmin();
+    }
+
     public function isCraftMasterGeneral(): bool
     {
         return $this->role === UserRole::CraftMasterGeneral;

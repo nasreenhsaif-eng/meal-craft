@@ -132,7 +132,7 @@ test('customers can confirm checkout details without overwriting onboarding body
             'plan_days' => 3,
             'dislikes_and_allergies' => 'should-not-apply',
         ]))
-        ->assertRedirect(route('checkout.payment'))
+        ->assertRedirect(route('app.profile'))
         ->assertSessionHas('success');
 
     $profile->refresh();
@@ -162,7 +162,7 @@ test('customers can confirm checkout details without overwriting onboarding body
             'phone' => '+973 8888 1111',
             'area' => 'Juffair',
         ]))
-        ->assertRedirect(route('checkout.payment'));
+        ->assertRedirect(route('app.profile'));
 
     $profile->refresh();
 
@@ -246,7 +246,7 @@ test('checkout confirmation allows keeping the same phone on the current profile
         ->post(route('checkout.details.store'), checkoutConfirmPayload([
             'phone' => '+973 3317 7718',
         ]))
-        ->assertRedirect(route('checkout.payment'))
+        ->assertRedirect(route('app.profile'))
         ->assertSessionHas('success');
 });
 

@@ -99,6 +99,7 @@ if (rootEl) {
             csrfToken={typeof config.csrfToken === 'string' ? config.csrfToken : undefined}
             isCustomerAccount={isCustomerAccount}
             isAdminPreview={config.isAdminPreview === true}
+            canAccessPartnerKitchen={config.canAccessPartnerKitchen === true}
             pageEyebrow={typeof config.pageEyebrow === 'string' ? config.pageEyebrow : undefined}
             adaptedMenuUrl={
                 typeof config.adaptedMenuUrl === 'string' ? config.adaptedMenuUrl : '/api/menu/adapted'

@@ -28,6 +28,7 @@ class ConsultationCraftedForYouController extends Controller
         $profile = $user !== null ? AdminConsultationPreviewProfile::resolve($user) : null;
         $isCustomer = $user?->isCustomer() === true;
         $isAdminPreview = $user?->isAdmin() === true && ! $isCustomer;
+        $canAccessPartnerKitchen = $user?->canAccessPartnerKitchen() ?? false;
 
         $editDraft = null;
         $resumeDraft = null;
@@ -40,15 +41,22 @@ class ConsultationCraftedForYouController extends Controller
         // Home → Choose your meals → Receive: start a fresh Partner/DIY path (ignore payment resume).
         $forceReceive = $request->boolean('receive');
         $fulfillmentQuery = $request->query('fulfillment');
-        $initialFulfillmentChoice = in_array($fulfillmentQuery, ['diy', 'partner_kitchen'], true)
+        $allowedFulfillmentChoices = $canAccessPartnerKitchen ? ['diy', 'partner_kitchen'] : ['diy'];
+        $initialFulfillmentChoice = in_array($fulfillmentQuery, $allowedFulfillmentChoices, true)
             ? $fulfillmentQuery
             : null;
+
+        if ($fulfillmentQuery === 'partner_kitchen' && ! $canAccessPartnerKitchen) {
+            return redirect()
+                ->route('consultation.crafted-for-you', $request->except('fulfillment'))
+                ->with('error', __('Partner Kitchen is coming soon.'));
+        }
 
         if ($forceReceive) {
             $request->session()->forget(ConsultationResumeDraftController::SESSION_RESUME_KEY);
         }
 
-        $resumeChooseMeals = ! $forceReceive && (
+        $resumeChooseMeals = $canAccessPartnerKitchen && ! $forceReceive && (
             $request->boolean('choose_meals')
             || $request->session()->get(ConsultationResumeDraftController::SESSION_RESUME_KEY) === true
         );
@@ -79,6 +87,7 @@ class ConsultationCraftedForYouController extends Controller
             'csrfToken' => csrf_token(),
             'isCustomerAccount' => $isCustomer,
             'isAdminPreview' => $isAdminPreview,
+            'canAccessPartnerKitchen' => $canAccessPartnerKitchen,
             'pageEyebrow' => 'Your plan',
             'adaptedMenuUrl' => route('api.menu.adapted', absolute: false),
             'mealDetailViewUrlTemplate' => '/api/meals/{id}/detail-view',

@@ -33,8 +33,11 @@ final class BaseIngredientDetailViewPresenter
             $eggCountLabel = $grams > 0.0 && EggIngredientPresentation::isEggIngredient($child)
                 ? EggIngredientPresentation::wholeEggCountLabel($grams)
                 : null;
+            $countLabel = $eggCountLabel ?? (VanillaPodPresentation::isVanillaPodIngredient($child)
+                ? VanillaPodPresentation::formatLine($grams)
+                : KitchenSpoonPresentation::smallMeasureLine($child, $grams));
             $line = $grams > 0.0
-                ? ($eggCountLabel ?? sprintf('%sg %s', $formattedGrams, $child->name))
+                ? ($countLabel ?? sprintf('%sg %s', $formattedGrams, $child->name))
                 : $child->name;
 
             $ingredientLines[] = $line;

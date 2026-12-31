@@ -67,6 +67,7 @@ class HandleInertiaRequests extends Middleware
                         : [],
                 ] : null,
             ],
+            'canAccessPartnerKitchen' => $request->user()?->canAccessPartnerKitchen() ?? false,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),

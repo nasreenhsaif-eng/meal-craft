@@ -33,12 +33,24 @@ class MealTiersLibraryController extends Controller
     {
         $this->copyService->purgeExcludedFromTiersLibrary();
 
-        $mealRows = Meal::queryForMealTiersLibrary()
-            ->with(['ingredients', 'calorieTiers.ingredients'])
-            ->get()
-            ->map(fn (Meal $meal): array => $this->toMealRow($meal))
-            ->values()
-            ->all();
+        $mealRows = [];
+
+        Meal::queryForMealTiersLibrary()
+            ->with([
+                'ingredients' => function ($query): void {
+                    $query->withCount('components');
+                },
+                'calorieTiers.ingredients' => function ($query): void {
+                    $query->withCount('components');
+                },
+            ])
+            ->chunk(8, function ($meals) use (&$mealRows): void {
+                foreach ($meals as $meal) {
+                    $mealRows[] = $this->toMealRow($meal);
+                    $meal->unsetRelation('ingredients');
+                    $meal->unsetRelation('calorieTiers');
+                }
+            });
 
         $classicMeals = Meal::queryForMealLibrary()
             ->get(['id', 'name', 'category'])
@@ -66,7 +78,7 @@ class MealTiersLibraryController extends Controller
             'classicMeals' => $classicMeals,
             'ingredientProfiles' => $ingredientProfiles,
             'proteinStructures' => config('meal_tiers_library'),
-            'browseTabs' => MealTiersLibraryBrowseTab::tabsForMeals($mealRows),
+            'browseTabs' => MealTiersLibraryBrowseTab::protocolTabsForMeals($mealRows),
             'urls' => [
                 'index' => route('admin.meal-tiers-library'),
                 'store' => route('admin.meal-tiers-library.store'),
@@ -359,6 +371,7 @@ class MealTiersLibraryController extends Controller
                 'line' => (string) ($row['line'] ?? ''),
                 'ingredientId' => (int) ($row['ingredient_id'] ?? 0),
                 'isBaseRecipe' => (bool) ($row['is_base_recipe'] ?? false),
+                'hasDiyBreakdown' => (bool) ($row['has_diy_breakdown'] ?? $row['hasDiyBreakdown'] ?? false),
             ],
             $defaultTier['ingredients'] ?? [],
         );
@@ -387,6 +400,19 @@ class MealTiersLibraryController extends Controller
             'authoredTiers' => $authoredTiers,
             'proteinFamily' => MealTiersProteinFamily::forMeal($meal),
             'browseTab' => MealTiersLibraryBrowseTab::forMeal($meal),
+            'diet_tags' => is_array($meal->diet_tags)
+                ? array_values(array_filter(
+                    $meal->diet_tags,
+                    static fn (mixed $tag): bool => is_string($tag) && trim($tag) !== '',
+                ))
+                : [],
+            'isVegan' => $meal->isVegan(),
+            'meal_plan_tags' => is_array($meal->meal_plan_tags)
+                ? array_values(array_filter(
+                    $meal->meal_plan_tags,
+                    static fn (mixed $tag): bool => is_string($tag) && trim($tag) !== '',
+                ))
+                : [],
             'eggMinimums' => $meal->category === RecipeCategory::Breakfast && ! MealTiersCalorieTabs::isChiaPudding($meal)
                 ? config('meal_tiers_library.savory_egg_counts')
                 : null,

@@ -53,6 +53,7 @@ final class WholeFoodDietPolicy
     /** @var list<string> */
     public const OPTIONAL_DAIRY_BASE_NAMES = [
         'Greek Yogurt Chia Pudding (Base)',
+        'Unsweetened Greek Yogurt Chia Pudding (Base)',
     ];
 
     /** @var list<string> Dairy used only in customer-opt-in meals (food filter: dairy not selected). */

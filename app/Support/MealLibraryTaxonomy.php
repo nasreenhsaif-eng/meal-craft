@@ -11,7 +11,7 @@ final class MealLibraryTaxonomy
     public const MEAL_PLAN_TAGS = [
         'Balanced',
         'Hormone Feast',
-        'Ketogenic',
+        'Ketobiotic',
         'Sickle Cell Anemia',
     ];
 

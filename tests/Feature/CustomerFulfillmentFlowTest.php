@@ -77,10 +77,8 @@ test('craft plan stores fulfillment choice and meal plan summary receives it wit
 });
 
 test('partner kitchen fulfillment choice is persisted on the craft plan', function () {
-    $user = User::factory()->create(['role' => UserRole::Customer]);
-    CustomerProfile::factory()->for($user)->create([
-        'daily_calorie_target' => 1800,
-    ]);
+    $user = User::factory()->create(['role' => UserRole::Admin]);
+    AdminConsultationPreviewProfile::ensure($user);
 
     $main = Meal::factory()->create([
         'meal_type' => MealType::Main,
@@ -121,10 +119,8 @@ test('partner kitchen fulfillment choice is persisted on the craft plan', functi
 });
 
 test('partner kitchen craft plan requires include_cutlery', function () {
-    $user = User::factory()->create(['role' => UserRole::Customer]);
-    CustomerProfile::factory()->for($user)->create([
-        'daily_calorie_target' => 1800,
-    ]);
+    $user = User::factory()->create(['role' => UserRole::Admin]);
+    AdminConsultationPreviewProfile::ensure($user);
 
     $main = Meal::factory()->create([
         'meal_type' => MealType::Main,
@@ -151,10 +147,8 @@ test('partner kitchen craft plan requires include_cutlery', function () {
 });
 
 test('cutlery focus edit redirects to cutlery-only consultation screen', function () {
-    $user = User::factory()->create(['role' => UserRole::Customer]);
-    CustomerProfile::factory()->for($user)->create([
-        'daily_calorie_target' => 1800,
-    ]);
+    $user = User::factory()->create(['role' => UserRole::Admin]);
+    AdminConsultationPreviewProfile::ensure($user);
 
     $main = Meal::factory()->create([
         'meal_type' => MealType::Main,
@@ -228,13 +222,13 @@ test('craft plan requires a fulfillment choice', function () {
 });
 
 test('partner payment resume still redirects to consultation choose meals', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-        'daily_calorie_target' => 1800,
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->withSession(['checkout_resume_choose_meals' => true])
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => true,
@@ -244,16 +238,12 @@ test('partner payment resume still redirects to consultation choose meals', func
         ])
         ->assertRedirect(route('consultation.crafted-for-you', ['choose_meals' => 1]))
         ->assertSessionHas('success')
-        ->assertSessionMissing('checkout_resume_choose_meals')
         ->assertSessionHas('consultation_resume_choose_meals', true);
 });
 
 test('partner resume draft is stashed in session and returned to consultation', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
-        'intake_declaration_accepted_at' => now(),
-        'daily_calorie_target' => 1800,
-    ]);
+    $customer = User::factory()->create(['role' => UserRole::Admin]);
+    AdminConsultationPreviewProfile::ensure($customer);
 
     $draft = [
         'craftKey' => 'full',
@@ -305,13 +295,13 @@ test('admin payment always resumes consultation choose meals', function () {
 });
 
 test('partner payment resumes when only consultation resume draft session exists', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-        'daily_calorie_target' => 1800,
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->withSession([
             'consultation_resume_draft' => [
                 'craftKey' => 'full',

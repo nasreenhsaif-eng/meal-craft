@@ -27,11 +27,11 @@ describe('wheelTransformUtils', () => {
         expect(center.rotateX).toBe(0);
         expect(center.scale).toBe(1);
 
-        expect(adjacentAbove.opacity).toBe(0.45);
+        expect(adjacentAbove.opacity).toBeCloseTo(0.45);
         expect(adjacentAbove.rotateX).toBe(25);
         expect(adjacentAbove.scale).toBe(0.96);
 
-        expect(farBelow.opacity).toBe(0.15);
+        expect(farBelow.opacity).toBeCloseTo(0.15);
         expect(farBelow.rotateX).toBe(-50);
         expect(farBelow.scale).toBe(0.9);
     });

@@ -58,7 +58,7 @@ class BuildNutrientDenseWeeklyMealPlanCommand extends Command
                 '  Day %d: %s · fish %s · fermented %s',
                 $day,
                 NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Breakfast, 1),
-                NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 3),
+                NutrientDenseWeeklyRotationSchedule::mealNameForDay($day, MealPlanSlotType::Main, 4),
                 NutrientDenseWeeklyRotationSchedule::fermentedAnchorForDay($day),
             ));
         }

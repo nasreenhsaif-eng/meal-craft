@@ -44,7 +44,6 @@ export function activityLevelToServer(value) {
 export function normalizeDietProtocol(value) {
     const map = {
         balanced: 'balanced',
-        ketogenic: 'ketobiotic',
         keto: 'ketobiotic',
         ketobiotic: 'ketobiotic',
         cycle_sync: 'cycle_sync',

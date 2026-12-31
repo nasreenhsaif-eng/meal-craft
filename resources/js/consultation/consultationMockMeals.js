@@ -68,7 +68,7 @@ export const consultationMeals = [
     },
     {
         id: 'meal-2c',
-        title: 'Ketogenic steak + greens',
+        title: 'Ketobiotic steak + greens',
         imageUrl: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=900&q=80',
         mealType: 'Meal',
         category: 'Meal',
@@ -76,7 +76,7 @@ export const consultationMeals = [
         macros: { calories: 720, protein: '55g', carbs: '14g', fat: '46g' },
         tags: [
             { label: 'Meal', type: 'category' },
-            { label: 'Ketogenic', type: 'dietary' },
+            { label: 'Ketobiotic', type: 'dietary' },
             { label: 'High Protein', type: 'dietary' },
         ],
         nutrientHighlights: ['Iron'],

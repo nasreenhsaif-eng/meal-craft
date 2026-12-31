@@ -57,10 +57,10 @@ describe('kcalToKj', () => {
 });
 
 describe('DIET_PROTOCOL_MACRO_PRESETS', () => {
-    it('uses a 40/30/30 balanced macro split', () => {
+    it('uses a 35/35/30 balanced macro split', () => {
         expect(DIET_PROTOCOL_MACRO_PRESETS.balanced).toEqual({
-            proteinPercentage: 40,
-            carbPercentage: 30,
+            proteinPercentage: 35,
+            carbPercentage: 35,
             fatPercentage: 30,
         });
     });
@@ -68,10 +68,10 @@ describe('DIET_PROTOCOL_MACRO_PRESETS', () => {
 
 describe('calculateMacroGrams', () => {
     it('converts balanced calorie splits to grams using 4/4/9 kcal constants', () => {
-        const grams = calculateMacroGrams(2000, 40, 30, 30);
+        const grams = calculateMacroGrams(2000, 35, 35, 30);
 
-        expect(grams.proteinGrams).toBe(200);
-        expect(grams.carbGrams).toBe(150);
+        expect(grams.proteinGrams).toBe(175);
+        expect(grams.carbGrams).toBe(175);
         expect(grams.fatGrams).toBe(67);
     });
 });
@@ -91,8 +91,8 @@ describe('calculateDailyTargets', () => {
         expect(targets.dailyCaloriesMin).toBeLessThanOrEqual(targets.dailyCaloriesMax);
         expect(targets.dailyKjMin).toBe(kcalToKj(targets.dailyCaloriesMin));
         expect(targets.dailyKjMax).toBe(kcalToKj(targets.dailyCaloriesMax));
-        expect(targets.carbPercentage).toBe(30);
-        expect(targets.proteinPercentage).toBe(40);
+        expect(targets.carbPercentage).toBe(35);
+        expect(targets.proteinPercentage).toBe(35);
         expect(targets.fatPercentage).toBe(30);
         expect(targets.proteinGrams).toBe(
             calculateMacroGrams(
@@ -150,10 +150,12 @@ describe('calculateDailyTargets', () => {
         expect(targets.dailyCalories).toBe(1929);
         expect(targets.dailyCaloriesMin).toBe(1929);
         expect(targets.dailyCaloriesMax).toBe(1929);
-        expect(targets.proteinPercentage).toBe(40);
-        expect(targets.proteinGrams).toBe(193);
-        expect(targets.carbGrams).toBe(193);
-        expect(targets.fatGrams).toBe(43);
+        expect(targets.proteinPercentage).toBe(35);
+        expect(targets.carbPercentage).toBe(35);
+        expect(targets.fatPercentage).toBe(30);
+        expect(targets.proteinGrams).toBe(169);
+        expect(targets.carbGrams).toBe(169);
+        expect(targets.fatGrams).toBe(64);
     });
 });
 

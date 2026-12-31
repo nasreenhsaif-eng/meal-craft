@@ -392,7 +392,7 @@ final class MealPlanService
         if (
             ! $category instanceof MealPlanLibraryCategory
             || $category === MealPlanLibraryCategory::Balanced
-            || $category === MealPlanLibraryCategory::Ketogenic
+            || $category === MealPlanLibraryCategory::Ketobiotic
         ) {
             return $pool;
         }

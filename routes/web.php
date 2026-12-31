@@ -228,13 +228,15 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
         Route::middleware('onboarding.complete')->group(function (): void {
             Route::get('/checkout', [CheckoutController::class, 'fulfillment'])->name('checkout.fulfillment');
-            Route::get('/checkout/delivery', [CheckoutController::class, 'delivery'])->name('checkout.delivery');
-            Route::post('/checkout/delivery/plan-weeks', [CheckoutController::class, 'storePlanWeeks'])->name('checkout.delivery.plan-weeks');
+            Route::middleware('partner-kitchen')->group(function (): void {
+                Route::get('/checkout/delivery', [CheckoutController::class, 'delivery'])->name('checkout.delivery');
+                Route::post('/checkout/delivery/plan-weeks', [CheckoutController::class, 'storePlanWeeks'])->name('checkout.delivery.plan-weeks');
+                Route::get('/checkout/payment', [CheckoutController::class, 'payment'])->name('checkout.payment');
+                Route::post('/checkout/payment', [CheckoutController::class, 'storePayment'])->name('checkout.payment.store');
+                Route::get('/refund-policy', [CheckoutController::class, 'policies'])->name('policies.refund');
+            });
             Route::get('/checkout/details', [CheckoutController::class, 'details'])->name('checkout.details');
             Route::post('/checkout/details', [CheckoutController::class, 'storeDetails'])->name('checkout.details.store');
-            Route::get('/checkout/payment', [CheckoutController::class, 'payment'])->name('checkout.payment');
-            Route::post('/checkout/payment', [CheckoutController::class, 'storePayment'])->name('checkout.payment.store');
-            Route::get('/refund-policy', [CheckoutController::class, 'policies'])->name('policies.refund');
             Route::get('/meal-plan/recipes', [CustomerAppController::class, 'recipes'])->name('meal-plan.recipes');
         });
 

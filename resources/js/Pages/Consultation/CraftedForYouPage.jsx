@@ -181,6 +181,7 @@ function slotId(dayIdx, slotKey, index) {
  *   signOutUrl?: string;
  *   isCustomerAccount?: boolean;
  *   isAdminPreview?: boolean;
+ *   canAccessPartnerKitchen?: boolean;
  *   pageEyebrow?: string;
  *   adaptedMenuUrl?: string;
  *   mealDetailViewUrlTemplate?: string;
@@ -246,6 +247,7 @@ export default function CraftedForYouPage({
     signOutUrl,
     csrfToken = '',
     isAdminPreview = false,
+    canAccessPartnerKitchen = false,
     pageEyebrow = 'Your plan',
     adaptedMenuUrl = '/api/menu/adapted',
     mealDetailViewUrlTemplate = '/api/meals/{id}/detail-view',
@@ -292,18 +294,20 @@ export default function CraftedForYouPage({
 
         // Home Choose your meals → Receive: start at craft when fulfillment already picked.
         if (forceReceive) {
-            return initialFulfillmentChoice === 'diy' || initialFulfillmentChoice === 'partner_kitchen'
-                ? 2
-                : 1;
+            const allowedInitialChoice =
+                initialFulfillmentChoice === 'diy' ||
+                (initialFulfillmentChoice === 'partner_kitchen' && canAccessPartnerKitchen);
+
+            return allowedInitialChoice ? 2 : 1;
         }
 
         // Partner payment resume: open on first Choose your meals day immediately.
-        if (resumeChooseMeals && initialRestoreDraft?.weekDuration) {
+        if (resumeChooseMeals && canAccessPartnerKitchen && initialRestoreDraft?.weekDuration) {
             return initialRestoreDraft.weekDuration !== 7 ? 5 : 4;
         }
 
         // Returning from payment without a restorable draft: skip Receive (already paid).
-        if (resumeChooseMeals) {
+        if (resumeChooseMeals && canAccessPartnerKitchen) {
             return 2;
         }
 
@@ -376,15 +380,23 @@ export default function CraftedForYouPage({
     );
     /** @type {['diy'|'partner_kitchen'|null, import('react').Dispatch<import('react').SetStateAction<'diy'|'partner_kitchen'|null>>]} */
     const [fulfillmentChoice, setFulfillmentChoice] = useState(
-        () =>
-            initialFulfillmentChoice === 'diy' || initialFulfillmentChoice === 'partner_kitchen'
-                ? initialFulfillmentChoice
-                : initialRestoreDraft?.fulfillmentChoice === 'diy' ||
-                    initialRestoreDraft?.fulfillmentChoice === 'partner_kitchen'
-                  ? initialRestoreDraft.fulfillmentChoice
-                  : resumeChooseMeals
-                    ? /** @type {'partner_kitchen'} */ ('partner_kitchen')
-                    : null,
+        () => {
+            const restoredChoice = initialRestoreDraft?.fulfillmentChoice;
+            const allowedChoice = (choice) =>
+                choice === 'diy' || (choice === 'partner_kitchen' && canAccessPartnerKitchen);
+
+            if (allowedChoice(initialFulfillmentChoice)) {
+                return initialFulfillmentChoice;
+            }
+
+            if (allowedChoice(restoredChoice)) {
+                return restoredChoice;
+            }
+
+            return resumeChooseMeals && canAccessPartnerKitchen
+                ? /** @type {'partner_kitchen'} */ ('partner_kitchen')
+                : null;
+        },
     );
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(/** @type {string | null} */ (null));
@@ -759,6 +771,12 @@ export default function CraftedForYouPage({
                 return;
             }
 
+            if (fulfillmentChoice === 'partner_kitchen' && !canAccessPartnerKitchen) {
+                setSubmitError('Partner Kitchen is coming soon.');
+                setSubmitting(false);
+                return;
+            }
+
             const payload = buildCraftPlanSubmissionPayload({
                 craftKey,
                 fulfillmentChoice,
@@ -824,7 +842,7 @@ export default function CraftedForYouPage({
 
     // Partner Kitchen path: after payment, resume at Choose your meals (first curation day).
     useEffect(() => {
-        if (!resumeChooseMeals) {
+        if (!resumeChooseMeals || !canAccessPartnerKitchen) {
             return;
         }
 
@@ -839,7 +857,7 @@ export default function CraftedForYouPage({
         const first = sortedSelectedDays[0] ?? null;
         setActiveDay(first);
         setScreen(curationStartScreen);
-    }, [resumeChooseMeals, craftKey, weekDuration, sortedSelectedDays, curationStartScreen]);
+    }, [resumeChooseMeals, canAccessPartnerKitchen, craftKey, weekDuration, sortedSelectedDays, curationStartScreen]);
 
     const progressHeaderLabel = useMemo(() => {
         if (isCurationScreen && curationDay !== null) {
@@ -1720,7 +1738,7 @@ export default function CraftedForYouPage({
             Array.isArray(daysOverride) && daysOverride.length > 0 ? daysOverride : selectedDays;
 
         // After payment, resume skips Partner checkout and opens Choose your meals.
-        if (fulfillmentChoice === 'partner_kitchen' && !resumeChooseMeals) {
+        if (fulfillmentChoice === 'partner_kitchen' && canAccessPartnerKitchen && !resumeChooseMeals) {
             if (!craftKey || weekDuration === null || daysForContinue.length === 0) {
                 setToast({
                     message: 'Finish craft and week setup before continuing to checkout.',
@@ -2189,7 +2207,12 @@ export default function CraftedForYouPage({
                             <div className="mt-3 w-full">
                                 <FulfillmentOptionCards
                                     deliveryUrl={deliveryUrl}
+                                    canAccessPartnerKitchen={canAccessPartnerKitchen}
                                     onContinue={(choice) => {
+                                        if (choice === 'partner_kitchen' && !canAccessPartnerKitchen) {
+                                            return;
+                                        }
+
                                         setFulfillmentChoice(choice);
                                         setScreen(craftScreen);
                                     }}

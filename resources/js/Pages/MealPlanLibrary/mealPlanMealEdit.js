@@ -78,7 +78,13 @@ export function applyEditFormToMealCard(meal, editForm, ingredientDatabase) {
             const grams = String(r.amount ?? '').trim();
             const name = r.selectedName ?? r.nameQuery ?? '';
             const unit = String(r.unit ?? 'g').trim() || 'g';
-            return grams !== '' ? formatIngredientQuantityLine(name, grams, unit) : name;
+            const profile = (ingredientDatabase ?? []).find((entry) =>
+                r.ingredientId != null ? Number(entry.id) === Number(r.ingredientId) : entry.name === name,
+            );
+
+            return grams !== ''
+                ? formatIngredientQuantityLine(name, grams, unit, { kitchenCueBands: profile?.kitchen_cue_bands })
+                : name;
         });
 
     const nextDetailView = meal.detailView

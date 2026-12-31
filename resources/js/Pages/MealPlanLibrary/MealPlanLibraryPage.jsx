@@ -58,7 +58,7 @@ function resolvePlanCategory(tags) {
         return 'cycle_sync';
     }
     if (lowered.some((tag) => tag.includes('keto'))) {
-        return 'ketogenic';
+        return 'ketobiotic';
     }
     return 'balanced';
 }
@@ -390,7 +390,7 @@ export function MealPlanLibraryPageContent({
                         className="flex w-full flex-col gap-6 rounded-t-[12px] border-b border-gray-200 px-5 pb-6 pt-6"
                         aria-describedby="meal-plan-library-desc"
                     >
-                        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-4 sm:gap-y-3">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
                             <div className="shrink-0">
                                 <Button
                                     label="Create meal plan"
@@ -405,6 +405,7 @@ export function MealPlanLibraryPageContent({
                                     className="w-full pt-0"
                                     importCsvTemplateUrl="#"
                                     exportUrl="#"
+                                    showFileLabel={false}
                                     onUpload={async (file) => {
                                         void file;
                                     }}
@@ -466,15 +467,15 @@ export function MealPlanLibraryPageContent({
                         </div>
                     </div>
 
-                    <div className="p-5">
+                    <div className="px-5 py-5">
                         {filteredPlans.length === 0 ? (
                             <p className="rounded-[12px] border border-dashed border-gray-200 bg-surface-soft p-8 text-center font-body text-sm text-body">
                                 No meal plans match your search. Try another name, category, or tag.
                             </p>
                         ) : (
-                            <ul className="m-0 grid list-none grid-cols-1 justify-items-center gap-8 p-0 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                            <ul className="m-0 grid list-none grid-cols-1 justify-items-start gap-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
                                 {filteredPlans.map((p) => (
-                                    <li key={p.id} className="w-[336px] max-w-[336px]">
+                                    <li key={p.id} className="h-full w-full max-w-[336px]">
                                         <MealPlanCard
                                             title={p.name}
                                             dateRangeLabel={p.dateRangeLabel ?? null}

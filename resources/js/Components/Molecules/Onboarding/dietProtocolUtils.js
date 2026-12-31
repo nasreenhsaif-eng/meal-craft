@@ -13,7 +13,6 @@ export function defaultDietProtocol() {
  */
 export function resolveDietProtocol(value) {
     const storeToUi = {
-        ketogenic: 'ketobiotic',
         sickle_cell_warrior: 'sickle_cell',
     };
 

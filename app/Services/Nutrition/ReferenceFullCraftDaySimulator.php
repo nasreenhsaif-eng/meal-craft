@@ -178,6 +178,7 @@ final class ReferenceFullCraftDaySimulator
             }
         }
 
+        $firstMainSlot = self::isNutrientDenseProfile($profile) ? 2 : 1;
         $secondMainSlot = $withLiverSwap || self::isNutrientDenseProfile($profile) ? 5 : 3;
 
         $schedule = self::rotationScheduleForProfile($profile);
@@ -186,7 +187,7 @@ final class ReferenceFullCraftDaySimulator
             'breakfast' => self::findMealByName($breakfastName),
             'mains' => array_values(array_filter([
                 self::findMealByName(
-                    $schedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, 1),
+                    $schedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, $firstMainSlot),
                 ),
                 self::findMealByName(
                     $schedule::mealNameForDay($dayNumber, MealPlanSlotType::Main, $secondMainSlot),

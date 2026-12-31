@@ -11,6 +11,7 @@ import CustomerInertiaShell from '../../Layouts/CustomerInertiaShell.jsx';
  * @param {string} [props.mealPlanSummaryUrl]
  * @param {string} [props.deliveryUrl]
  * @param {string} [props.recipesUrl]
+ * @param {boolean} [props.canAccessPartnerKitchen]
  */
 export function FulfillmentSelectionInner({
     customerName = '',
@@ -20,6 +21,7 @@ export function FulfillmentSelectionInner({
     mealPlanSummaryUrl = '/app/meal-plan',
     deliveryUrl = '/checkout/delivery',
     recipesUrl = '/meal-plan/recipes',
+    canAccessPartnerKitchen = false,
 }) {
     return (
         <CustomerInertiaShell customerName={customerName} layoutVariant="onboarding" frameVariant="app" footerNav={null}>
@@ -43,6 +45,7 @@ export function FulfillmentSelectionInner({
                         deliveryUrl={deliveryUrl}
                         recipesUrl={recipesUrl}
                         className="mt-3"
+                        canAccessPartnerKitchen={canAccessPartnerKitchen}
                     />
                 </div>
             </section>
@@ -59,6 +62,7 @@ export function FulfillmentSelectionInner({
  * @param {string} [props.mealPlanSummaryUrl]
  * @param {string} [props.deliveryUrl]
  * @param {string} [props.recipesUrl]
+ * @param {boolean} [props.canAccessPartnerKitchen]
  */
 export default function FulfillmentSelection({
     customerName = '',
@@ -68,6 +72,7 @@ export default function FulfillmentSelection({
     mealPlanSummaryUrl = '/app/meal-plan',
     deliveryUrl = '/checkout/delivery',
     recipesUrl = '/meal-plan/recipes',
+    canAccessPartnerKitchen = false,
 }) {
     return (
         <FulfillmentSelectionInner
@@ -78,6 +83,7 @@ export default function FulfillmentSelection({
             mealPlanSummaryUrl={mealPlanSummaryUrl}
             deliveryUrl={deliveryUrl}
             recipesUrl={recipesUrl}
+            canAccessPartnerKitchen={canAccessPartnerKitchen}
         />
     );
 }

@@ -28,7 +28,7 @@ export default {
 export const Default = {
     name: 'Picniq',
     render: (args) => (
-        // Avoid max-w-sm/md/lg — theme --spacing-sm/md/lg collide with those utilities.
+        // 24rem matches Tailwind `max-w-sm` on the container scale.
         <div className="w-full max-w-[24rem] p-6">
             <PartnerKitchenCard {...args} />
         </div>

@@ -72,7 +72,7 @@ test('nutrient dense weekly plan builder creates seven day rotating menus with f
     $dayOneBeef = $plan->dayMeals()
         ->where('day_number', 1)
         ->where('slot_type', MealPlanSlotType::Main->value)
-        ->where('slot_index', 4)
+        ->where('slot_index', 1)
         ->where('is_option_b', false)
         ->first()
         ?->meal?->name;
@@ -96,7 +96,7 @@ test('nutrient dense weekly plan builder creates seven day rotating menus with f
     expect($dayOneBreakfast)->toBe('Mediterranean Omelet')
         ->and($dayOneChiaBreakfast)->toBe(NutrientDenseWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
         ->and($dayOneDessert)->toBe('Chocolate Orange Brownie')
-        ->and($dayOneBeef)->toBe('Grilled Beef Steak Ratatouille & Saffron rice');
+        ->and($dayOneBeef)->toBe('Eggplant & Ground Beef Stew w Quinoa Bread');
 });
 
 test('nutrient dense weekly plan prefers meal tiers library copies by name', function (): void {

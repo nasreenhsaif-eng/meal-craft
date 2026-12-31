@@ -21,7 +21,7 @@ export default {
         docs: {
             description: {
                 component:
-                    'Customer home at `/app` — welcome back with targets, choose-meals CTA when plan is ready, and feature teasers.',
+                    'Customer home at `/app` — hero greeting, dynamic calorie and macro pills, choose-meals CTA, and active Kitchen Guide and Ingredient Scanner cards.',
             },
         },
     },
@@ -29,7 +29,7 @@ export default {
 };
 
 export const PlanReady = {
-    name: 'Plan ready — choose meals',
+    name: 'Plan ready — partner kitchen deadline',
     render: () => (
         <WelcomeBackInner
             customerName="Ishaq Ibrahim"
@@ -37,6 +37,24 @@ export const PlanReady = {
             mode="welcome"
             fulfillmentUrl="/checkout/fulfillment"
             chooseByFridayLabel="24th October"
+            fulfillmentChoice="partner_kitchen"
+            canAccessPartnerKitchen
+            showPlanReady
+            onChooseMeals={() => undefined}
+        />
+    ),
+};
+
+export const PlanReadyDiy = {
+    name: 'Plan ready — DIY hides deadline',
+    render: () => (
+        <WelcomeBackInner
+            customerName="Ishaq Ibrahim"
+            profile={PLAN_READY_PROFILE}
+            mode="welcome"
+            fulfillmentUrl="/checkout/fulfillment"
+            chooseByFridayLabel="24th October"
+            fulfillmentChoice="diy"
             showPlanReady
             onChooseMeals={() => undefined}
         />

@@ -6,6 +6,7 @@ use App\Enums\OnboardingStep;
 use App\Models\CustomerCraftPlan;
 use App\Models\CustomerProfile;
 use App\Models\User;
+use App\Support\AdminConsultationPreviewProfile;
 use App\Support\CheckoutBasket;
 use Database\Seeders\PartnerKitchenPriceSeeder;
 
@@ -34,7 +35,7 @@ test('guests cannot visit checkout payment', function () {
         ->assertRedirect(route('login'));
 });
 
-test('customers without confirmed details are sent back to details', function () {
+test('regular customers cannot open partner kitchen payment checkout', function () {
     $customer = User::factory()->customer()->create();
     CustomerProfile::factory()->for($customer)->create([
         'intake_declaration_accepted_at' => null,
@@ -42,10 +43,23 @@ test('customers without confirmed details are sent back to details', function ()
 
     $this->actingAs($customer)
         ->get(route('checkout.payment'))
+        ->assertRedirect($customer->homePath())
+        ->assertSessionHas('error', 'Partner Kitchen is coming soon.');
+});
+
+test('admins without confirmed details are sent back to details', function () {
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
+        'intake_declaration_accepted_at' => null,
+    ])->save();
+
+    $this->actingAs($admin)
+        ->get(route('checkout.payment'))
         ->assertRedirect(route('checkout.details'));
 });
 
-test('confirming details redirects to payment checkout', function () {
+test('confirming details redirects customers to profile while partner kitchen is gated', function () {
     $customer = User::factory()->customer()->create();
     CustomerProfile::factory()->for($customer)->create([
         'phone' => null,
@@ -56,14 +70,24 @@ test('confirming details redirects to payment checkout', function () {
 
     $this->actingAs($customer)
         ->post(route('checkout.details.store'), paymentCheckoutConfirmPayload())
+        ->assertRedirect(route('app.profile'));
+});
+
+test('confirming details redirects admins to payment checkout', function () {
+    $admin = User::factory()->create();
+    AdminConsultationPreviewProfile::ensure($admin);
+
+    $this->actingAs($admin)
+        ->post(route('checkout.details.store'), paymentCheckoutConfirmPayload())
         ->assertRedirect(route('checkout.payment'));
 });
 
-test('completed customers see basket summary on payment checkout', function () {
+test('admins see basket summary on payment checkout', function () {
     $this->seed(PartnerKitchenPriceSeeder::class);
 
-    $customer = User::factory()->customer()->create();
-    $profile = CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'diet_protocol' => DietProtocol::Balanced->value,
         'daily_calorie_target' => 2000,
         'area' => 'Adliya',
@@ -74,7 +98,7 @@ test('completed customers see basket summary on payment checkout', function () {
         'delivery_time' => CustomerDeliveryTime::Morning,
         'planned_start_date' => now()->addWeek()->toDateString(),
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
     CustomerCraftPlan::query()->create([
         'customer_profile_id' => $profile->id,
@@ -86,12 +110,12 @@ test('completed customers see basket summary on payment checkout', function () {
         'submitted_at' => now(),
     ]);
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->get(route('checkout.payment'))
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
             ->component('Checkout/Payment')
-            ->where('customerName', $customer->name)
+            ->where('customerName', $admin->name)
             ->where('basket.deliveryAddress.area', 'Adliya')
             ->where('basket.benefitPayNumber', '33177718')
             ->where('basket.currency', 'BHD')
@@ -104,13 +128,14 @@ test('completed customers see basket summary on payment checkout', function () {
     expect($profile->fresh()->intake_declaration_accepted_at)->not->toBeNull();
 });
 
-test('completed customers can view freeze and refund policies', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+test('admins can view freeze and refund policies', function () {
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->get(route('policies.refund'))
         ->assertSuccessful()
         ->assertInertia(fn ($page) => $page
@@ -121,12 +146,13 @@ test('completed customers can view freeze and refund policies', function () {
 });
 
 test('payment requires cart confirmation', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => false,
             'refund_policy_accepted' => true,
@@ -137,12 +163,13 @@ test('payment requires cart confirmation', function () {
 });
 
 test('payment requires refund policy acceptance', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => true,
             'refund_policy_accepted' => false,
@@ -152,30 +179,32 @@ test('payment requires refund policy acceptance', function () {
         ->assertSessionHasErrors('refund_policy_accepted');
 });
 
-test('customers can submit benefit pay checkout', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+test('admins can submit benefit pay checkout', function () {
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => true,
             'refund_policy_accepted' => true,
             'payment_method' => 'benefit_pay',
             'invoice_same_address' => true,
         ])
-        ->assertRedirect(route('checkout.payment'))
+        ->assertRedirect(route('consultation.crafted-for-you', ['choose_meals' => 1]))
         ->assertSessionHas('success');
 });
 
 test('partner kitchen payment resumes consultation choose meals', function () {
-    $customer = User::factory()->customer()->create();
-    CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->withSession(['checkout_resume_choose_meals' => true])
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => true,
@@ -185,7 +214,7 @@ test('partner kitchen payment resumes consultation choose meals', function () {
         ])
         ->assertRedirect(route('consultation.crafted-for-you', ['choose_meals' => 1]))
         ->assertSessionHas('success')
-        ->assertSessionMissing('checkout_resume_choose_meals');
+        ->assertSessionHas('consultation_resume_choose_meals', true);
 });
 
 test('checkout basket averages day calories from summary categories', function () {
