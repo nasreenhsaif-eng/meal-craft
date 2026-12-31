@@ -4,7 +4,7 @@ import PublicSiteHeader from './PublicSiteHeader.jsx';
 import { PUBLIC_SITE_SHELL } from './publicSiteNav.js';
 
 /**
- * Single full-page public chrome for /shop, guides, and /shop/scanner.
+ * Single full-page public chrome for /shop, guides, and marketing pages.
  *
  * @param {import('react').ReactElement | { children?: import('react').ReactNode }} pageOrProps
  */

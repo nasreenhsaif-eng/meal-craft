@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '../Atoms/Button/Button.jsx';
+import { IconCamera } from '../Atoms/SvgIcons.jsx';
 import {
     shouldAutoStartCameraOnMount,
     shouldStopCamera,
@@ -7,6 +9,19 @@ import {
 } from './scannerCamera.js';
 
 const BARCODE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code'];
+
+function ViewfinderGuides() {
+    const corner = 'pointer-events-none absolute h-8 w-8 border-brand-primary';
+
+    return (
+        <>
+            <span className={`${corner} left-4 top-4 rounded-tl-lg border-l-2 border-t-2`} />
+            <span className={`${corner} right-4 top-4 rounded-tr-lg border-r-2 border-t-2`} />
+            <span className={`${corner} bottom-4 left-4 rounded-bl-lg border-b-2 border-l-2`} />
+            <span className={`${corner} bottom-4 right-4 rounded-br-lg border-b-2 border-r-2`} />
+        </>
+    );
+}
 
 /**
  * @param {object} props
@@ -27,7 +42,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
     const [streaming, setStreaming] = useState(false);
     const [ready, setReady] = useState(false);
     const [error, setError] = useState('');
-    const [status, setStatus] = useState('Camera is off. Tap start to use the rear camera.');
+    const [status, setStatus] = useState('Camera is off');
 
     const haltStream = useCallback(() => {
         window.clearTimeout(scanTimerRef.current);
@@ -50,7 +65,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
             setStatus(
                 reason === 'desktop'
                     ? 'Live camera is unavailable on desktop. Upload a photo or type a barcode.'
-                    : 'Camera is off. Tap start to use the rear camera.',
+                    : 'Camera is off',
             );
         },
         [haltStream],
@@ -147,7 +162,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
 
             setStatus((current) => (
                 current.startsWith('Live camera is unavailable on desktop')
-                    ? 'Camera is off. Tap start to use the rear camera.'
+                    ? 'Camera is off'
                     : current
             ));
         });
@@ -232,54 +247,65 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
         );
     };
 
+    const showIdleChrome = !streaming;
+
     return (
-        <div className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-[16px] bg-[#262A22]">
+        <div className="flex flex-col gap-ds-sm">
+            <div
+                className={[
+                    'relative aspect-[4/3] w-full overflow-hidden rounded-3xl',
+                    streaming ? 'bg-heading' : 'bg-brand-primary/10',
+                ].join(' ')}
+            >
                 <video
                     ref={videoRef}
-                    className={['aspect-[4/3] w-full object-cover', streaming ? '' : 'hidden'].join(' ')}
+                    className={['h-full w-full object-cover', streaming ? '' : 'hidden'].join(' ')}
                     playsInline
                     muted
                 />
-                {streaming ? null : (
-                    <div className="flex aspect-[4/3] w-full items-center justify-center px-6 text-center">
-                        <p className="font-body text-sm text-white/80">
-                            Rear camera is off until you start it.
-                        </p>
+                {showIdleChrome ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-ds-sm px-ds-lg text-center">
+                        <ViewfinderGuides />
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-primary shadow-sm">
+                            <IconCamera className="h-7 w-7" />
+                        </span>
+                        <p className="font-body text-sm text-body">Camera is off</p>
                     </div>
+                ) : (
+                    <ViewfinderGuides />
                 )}
             </div>
-            {status ? <p className="font-body text-sm text-body">{status}</p> : null}
-            {error ? <p className="font-body text-sm text-[#C44F5D]">{error}</p> : null}
-            <div className="flex flex-col gap-2 sm:flex-row">
-                {streaming ? (
-                    <button
-                        type="button"
-                        onClick={() => stopCamera('modeSwitchedOff')}
-                        disabled={disabled}
-                        className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-white px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-heading ring-1 ring-gray-200 disabled:opacity-50"
-                    >
-                        Stop camera
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => void startCamera()}
-                        disabled={disabled}
-                        className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[#6E8C47] px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-white disabled:opacity-50"
-                    >
-                        Start rear camera
-                    </button>
-                )}
-                <button
-                    type="button"
+            {status && status !== 'Camera is off' ? <p className="font-body text-sm text-body">{status}</p> : null}
+            {error ? <p className="font-body text-sm text-status-error">{error}</p> : null}
+            {streaming ? (
+                <Button
+                    variant="reversed"
+                    className="w-full"
+                    onClick={() => stopCamera('modeSwitchedOff')}
+                    disabled={disabled}
+                >
+                    Stop camera
+                </Button>
+            ) : (
+                <Button
+                    variant="primary"
+                    className="w-full"
+                    onClick={() => void startCamera()}
+                    disabled={disabled}
+                >
+                    Start rear camera
+                </Button>
+            )}
+            {streaming ? (
+                <Button
+                    variant="reversed"
+                    className="w-full"
                     onClick={captureFrame}
                     disabled={!ready || !streaming || disabled}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[#2F4C9B] px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-white disabled:opacity-50"
                 >
                     Capture label photo
-                </button>
-            </div>
+                </Button>
+            ) : null}
         </div>
     );
 }

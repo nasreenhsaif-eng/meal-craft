@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&display=swap");
 @import "tailwindcss";
 @config "../../tailwind.config.js";
 @source "../js/**/*.{js,jsx,ts,tsx}";
@@ -44,6 +45,7 @@
   --font-family-body: var(--font-family-font-2);   /* Montserrat (UI / body) */
   --font-body: var(--font-family-font-2); /* Montserrat — `font-body` / `font-montserrat` */
   --font-display: var(--font-family-display); /* Baloo 2 — logo wordmarks only */
+  --font-serif: var(--font-family-serif); /* Playfair Display — app / consultation headings */
 
   /* Type scale (Tailwind v4 `--text-*` → `text-*` size utilities).
      Do NOT use `--text-body`: `--color-body` already owns `text-body` (color). */
@@ -96,12 +98,16 @@
   --font-family-font-1: "Montserrat", sans-serif;
   --font-family-font-2: "Montserrat", sans-serif;
   --font-family-display: "Baloo 2", system-ui, sans-serif;
+  --font-family-serif: "Playfair Display", Georgia, serif;
   --text-h1-size: 32px;
   --text-h2-size: 24px;
   --text-body-size: 16px;
   --text-caption-size: 12px;
 
   /* Spacing Values */
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
   --spacing-ds-sm: 8px;
   --spacing-ds-md: 16px;
   --spacing-ds-lg: 24px;

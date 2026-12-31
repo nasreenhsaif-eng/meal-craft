@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import Button from '../../Components/Atoms/Button/Button.jsx';
-import { IconHeart, IconShield, IconTag } from '../../Components/Atoms/SvgIcons.jsx';
+import TextLink from '../../Components/Atoms/TextLink.jsx';
+import { IconActivity, IconScanBarcode, IconShield } from '../../Components/Atoms/SvgIcons.jsx';
 import CategoryBadge from '../../Components/MealSystem/CategoryBadges.jsx';
 import CustomerAppBottomNav from '../../Components/Molecules/Customer/CustomerAppBottomNav.jsx';
 import FulfillmentOptionCards from '../../Components/Molecules/Customer/FulfillmentOptionCards.jsx';
@@ -49,8 +50,8 @@ function macroStyleLabel(style) {
  */
 function TargetPill({ label, value }) {
     return (
-        <div className="min-w-0 rounded-card border border-[#556C37]/25 bg-white px-ds-md py-ds-sm">
-            <p className="m-0 font-montserrat text-caption font-semibold uppercase tracking-wide text-[#916F19]">
+        <div className="min-w-0 rounded-card border border-border-light bg-white px-ds-md py-ds-sm">
+            <p className="m-0 font-montserrat text-caption font-semibold uppercase tracking-wide text-form-label">
                 {label}
             </p>
             <p className="m-0 mt-1 truncate font-montserrat text-sm font-semibold capitalize text-heading">
@@ -72,7 +73,7 @@ function FeatureIcon({ Icon, className = '', muted = false }) {
         <span
             className={[
                 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-card',
-                muted ? 'bg-white text-form-label' : 'bg-[#556C37]/10 text-[#556C37]',
+                muted ? 'bg-white text-form-label' : 'bg-brand-primary/10 text-brand-primary',
                 className,
             ]
                 .join(' ')
@@ -161,22 +162,22 @@ export function WelcomeBackInner({
         >
             {isReceive ? (
                 <div className="w-full min-w-0 rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg">
-                    {typeof onBackFromReceive === 'function' ? (
-                        <button
-                            type="button"
-                            onClick={onBackFromReceive}
-                            className="mb-3 inline-flex min-h-10 items-center gap-1 font-montserrat text-sm font-semibold text-[#556C37] hover:underline"
-                        >
-                            ← Back to home
-                        </button>
-                    ) : (
-                        <Link
-                            href={homeHref}
-                            className="mb-3 inline-flex min-h-10 items-center gap-1 font-montserrat text-sm font-semibold text-[#556C37] hover:underline"
-                        >
-                            ← Back to home
-                        </Link>
-                    )}
+                    <TextLink
+                        href={homeHref}
+                        className="mb-3 inline-flex min-h-10 items-center gap-1 text-sm no-underline hover:underline"
+                        onClick={(event) => {
+                            event.preventDefault();
+
+                            if (typeof onBackFromReceive === 'function') {
+                                onBackFromReceive();
+                                return;
+                            }
+
+                            router.visit(homeHref);
+                        }}
+                    >
+                        ← Back to home
+                    </TextLink>
 
                     <h1 className="font-montserrat text-3xl font-semibold tracking-tight text-heading">
                         How would you like to receive your meal plan?
@@ -198,7 +199,7 @@ export function WelcomeBackInner({
             ) : (
                 <div className="flex w-full min-w-0 flex-col gap-ds-md">
                     <section
-                        className="rounded-card border border-[#556C37]/30 bg-white p-ds-md shadow-sm sm:p-ds-lg"
+                        className="rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg"
                         aria-labelledby="app-home-greeting"
                     >
                         <div className="flex flex-col gap-ds-md md:flex-row md:items-end md:justify-between md:gap-ds-lg">
@@ -257,14 +258,14 @@ export function WelcomeBackInner({
                                     label="Choose your meals"
                                     variant="primary"
                                     onClick={onChooseMeals}
-                                    className="w-full min-w-[200px] uppercase tracking-[0.08em] md:w-auto md:shrink-0"
+                                    className="w-full min-w-[200px] md:w-auto md:shrink-0"
                                 />
                             ) : null}
                         </div>
                     </section>
 
                     <div className="grid grid-cols-1 gap-ds-md md:grid-cols-2">
-                        <article className="flex min-w-0 flex-col rounded-card border-2 border-[#556C37] bg-[#556C37]/5 p-ds-md shadow-sm sm:p-ds-lg">
+                        <article className="flex min-w-0 flex-col rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg">
                             <div className="flex items-start gap-ds-sm">
                                 <FeatureIcon Icon={IconShield} />
                                 <div className="min-w-0">
@@ -296,7 +297,7 @@ export function WelcomeBackInner({
 
                         <article className="flex min-w-0 flex-col rounded-card border border-border-light bg-white p-ds-md shadow-sm sm:p-ds-lg">
                             <div className="flex items-start gap-ds-sm">
-                                <FeatureIcon Icon={IconTag} />
+                                <FeatureIcon Icon={IconScanBarcode} />
                                 <div className="min-w-0">
                                     <h2 className="m-0 font-montserrat text-base font-semibold tracking-tight text-heading">
                                         Ingredient Scanner
@@ -324,9 +325,9 @@ export function WelcomeBackInner({
                             </div>
                         </article>
 
-                        <article className="flex min-w-0 flex-col gap-ds-sm rounded-card border border-border-light bg-surface-soft p-ds-md sm:flex-row sm:items-center sm:justify-between sm:p-ds-lg md:col-span-2">
+                        <article className="flex min-w-0 flex-col gap-ds-sm rounded-card border border-border-light bg-surface-soft p-ds-md shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-ds-lg md:col-span-2">
                             <div className="flex min-w-0 items-start gap-ds-sm">
-                                <FeatureIcon Icon={IconHeart} muted />
+                                <FeatureIcon Icon={IconActivity} muted />
                                 <div className="min-w-0">
                                     <h2 className="m-0 font-montserrat text-base font-semibold tracking-tight text-form-label">
                                         Health Tracking

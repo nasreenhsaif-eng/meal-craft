@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ShopGuide;
+use App\Models\User;
 use Database\Seeders\ShopAndScannerSeeder;
 
 test('guests can view the public shop without logging in', function () {
@@ -184,5 +185,20 @@ test('guests can open the public scanner page', function () {
             ->has('analyzeUrl')
             ->has('shopUrl')
             ->where('selectedRegion', 'GLOBAL')
-            ->where('analyzeUrl', route('api.scanner.analyze')));
+            ->where('analyzeUrl', route('api.scanner.analyze'))
+            ->where('authenticated', false)
+            ->where('homeUrl', route('home')));
+});
+
+test('authenticated customers open the scanner with app home fallback', function () {
+    $customer = User::factory()->customer()->create();
+
+    $this->actingAs($customer)
+        ->get(route('shop.scanner'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Shop/Scanner')
+            ->where('authenticated', true)
+            ->where('homeUrl', route('app.home'))
+            ->where('cartUrl', route('app.cart')));
 });
