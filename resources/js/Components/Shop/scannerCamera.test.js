@@ -98,12 +98,13 @@ describe('scanner page wiring', () => {
         const source = readFileSync(join(dir, '../../Pages/Shop/Scanner.jsx'), 'utf8');
 
         expect(source).toContain('LIVE_CAMERA_VISIBILITY_CLASS');
-        expect(source).toContain('MOBILE_UPLOAD_VISIBILITY_CLASS');
-        expect(source).toContain('DESKTOP_UPLOAD_VISIBILITY_CLASS');
         expect(source).toContain('data-scanner-section="live-camera"');
-        expect(source).toContain('data-scanner-section="desktop-upload"');
-        expect(source).toContain('Live camera scanner');
-        expect(source).toContain('Upload photo / barcode');
+        expect(source).toContain('data-scanner-section="upload"');
+        expect(source).toContain('Scan a label or barcode');
+        expect(source).toContain('Point at a label or barcode, upload a photo, or type a code.');
+        expect(source).toContain('Upload photo');
+        expect(source).toContain('Enter barcode');
+        expect(source).toContain('Live camera stays off until you tap start.');
     });
 
     it('does not call getUserMedia unless the start-on-mount gate is true', () => {

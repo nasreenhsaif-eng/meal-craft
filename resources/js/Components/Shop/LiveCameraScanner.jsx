@@ -8,6 +8,33 @@ import {
 
 const BARCODE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code'];
 
+function CameraGlyph({ className }) {
+    return (
+        <svg className={className} width={28} height={28} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+                d="M4.5 8.5h2.2l1.1-1.8A1.5 1.5 0 0 1 9.1 6h5.8a1.5 1.5 0 0 1 1.3.7l1.1 1.8h2.2A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5V10a1.5 1.5 0 0 1 1.5-1.5Z"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+            />
+            <circle cx="12" cy="13.2" r="3.1" stroke="currentColor" strokeWidth="1.7" />
+        </svg>
+    );
+}
+
+function ViewfinderGuides() {
+    const corner = 'pointer-events-none absolute h-8 w-8 border-[#556C37]';
+
+    return (
+        <>
+            <span className={`${corner} left-4 top-4 rounded-tl-lg border-l-2 border-t-2`} />
+            <span className={`${corner} right-4 top-4 rounded-tr-lg border-r-2 border-t-2`} />
+            <span className={`${corner} bottom-4 left-4 rounded-bl-lg border-b-2 border-l-2`} />
+            <span className={`${corner} bottom-4 right-4 rounded-br-lg border-b-2 border-r-2`} />
+        </>
+    );
+}
+
 /**
  * @param {object} props
  * @param {boolean} [props.disabled]
@@ -27,7 +54,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
     const [streaming, setStreaming] = useState(false);
     const [ready, setReady] = useState(false);
     const [error, setError] = useState('');
-    const [status, setStatus] = useState('Camera is off. Tap start to use the rear camera.');
+    const [status, setStatus] = useState('Camera is off');
 
     const haltStream = useCallback(() => {
         window.clearTimeout(scanTimerRef.current);
@@ -50,7 +77,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
             setStatus(
                 reason === 'desktop'
                     ? 'Live camera is unavailable on desktop. Upload a photo or type a barcode.'
-                    : 'Camera is off. Tap start to use the rear camera.',
+                    : 'Camera is off',
             );
         },
         [haltStream],
@@ -147,7 +174,7 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
 
             setStatus((current) => (
                 current.startsWith('Live camera is unavailable on desktop')
-                    ? 'Camera is off. Tap start to use the rear camera.'
+                    ? 'Camera is off'
                     : current
             ));
         });
@@ -232,54 +259,65 @@ export default function LiveCameraScanner({ disabled = false, onBarcode, onCaptu
         );
     };
 
+    const showIdleChrome = !streaming;
+
     return (
         <div className="flex flex-col gap-3">
-            <div className="overflow-hidden rounded-[16px] bg-[#262A22]">
+            <div
+                className={[
+                    'relative aspect-[4/3] w-full overflow-hidden rounded-3xl',
+                    streaming ? 'bg-[#262A22]' : 'bg-[#F1F4EC]',
+                ].join(' ')}
+            >
                 <video
                     ref={videoRef}
-                    className={['aspect-[4/3] w-full object-cover', streaming ? '' : 'hidden'].join(' ')}
+                    className={['h-full w-full object-cover', streaming ? '' : 'hidden'].join(' ')}
                     playsInline
                     muted
                 />
-                {streaming ? null : (
-                    <div className="flex aspect-[4/3] w-full items-center justify-center px-6 text-center">
-                        <p className="font-body text-sm text-white/80">
-                            Rear camera is off until you start it.
-                        </p>
+                {showIdleChrome ? (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center">
+                        <ViewfinderGuides />
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#556C37] shadow-sm">
+                            <CameraGlyph className="h-7 w-7" />
+                        </span>
+                        <p className="font-body text-sm text-body">Camera is off</p>
                     </div>
+                ) : (
+                    <ViewfinderGuides />
                 )}
             </div>
-            {status ? <p className="font-body text-sm text-body">{status}</p> : null}
+            {status && status !== 'Camera is off' ? <p className="font-body text-sm text-body">{status}</p> : null}
             {error ? <p className="font-body text-sm text-[#C44F5D]">{error}</p> : null}
-            <div className="flex flex-col gap-2 sm:flex-row">
-                {streaming ? (
-                    <button
-                        type="button"
-                        onClick={() => stopCamera('modeSwitchedOff')}
-                        disabled={disabled}
-                        className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-white px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-heading ring-1 ring-gray-200 disabled:opacity-50"
-                    >
-                        Stop camera
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => void startCamera()}
-                        disabled={disabled}
-                        className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[#6E8C47] px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-white disabled:opacity-50"
-                    >
-                        Start rear camera
-                    </button>
-                )}
+            {streaming ? (
+                <button
+                    type="button"
+                    onClick={() => stopCamera('modeSwitchedOff')}
+                    disabled={disabled}
+                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[12px] border border-[#556C37]/20 bg-white px-4 font-montserrat text-sm font-semibold text-[#556C37] disabled:opacity-50"
+                >
+                    Stop camera
+                </button>
+            ) : (
+                <button
+                    type="button"
+                    onClick={() => void startCamera()}
+                    disabled={disabled}
+                    className="inline-flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[#556C37] px-4 font-montserrat text-sm font-semibold text-white disabled:opacity-50"
+                >
+                    Start rear camera
+                </button>
+            )}
+            {streaming ? (
                 <button
                     type="button"
                     onClick={captureFrame}
                     disabled={!ready || !streaming || disabled}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-[#2F4C9B] px-4 font-montserrat text-sm font-bold uppercase tracking-wider text-white disabled:opacity-50"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] border border-gray-200 bg-white px-4 font-montserrat text-sm font-semibold text-heading disabled:opacity-50"
                 >
                     Capture label photo
                 </button>
-            </div>
+            ) : null}
         </div>
     );
 }
