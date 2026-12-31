@@ -9,7 +9,11 @@ class StoreCheckoutPaymentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canAccessCustomerPortal() ?? false;
+        $user = $this->user();
+
+        return $user !== null
+            && $user->canAccessCustomerPortal()
+            && $user->canAccessPartnerKitchen();
     }
 
     /**

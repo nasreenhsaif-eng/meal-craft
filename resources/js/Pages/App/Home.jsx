@@ -108,6 +108,7 @@ function FeatureIcon({ Icon, className = '', muted = false }) {
  * @param {string} [props.chooseByFridayLabel]
  * @param {'diy' | 'partner_kitchen' | null} [props.fulfillmentChoice]
  * @param {boolean} [props.showPlanReady]
+ * @param {boolean} [props.canAccessPartnerKitchen]
  * @param {boolean} [props.preview] Marketing embed — same UI, no navigation.
  * @param {'' | 'partner_kitchen' | 'diy'} [props.initialFulfillmentSelected] Storybook: pre-select receive option.
  */
@@ -129,6 +130,7 @@ export function WelcomeBackInner({
     chooseByFridayLabel = '',
     fulfillmentChoice = null,
     showPlanReady = true,
+    canAccessPartnerKitchen = false,
     preview = false,
     initialFulfillmentSelected = '',
 }) {
@@ -136,7 +138,8 @@ export function WelcomeBackInner({
     const dailyCaloriesLabel = dailyCaloriesDisplay(profile);
     const homeHref = String(homeUrl || '/app').split('?')[0] || '/app';
     const showChooseMeals = !isReceive && Boolean(profile) && showPlanReady;
-    const showMealDeadline = showChooseMeals && fulfillmentChoice === 'partner_kitchen';
+    const showMealDeadline =
+        showChooseMeals && canAccessPartnerKitchen && fulfillmentChoice === 'partner_kitchen';
 
     return (
         <CustomerInertiaShell
@@ -186,6 +189,7 @@ export function WelcomeBackInner({
                         deliveryUrl={deliveryUrl}
                         className="mt-ds-lg"
                         initialSelected={initialFulfillmentSelected}
+                        canAccessPartnerKitchen={canAccessPartnerKitchen}
                         onContinue={
                             typeof onFulfillmentContinue === 'function' ? onFulfillmentContinue : undefined
                         }
@@ -356,6 +360,7 @@ export function WelcomeBackInner({
  * @param {string} [props.chooseByFridayLabel]
  * @param {{ craftKey?: string; weekDuration?: number; submittedAt?: string; fulfillmentChoice?: 'diy' | 'partner_kitchen' | null } | null} [props.craftPlan]
  * @param {boolean} [props.showPlanReady]
+ * @param {boolean} [props.canAccessPartnerKitchen]
  */
 export default function Home({
     customerName,
@@ -372,6 +377,7 @@ export default function Home({
     craftPlan = null,
     chooseByFridayLabel = '',
     showPlanReady = true,
+    canAccessPartnerKitchen = false,
 }) {
     /** @type {['welcome' | 'receive', import('react').Dispatch<import('react').SetStateAction<'welcome' | 'receive'>>]} */
     const [mode, setMode] = useState(/** @type {'welcome' | 'receive'} */ ('welcome'));
@@ -391,9 +397,14 @@ export default function Home({
             chooseByFridayLabel={chooseByFridayLabel}
             fulfillmentChoice={craftPlan?.fulfillmentChoice ?? null}
             showPlanReady={showPlanReady}
+            canAccessPartnerKitchen={canAccessPartnerKitchen}
             onChooseMeals={() => setMode('receive')}
             onBackFromReceive={() => setMode('welcome')}
             onFulfillmentContinue={(choice) => {
+                if (choice === 'partner_kitchen' && !canAccessPartnerKitchen) {
+                    return;
+                }
+
                 const separator = consultationUrl.includes('?') ? '&' : '?';
                 window.location.assign(
                     `${consultationUrl}${separator}receive=1&fulfillment=${encodeURIComponent(choice)}`,

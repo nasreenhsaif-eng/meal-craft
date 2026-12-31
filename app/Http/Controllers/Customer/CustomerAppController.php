@@ -70,9 +70,17 @@ class CustomerAppController extends Controller
             }
         }
 
-        $chooseByFriday = Carbon::now()->startOfDay();
-        if (! $chooseByFriday->isFriday()) {
-            $chooseByFriday = $chooseByFriday->next(Carbon::FRIDAY);
+        $canAccessPartnerKitchen = $user?->canAccessPartnerKitchen() ?? false;
+        $showMealDeadline = $canAccessPartnerKitchen
+            && $latestCraftPlan?->fulfillment_choice === 'partner_kitchen';
+
+        $chooseByFridayLabel = null;
+        if ($showMealDeadline) {
+            $chooseByFriday = Carbon::now()->startOfDay();
+            if (! $chooseByFriday->isFriday()) {
+                $chooseByFriday = $chooseByFriday->next(Carbon::FRIDAY);
+            }
+            $chooseByFridayLabel = MealPlanDateRange::dayLabel($chooseByFriday);
         }
 
         return Inertia::render('App/Home', [
@@ -81,7 +89,8 @@ class CustomerAppController extends Controller
             'consultationEditUrl' => route('consultation.crafted-for-you.edit'),
             ...self::customerAppShellUrls(),
             'fulfillmentUrl' => route('checkout.fulfillment'),
-            'chooseByFridayLabel' => MealPlanDateRange::dayLabel($chooseByFriday),
+            'canAccessPartnerKitchen' => $canAccessPartnerKitchen,
+            'chooseByFridayLabel' => $chooseByFridayLabel,
             'profileEditUrl' => route('onboarding.show', [
                 'step' => OnboardingStep::entry()->value,
             ]),

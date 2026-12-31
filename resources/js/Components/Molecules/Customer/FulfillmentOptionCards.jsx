@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import Button from '../../Atoms/Button/Button.jsx';
 import OnboardingOptionButton from '../../Atoms/Button/OnboardingOptionButton.jsx';
+import CategoryBadge from '../../MealSystem/CategoryBadges.jsx';
 import OnboardingInlineDescription from '../Onboarding/OnboardingInlineDescription.jsx';
 
 /**
@@ -115,6 +116,7 @@ function HighlightList({ items }) {
  *   className?: string;
  *   onContinue?: (choice: FulfillmentChoiceId) => void;
  *   initialSelected?: FulfillmentChoiceId | '';
+ *   canAccessPartnerKitchen?: boolean;
  * }} props
  */
 export default function FulfillmentOptionCards({
@@ -123,16 +125,25 @@ export default function FulfillmentOptionCards({
     className = '',
     onContinue,
     initialSelected = '',
+    canAccessPartnerKitchen = false,
 }) {
+    const partnerKitchenLocked = canAccessPartnerKitchen !== true;
+    const resolvedInitialSelected =
+        initialSelected === 'diy' || (initialSelected === 'partner_kitchen' && !partnerKitchenLocked)
+            ? initialSelected
+            : '';
+
     /** @type {[FulfillmentChoiceId | '', import('react').Dispatch<import('react').SetStateAction<FulfillmentChoiceId | ''>>]} */
     const [selected, setSelected] = useState(
-        /** @type {FulfillmentChoiceId | ''} */ (
-            initialSelected === 'partner_kitchen' || initialSelected === 'diy' ? initialSelected : ''
-        ),
+        /** @type {FulfillmentChoiceId | ''} */ (resolvedInitialSelected),
     );
 
     const handleNext = () => {
         if (!selected) {
+            return;
+        }
+
+        if (selected === 'partner_kitchen' && partnerKitchenLocked) {
             return;
         }
 
@@ -158,18 +169,32 @@ export default function FulfillmentOptionCards({
                 <div className="w-full" role="group" aria-label="Receive meal plan options">
                     <div className="flex w-full flex-col gap-2.5">
                         {FULFILLMENT_OPTIONS.map((option) => {
-                            const isSelected = selected === option.id;
+                            const isPartnerKitchen = option.id === 'partner_kitchen';
+                            const isLocked = isPartnerKitchen && partnerKitchenLocked;
+                            const isSelected = selected === option.id && !isLocked;
                             const descriptionId = `fulfillment-desc-${option.id}`;
 
                             return (
                                 <div key={option.id} className="flex w-full flex-col">
-                                    <OnboardingOptionButton
-                                        label={option.label}
-                                        selected={isSelected}
-                                        onSelect={() => setSelected(option.id)}
-                                        icon={<option.Icon />}
-                                        describedBy={descriptionId}
-                                    />
+                                    <div className="relative w-full">
+                                        <OnboardingOptionButton
+                                            label={option.label}
+                                            detail={
+                                                isPartnerKitchen && !partnerKitchenLocked ? 'Admin Preview' : null
+                                            }
+                                            selected={isSelected}
+                                            disabled={isLocked}
+                                            onSelect={isLocked ? undefined : () => setSelected(option.id)}
+                                            icon={<option.Icon />}
+                                            describedBy={descriptionId}
+                                            className={isLocked ? 'pointer-events-none pr-28' : ''}
+                                        />
+                                        {isLocked ? (
+                                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                                                <CategoryBadge label="Coming Soon" />
+                                            </span>
+                                        ) : null}
+                                    </div>
                                     <div
                                         className={[
                                             'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',

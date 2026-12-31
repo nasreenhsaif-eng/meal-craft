@@ -19,6 +19,9 @@
 </head>
 <body class="min-h-[100dvh] w-full bg-[#F8F9F6] antialiased">
     <script id="mc-consultation-crafted-config" type="application/json">@json($consultationConfig)</script>
+    @if (session('error'))
+        <p class="mx-auto mt-4 max-w-xl px-4 font-body text-sm font-medium text-red-600" role="alert">{{ session('error') }}</p>
+    @endif
     <div id="mc-consultation-crafted-root" class="min-h-full w-full"></div>
     @fluxScripts
 </body>

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CustomerOnboardingMiddleware;
 use App\Http\Middleware\EnsureAdminPortalPermission;
+use App\Http\Middleware\EnsureCanAccessPartnerKitchen;
 use App\Http\Middleware\EnsureCraftMasterGeneral;
 use App\Http\Middleware\EnsureOnboardingComplete;
 use App\Http\Middleware\EnsureOnboardingIncomplete;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.craft-master' => EnsureCraftMasterGeneral::class,
             'kitchen' => EnsureUserIsKitchenStaff::class,
             'customer' => EnsureUserIsCustomer::class,
+            'partner-kitchen' => EnsureCanAccessPartnerKitchen::class,
             'onboarding.complete' => EnsureOnboardingComplete::class,
             'onboarding.incomplete' => EnsureOnboardingIncomplete::class,
             'onboarding.step' => CustomerOnboardingMiddleware::class,

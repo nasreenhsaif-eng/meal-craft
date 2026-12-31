@@ -38,6 +38,7 @@ export const PlanReady = {
             fulfillmentUrl="/checkout/fulfillment"
             chooseByFridayLabel="24th October"
             fulfillmentChoice="partner_kitchen"
+            canAccessPartnerKitchen
             showPlanReady
             onChooseMeals={() => undefined}
         />

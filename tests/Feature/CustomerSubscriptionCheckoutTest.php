@@ -5,13 +5,15 @@ use App\Models\CustomerCraftPlan;
 use App\Models\CustomerProfile;
 use App\Models\CustomerSubscription;
 use App\Models\User;
+use App\Support\AdminConsultationPreviewProfile;
 
 test('checkout make payment creates a paid customer subscription', function () {
-    $customer = User::factory()->customer()->create();
-    $profile = CustomerProfile::factory()->for($customer)->create([
+    $admin = User::factory()->create();
+    $profile = AdminConsultationPreviewProfile::ensure($admin);
+    $profile->forceFill([
         'planned_start_date' => '2026-12-01',
         'intake_declaration_accepted_at' => now(),
-    ]);
+    ])->save();
 
     CustomerCraftPlan::query()->create([
         'customer_profile_id' => $profile->id,
@@ -23,14 +25,14 @@ test('checkout make payment creates a paid customer subscription', function () {
         'submitted_at' => now(),
     ]);
 
-    $this->actingAs($customer)
+    $this->actingAs($admin)
         ->post(route('checkout.payment.store'), [
             'cart_confirmed' => true,
             'refund_policy_accepted' => true,
             'payment_method' => 'benefit_pay',
             'invoice_same_address' => true,
         ])
-        ->assertRedirect(route('checkout.payment'))
+        ->assertRedirect(route('consultation.crafted-for-you', ['choose_meals' => 1]))
         ->assertSessionHas('success');
 
     $subscription = CustomerSubscription::query()
