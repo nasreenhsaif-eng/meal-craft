@@ -8,12 +8,12 @@ use InvalidArgumentException;
 /**
  * Seven-day Balanced weekly plan: same slot roles every day, different meals per weekday.
  *
- * Breakfast — savory egg (rotates).
+ * Breakfast 1 — savory egg (rotates). Breakfast 2 — Greek yogurt chia pudding (rotates; dairy-free customers resolve to coconut chia).
  * Main 1 — chicken + carbs/veg. Main 2 — chicken salad. Main 3 — fish (mixed; rotates daily).
  * Main 4 — plain beef meal (no liver; rotates daily). Main 5 — liver (dedicated or liver-blend; rotates daily).
  * Main 6 — vegan main (includes former legume-heavy side salads).
  * Salad 1 — legume-free vegan side (rotates). Salad 2 — Classic Garden Salad.
- * Dessert 1 — baked dessert (rotates). Dessert 2 — Fruit Salad Bowl. Dessert 3 — Greek yogurt chia pudding (rotates; dairy-free customers resolve to coconut chia).
+ * Dessert 1 — baked dessert (rotates). Dessert 2 — Fruit Salad Bowl.
  * Soup 1 — rotating soup. Soup 2 — Bone Broth Cup (fixed every day).
  */
 final class BalancedWeeklyRotationSchedule
@@ -201,6 +201,7 @@ final class BalancedWeeklyRotationSchedule
         return match ($slotType) {
             MealPlanSlotType::Breakfast => match ($slotIndex) {
                 1 => self::DAIRY_FORWARD_EGG_BREAKFASTS[$index],
+                2 => self::GREEK_YOGURT_CHIA_DESSERTS[$index],
                 default => throw new InvalidArgumentException("Invalid breakfast slot index {$slotIndex}"),
             },
             MealPlanSlotType::Main => match ($slotIndex) {
@@ -218,7 +219,6 @@ final class BalancedWeeklyRotationSchedule
             },
             MealPlanSlotType::Dessert => match ($slotIndex) {
                 1 => self::DESSERTS[$index],
-                3 => self::GREEK_YOGURT_CHIA_DESSERTS[$index],
                 default => throw new InvalidArgumentException("Invalid dessert slot index {$slotIndex}"),
             },
             MealPlanSlotType::Soup => match ($slotIndex) {

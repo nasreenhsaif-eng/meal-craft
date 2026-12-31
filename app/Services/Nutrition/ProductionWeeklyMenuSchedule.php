@@ -198,21 +198,15 @@ final class ProductionWeeklyMenuSchedule
     ): void {
         $isNutrientDense = DietProtocol::tryFromStored($profile->diet_protocol) === DietProtocol::NutrientDense;
 
-        if ($isNutrientDense) {
-            foreach ($dayMenu['desserts'] as $adapted) {
-                $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
+        $rotationDesserts = $isNutrientDense
+            ? NutrientDenseWeeklyRotationSchedule::NUTRIENT_DENSE_DESSERTS
+            : BalancedWeeklyRotationSchedule::DESSERTS;
 
-                if ($name !== '' && in_array($name, NutrientDenseWeeklyRotationSchedule::NUTRIENT_DENSE_DESSERTS, true)) {
-                    return;
-                }
-            }
-        } else {
-            foreach ($dayMenu['desserts'] as $adapted) {
-                $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
+        foreach ($dayMenu['desserts'] as $adapted) {
+            $name = is_array($adapted) ? (string) ($adapted['name'] ?? '') : '';
 
-                if ($name !== '' && ChiaDessertMeals::isChiaDessert($name)) {
-                    return;
-                }
+            if ($name !== '' && in_array($name, $rotationDesserts, true)) {
+                return;
             }
         }
 
@@ -229,6 +223,7 @@ final class ProductionWeeklyMenuSchedule
 
         if ($adapted !== null) {
             array_unshift($dayMenu['desserts'], $adapted);
+            $dayMenu['desserts'] = array_slice($dayMenu['desserts'], 0, 2);
         }
     }
 
@@ -332,6 +327,10 @@ final class ProductionWeeklyMenuSchedule
                     continue;
                 }
 
+                if (! in_array((int) $row->slot_index, [1, 2], true)) {
+                    continue;
+                }
+
                 $adapted = AdaptedMenuBuilder::adaptMealForProfile(
                     $profile,
                     ScheduledTiersMealResolver::forMeal($row->meal),
@@ -344,7 +343,7 @@ final class ProductionWeeklyMenuSchedule
             }
 
             if ($adaptedMeals !== []) {
-                $out[$dayNumber] = $adaptedMeals;
+                $out[$dayNumber] = array_slice($adaptedMeals, 0, 2);
             }
         }
 

@@ -10,9 +10,11 @@ test('balanced saturday breakfast is the butternut squash frittata', function ()
         ->toBe('Butternut Squash Frittata');
 });
 
-test('balanced weekly rotation rejects a second breakfast slot', function (): void {
-    expect(fn () => BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
-        ->toThrow(InvalidArgumentException::class);
+test('balanced weekly rotation assigns greek yogurt chia in breakfast slot two', function (): void {
+    expect(BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Breakfast, 2))
+        ->toBe('Blueberry Walnut Greek Yogurt Chia Pudding')
+        ->and(BalancedWeeklyRotationSchedule::mealNameForDay(2, MealPlanSlotType::Breakfast, 2))
+        ->toBe('Mango Pumpkin Seed Greek Yogurt Chia Pudding');
 });
 
 test('balanced weekly rotation assigns baked desserts in dessert slot one', function (): void {
@@ -36,14 +38,9 @@ test('balanced weekly rotation keeps fixed second choices per slot pattern', fun
     }
 });
 
-test('balanced weekly rotation assigns greek yogurt chia desserts in dessert slot three', function (): void {
-    $dayOne = BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 3);
-    $dayTwo = BalancedWeeklyRotationSchedule::mealNameForDay(2, MealPlanSlotType::Dessert, 3);
-
-    expect($dayOne)->toBe('Blueberry Walnut Greek Yogurt Chia Pudding')
-        ->and($dayTwo)->toBe('Mango Pumpkin Seed Greek Yogurt Chia Pudding')
-        ->and($dayOne)->toBeIn(BalancedWeeklyRotationSchedule::GREEK_YOGURT_CHIA_DESSERTS)
-        ->and($dayTwo)->toBeIn(BalancedWeeklyRotationSchedule::GREEK_YOGURT_CHIA_DESSERTS);
+test('balanced weekly rotation rejects a third dessert slot', function (): void {
+    expect(fn () => BalancedWeeklyRotationSchedule::mealNameForDay(1, MealPlanSlotType::Dessert, 3))
+        ->toThrow(InvalidArgumentException::class);
 });
 
 test('balanced weekly rotation assigns a different rotating soup in slot 1 each weekday', function (): void {

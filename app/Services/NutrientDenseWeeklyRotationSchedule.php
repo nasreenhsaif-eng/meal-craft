@@ -57,7 +57,7 @@ final class NutrientDenseWeeklyRotationSchedule
         'Banana Blueberry Balls',
     ];
 
-    /** @var list<string> Greek yogurt chia desserts — dessert slot 3 (one per weekday). */
+    /** @var list<string> Greek yogurt chia breakfasts — breakfast slot 2 (one per weekday). */
     public const CHIA_DESSERTS = [
         'Blueberry Walnut Greek Yogurt Chia Pudding',
         'Mango Pumpkin Seed Greek Yogurt Chia Pudding',
@@ -199,6 +199,7 @@ final class NutrientDenseWeeklyRotationSchedule
         return match ($slotType) {
             MealPlanSlotType::Breakfast => match ($slotIndex) {
                 1 => self::EGG_BREAKFASTS[$index],
+                2 => self::CHIA_DESSERTS[$index],
                 default => throw new InvalidArgumentException("Invalid breakfast slot index {$slotIndex}"),
             },
             MealPlanSlotType::Main => match ($slotIndex) {
@@ -216,7 +217,6 @@ final class NutrientDenseWeeklyRotationSchedule
             },
             MealPlanSlotType::Dessert => match ($slotIndex) {
                 1 => self::NUTRIENT_DENSE_DESSERTS[$index],
-                3 => self::CHIA_DESSERTS[$index],
                 default => throw new InvalidArgumentException("Invalid dessert slot index {$slotIndex}"),
             },
             MealPlanSlotType::Soup => match ($slotIndex) {

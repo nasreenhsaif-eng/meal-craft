@@ -9,8 +9,8 @@ export type MealPickerOption = {
     category: string;
 };
 
-/** Breakfast slots — `RecipeCategory::Breakfast` */
-export const SCHEDULER_BREAKFAST_CATEGORIES = ['Breakfast'] as const;
+/** Breakfast slots — egg breakfasts plus chia puddings served as breakfast. */
+export const SCHEDULER_BREAKFAST_CATEGORIES = ['Breakfast', 'Chia Pudding'] as const;
 
 /** Main meal slots — `RecipeCategory::Meal` */
 export const SCHEDULER_MAIN_MEAL_CATEGORIES = ['Meal'] as const;
@@ -21,7 +21,7 @@ export const SCHEDULER_SIDE_SALAD_CATEGORIES = ['Side Salad'] as const;
 /** Dessert slots — `RecipeCategory::Dessert` */
 export const SCHEDULER_DESSERT_CATEGORIES = ['Dessert'] as const;
 
-/** Soup slot — `RecipeCategory::Soup` */
+/** Soup slots — `RecipeCategory::Soup` */
 export const SCHEDULER_SOUP_CATEGORIES = ['Soup'] as const;
 
 /** @deprecated Use category-specific scheduler constants per slot section. */
@@ -37,11 +37,11 @@ export type SchedulerSlotSection = {
 
 /** Matches {@see App\Enums\MealPlanSlotType::daySlotTemplate()} slot layout. */
 export const SCHEDULER_SLOT_SECTIONS: readonly SchedulerSlotSection[] = [
-    { key: 'breakfast', slotType: 'breakfast', label: 'Breakfasts', count: 1, categories: SCHEDULER_BREAKFAST_CATEGORIES },
+    { key: 'breakfast', slotType: 'breakfast', label: 'Breakfasts', count: 2, categories: SCHEDULER_BREAKFAST_CATEGORIES },
     { key: 'meal', slotType: 'main', label: 'Meal choices', count: 6, categories: SCHEDULER_MAIN_MEAL_CATEGORIES },
     { key: 'sidesalad', slotType: 'salad', label: 'Side salads', count: 2, categories: SCHEDULER_SIDE_SALAD_CATEGORIES },
     { key: 'dessert', slotType: 'dessert', label: 'Desserts', count: 2, categories: SCHEDULER_DESSERT_CATEGORIES },
-    { key: 'soup', slotType: 'soup', label: 'Soup', count: 1, categories: SCHEDULER_SOUP_CATEGORIES },
+    { key: 'soup', slotType: 'soup', label: 'Soup', count: 2, categories: SCHEDULER_SOUP_CATEGORIES },
 ];
 
 export type SchedulerCategoryFilter =

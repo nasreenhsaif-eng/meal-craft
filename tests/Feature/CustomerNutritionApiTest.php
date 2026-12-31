@@ -627,7 +627,7 @@ test('adapted menu swaps scheduled coconut chia to greek when dairy is not filte
 
     $response->assertSuccessful()
         ->assertJsonPath(
-            'scheduled_full_craft_by_weekday.1.desserts.0.name',
+            'scheduled_full_craft_by_weekday.1.breakfasts.1.name',
             'Blueberry Walnut Greek Yogurt Chia Pudding',
         );
 });
@@ -648,7 +648,7 @@ test('adapted menu keeps scheduled coconut chia when dairy is filtered', functio
 
     $response->assertSuccessful()
         ->assertJsonPath(
-            'scheduled_full_craft_by_weekday.1.desserts.0.name',
+            'scheduled_full_craft_by_weekday.1.breakfasts.1.name',
             'Blueberry Walnut Chia Pudding',
         );
 });
@@ -733,6 +733,13 @@ function seedProductionFullCraftDayWithChiaDessert(string $chiaDessertName): Mea
         'total_calories' => 201,
     ]);
 
+    $bakedDessert = Meal::factory()->tiers()->create([
+        'name' => 'Chocolate Orange Brownie',
+        'meal_type' => MealType::Dessert,
+        'category' => RecipeCategory::Dessert,
+        'total_calories' => 180,
+    ]);
+
     $dessertTwo = Meal::factory()->tiers()->create([
         'name' => 'Fruit Salad Bowl',
         'meal_type' => MealType::Dessert,
@@ -751,13 +758,14 @@ function seedProductionFullCraftDayWithChiaDessert(string $chiaDessertName): Mea
 
     $slots = [
         [MealPlanSlotType::Breakfast, 1, $breakfast],
+        [MealPlanSlotType::Breakfast, 2, $coconutChia],
         [MealPlanSlotType::Main, 1, $mains[0]],
         [MealPlanSlotType::Main, 2, $mains[1]],
         [MealPlanSlotType::Main, 3, $mains[2]],
         [MealPlanSlotType::Main, 4, $mains[3]],
         [MealPlanSlotType::Salad, 1, $saladOne],
         [MealPlanSlotType::Salad, 2, $saladTwo],
-        [MealPlanSlotType::Dessert, 1, $coconutChia],
+        [MealPlanSlotType::Dessert, 1, $bakedDessert],
         [MealPlanSlotType::Dessert, 2, $dessertTwo],
     ];
 

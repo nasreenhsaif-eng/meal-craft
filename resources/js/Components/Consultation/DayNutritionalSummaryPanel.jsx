@@ -55,6 +55,42 @@ export const DAY_MACRO_MICRO_TABS = /** @type {const} */ ([
     { id: 'micronutrients', label: 'Micros' },
 ]);
 
+const LIMIT_NUTRIENT_LABELS = new Set(['Sugar (g)', 'Sodium (mg)']);
+const RDI_GREEN_CLASS = 'text-[#5A6B44]';
+const RDI_RED_CLASS = 'text-[#C44F5D]';
+const RDI_NEUTRAL_CLASS = 'text-[#1F2937]';
+const RDI_GREEN_MIN_PERCENT = 20;
+
+/**
+ * Color % RDI from the same rounded value shown in the table.
+ * Limit nutrients (Sugar, Sodium) are green at or below 100% and red above 100%.
+ *
+ * @param {string} label
+ * @param {number | null | undefined} rdiPercent
+ * @returns {string}
+ */
+export function rdiPercentColorClass(label, rdiPercent) {
+    if (rdiPercent == null || !Number.isFinite(rdiPercent)) {
+        return RDI_NEUTRAL_CLASS;
+    }
+
+    const displayedPercent = Math.round(rdiPercent);
+
+    if (LIMIT_NUTRIENT_LABELS.has(label) || label.includes('Sugar') || label.includes('Sodium')) {
+        return displayedPercent > 100 ? RDI_RED_CLASS : RDI_GREEN_CLASS;
+    }
+
+    if (displayedPercent < FLOOR_RDI_TARGET_PERCENT) {
+        return RDI_RED_CLASS;
+    }
+
+    if (displayedPercent >= RDI_GREEN_MIN_PERCENT) {
+        return RDI_GREEN_CLASS;
+    }
+
+    return RDI_NEUTRAL_CLASS;
+}
+
 /** @typedef {'meals' | 'macronutrients' | 'micronutrients' | 'allergies'} DaySummaryTabId */
 
 /** @typedef {'macronutrients' | 'micronutrients'} DayMacroMicroTabId */
@@ -348,14 +384,7 @@ function MicronutrientRdiTable({ rows }) {
                                     <td
                                         className={[
                                             'whitespace-nowrap px-3 py-2.5 text-right font-montserrat text-sm font-bold tabular-nums',
-                                            row.rdiPercent != null
-                                              && row.rdiPercent < FLOOR_RDI_TARGET_PERCENT
-                                              && !row.label.includes('Sugar')
-                                              && !row.label.includes('Sodium')
-                                                ? 'text-[#C44F5D]'
-                                                : row.rdiPercent != null && row.rdiPercent >= 20
-                                                  ? 'text-[#5A6B44]'
-                                                  : 'text-[#1F2937]',
+                                            rdiPercentColorClass(row.label, row.rdiPercent),
                                         ].join(' ')}
                                     >
                                         {row.formattedRdiPercent ?? '—'}

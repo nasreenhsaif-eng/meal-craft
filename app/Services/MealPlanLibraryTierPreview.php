@@ -11,7 +11,6 @@ use App\Models\MealPlanDayMeal;
 use App\Models\User;
 use App\Services\Nutrition\AdaptedMenuFixedPortionResolver;
 use App\Services\Nutrition\FullCraftDayMenuBuilder;
-use App\Support\ChiaDessertMeals;
 use App\Support\CraftLibraryTierMap;
 use App\Support\MealTiersCalorieTabs;
 use App\Support\NutrientDenseBreakfastOptions;
@@ -92,11 +91,8 @@ final class MealPlanLibraryTierPreview
             $row['calorieTiers'] = $this->mealLibrary->compactCalorieTiersForPlanPreview($presentedMeal);
             $slotIndex = (int) $dayMeal->slot_index;
 
-            if (
-                $isNutrientDensePlan
-                && $categoryKey === 'desserts'
-                && ($slotIndex === 3 || ChiaDessertMeals::isChiaDessert($dayMeal->meal))
-            ) {
+            // Legacy plans still store chia in dessert slot 3 until live rows are migrated.
+            if ($categoryKey === 'desserts' && $slotIndex === 3) {
                 $categoryKey = 'breakfasts';
                 $slotIndex = NutrientDenseBreakfastOptions::CHIA_SLOT_INDEX;
             }
@@ -117,6 +113,10 @@ final class MealPlanLibraryTierPreview
             }
 
             $daysByNumber[$dayNumber]['categories'][$categoryKey][] = $row;
+        }
+
+        foreach ($daysByNumber as $dayNumber => $day) {
+            $daysByNumber[$dayNumber]['categories'] = $this->capSideChoiceCategories($day['categories']);
         }
 
         return array_values($daysByNumber);
@@ -236,7 +236,7 @@ final class MealPlanLibraryTierPreview
             $days[] = [
                 'dayNumber' => $dayNumber,
                 'label' => self::WEEKDAY_LABELS[$dayNumber - 1] ?? __('Day :number', ['number' => $dayNumber]),
-                'categories' => $categories,
+                'categories' => $this->capSideChoiceCategories($categories),
                 'reconciliationWarnings' => $built['warnings'],
             ];
         }
@@ -424,7 +424,7 @@ final class MealPlanLibraryTierPreview
                 $categories['breakfasts'] = [];
             }
 
-            $days[$index]['categories'] = $categories;
+            $days[$index]['categories'] = $this->capSideChoiceCategories($categories);
             $days[$index]['reconciliationWarnings'] = [];
         }
 
@@ -506,6 +506,19 @@ final class MealPlanLibraryTierPreview
         }
 
         return $row;
+    }
+
+    /**
+     * @param  array<string, list<array<string, mixed>>>  $categories
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function capSideChoiceCategories(array $categories): array
+    {
+        foreach (['sideSalads', 'desserts', 'soup'] as $categoryKey) {
+            $categories[$categoryKey] = array_slice($categories[$categoryKey] ?? [], 0, 2);
+        }
+
+        return $categories;
     }
 
     private function slotTypeToCategoryKey(MealPlanSlotType $slotType): string

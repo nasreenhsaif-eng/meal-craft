@@ -107,10 +107,65 @@ export const CONSULTATION_DECK_OPTION_LIMITS = Object.freeze({
     breakfast: 2,
     meal: 6,
     sidesalad: 2,
-    /** Balanced keeps 3 (baked + fruit + chia). TBD Weekly Protocol uses 2 via preferBakedDesserts. */
-    dessert: 3,
+    dessert: 2,
     soup: 2,
 });
+
+/**
+ * Keep a side deck at `limit` cards without hiding an active selection that sits past the cap.
+ *
+ * @param {ConsultationMeal[]} cards
+ * @param {Array<string|number>} [selectedIds]
+ * @param {number} [limit]
+ * @returns {ConsultationMeal[]}
+ */
+export function capDeckPreservingSelection(cards, selectedIds = [], limit = 2) {
+    const deck = [...(cards ?? [])];
+    const selected = new Set(
+        (selectedIds ?? []).map((id) => normalizeConsultationMealId(id)).filter((id) => id !== ''),
+    );
+
+    if (deck.length <= limit) {
+        return deck;
+    }
+
+    for (const selectedId of selected) {
+        const alreadyVisible = deck
+            .slice(0, limit)
+            .some((meal) => normalizeConsultationMealId(meal?.id) === selectedId);
+
+        if (alreadyVisible) {
+            continue;
+        }
+
+        const selectedIndex = deck.findIndex((meal) => normalizeConsultationMealId(meal?.id) === selectedId);
+
+        if (selectedIndex < 0) {
+            continue;
+        }
+
+        let replaceIndex = -1;
+
+        for (let index = limit - 1; index >= 0; index -= 1) {
+            const id = normalizeConsultationMealId(deck[index]?.id);
+
+            if (!selected.has(id)) {
+                replaceIndex = index;
+                break;
+            }
+        }
+
+        if (replaceIndex < 0) {
+            continue;
+        }
+
+        const displaced = deck[replaceIndex];
+        deck[replaceIndex] = deck[selectedIndex];
+        deck[selectedIndex] = displaced;
+    }
+
+    return deck.slice(0, limit);
+}
 
 /**
  * Prefer scheduled/assigned cards first, then fill from the catalog up to the deck limit.
@@ -215,6 +270,7 @@ export function selectedMealsForSlotFromDecks(selectedIds, categoryCards = [], a
  *   soupCatalogMeals?: ConsultationMeal[];
  *   dietProtocol?: string | null;
  *   includeBreakfast?: boolean;
+ *   selectedIdsByCategory?: Partial<Record<SelectionCategoryKey, Array<string|number>>> | null;
  * }} options
  * @returns {Record<SelectionCategoryKey, ConsultationMeal[]>}
  */
@@ -225,6 +281,7 @@ export function buildWeeklyConsultationDisplayDecks({
     soupCatalogMeals = [],
     dietProtocol = null,
     includeBreakfast = true,
+    selectedIdsByCategory = null,
 } = {}) {
     /** @type {Record<SelectionCategoryKey, ConsultationMeal[]>} */
     const decks = {
@@ -257,17 +314,26 @@ export function buildWeeklyConsultationDisplayDecks({
     const catalogSource = (soupCatalogMeals.length > 0 ? soupCatalogMeals : meals) ?? [];
     decks.desserts = consultationDessertDeckForDay(catalogSource, assignedMealsByCategory?.desserts ?? [], {
         preferBakedDesserts: isBalancedAntiInflammatoryProtocol(dietProtocol),
+        selectedIds: selectedIdsByCategory?.desserts ?? [],
     });
-    decks.sideSalads = consultationSideSaladDeckForDay(meals ?? [], assignedMealsByCategory?.sideSalads ?? []);
+    decks.sideSalads = consultationSideSaladDeckForDay(
+        meals ?? [],
+        assignedMealsByCategory?.sideSalads ?? [],
+        selectedIdsByCategory?.sideSalads ?? [],
+    );
 
     const assignedSoups = assignedMealsByCategory?.soup ?? [];
-    if (assignedSoups.length > 0) {
-        decks.soup = assignedSoups;
-    } else if (scheduledSoupMeals.length > 0) {
-        decks.soup = scheduledSoupMeals;
-    } else {
-        decks.soup = soupOfTheDayMeals(catalogSource);
-    }
+    const soupDeck =
+        assignedSoups.length > 0
+            ? assignedSoups
+            : scheduledSoupMeals.length > 0
+              ? scheduledSoupMeals
+              : soupOfTheDayMeals(catalogSource);
+    decks.soup = capDeckPreservingSelection(
+        soupDeck,
+        selectedIdsByCategory?.soup ?? [],
+        CONSULTATION_DECK_OPTION_LIMITS.soup,
+    );
 
     return decks;
 }
@@ -416,16 +482,19 @@ export function isBakedDessertMeal(meal) {
 
 /**
  * Dessert deck: today's rotated dessert (from schedule) first, then fill from the catalog.
- * Balanced: up to 3 (baked + fruit + one Greek yogurt chia).
- * TBD Weekly Protocol (`preferBakedDesserts`): up to 2 — chia is a breakfast option, not dessert.
+ * Always capped at 2 options. TBD Weekly Protocol (`preferBakedDesserts`) keeps chia off the dessert deck
+ * unless that chia plate is the customer's active selection.
  *
  * @param {ConsultationMeal[]} source
  * @param {ConsultationMeal[]} [scheduledDesserts]
- * @param {{ preferBakedDesserts?: boolean }} [options]
+ * @param {{ preferBakedDesserts?: boolean, selectedIds?: Array<string|number> }} [options]
  */
 export function consultationDessertDeckForDay(source, scheduledDesserts = [], options = {}) {
-    const { preferBakedDesserts = false } = options;
-    const limit = preferBakedDesserts ? 2 : CONSULTATION_DECK_OPTION_LIMITS.dessert;
+    const { preferBakedDesserts = false, selectedIds = [] } = options;
+    const limit = CONSULTATION_DECK_OPTION_LIMITS.dessert;
+    const selected = new Set(
+        (selectedIds ?? []).map((id) => normalizeConsultationMealId(id)).filter((id) => id !== ''),
+    );
     /** @type {ConsultationMeal[]} */
     const deck = [];
     const seen = new Set();
@@ -439,7 +508,7 @@ export function consultationDessertDeckForDay(source, scheduledDesserts = [], op
         }
 
         // Chia moved to breakfast on TBD Weekly Protocol — never surface it as a dessert option.
-        if (preferBakedDesserts && isChiaDessertMeal(meal)) {
+        if (preferBakedDesserts && isChiaDessertMeal(meal) && !selected.has(id)) {
             continue;
         }
 
@@ -452,10 +521,6 @@ export function consultationDessertDeckForDay(source, scheduledDesserts = [], op
 
         if (isBakedDessertMeal(meal)) {
             hasBaked = true;
-        }
-
-        if (deck.length >= limit) {
-            return deck.slice(0, limit);
         }
     }
 
@@ -476,21 +541,17 @@ export function consultationDessertDeckForDay(source, scheduledDesserts = [], op
     }
 
     for (const meal of catalogDesserts) {
-        if (deck.length >= limit) {
-            break;
-        }
-
         const id = normalizeConsultationMealId(meal?.id);
         if (id === '' || seen.has(id)) {
             continue;
         }
 
         if (isChiaDessertMeal(meal)) {
-            if (preferBakedDesserts || hasChia) {
+            if ((preferBakedDesserts && !selected.has(id)) || hasChia) {
                 continue;
             }
 
-            if (!isGreekYogurtChiaDessertMeal(meal)) {
+            if (!isGreekYogurtChiaDessertMeal(meal) && !selected.has(id)) {
                 continue;
             }
         }
@@ -499,7 +560,7 @@ export function consultationDessertDeckForDay(source, scheduledDesserts = [], op
         deck.push(meal);
     }
 
-    return deck.slice(0, limit);
+    return capDeckPreservingSelection(deck, selectedIds, limit);
 }
 
 /**
@@ -507,8 +568,9 @@ export function consultationDessertDeckForDay(source, scheduledDesserts = [], op
  *
  * @param {ConsultationMeal[]} source
  * @param {ConsultationMeal[]} [scheduledSideSalads]
+ * @param {Array<string|number>} [selectedIds]
  */
-export function consultationSideSaladDeckForDay(source, scheduledSideSalads = []) {
+export function consultationSideSaladDeckForDay(source, scheduledSideSalads = [], selectedIds = []) {
     const limit = CONSULTATION_DECK_OPTION_LIMITS.sidesalad;
     /** @type {ConsultationMeal[]} */
     const deck = [];
@@ -525,10 +587,6 @@ export function consultationSideSaladDeckForDay(source, scheduledSideSalads = []
     }
 
     for (const meal of source.filter((entry) => mealMatchesConsultationCategory(entry, 'Side salad'))) {
-        if (deck.length >= limit) {
-            break;
-        }
-
         const id = normalizeConsultationMealId(meal?.id);
         if (id === '' || seen.has(id)) {
             continue;
@@ -538,7 +596,7 @@ export function consultationSideSaladDeckForDay(source, scheduledSideSalads = []
         deck.push(meal);
     }
 
-    return deck.slice(0, limit);
+    return capDeckPreservingSelection(deck, selectedIds, limit);
 }
 
 /**
@@ -1589,18 +1647,20 @@ export function FixedChoicePicker({
 
     const soupDeckMeals = useMemo(() => {
         const assignedSoups = assignedMealsByCategory?.soup;
+        const selectedSoupIds = categorySelections?.soup ?? [];
+        let soupDeck = [];
+
         if (assignedSoups && assignedSoups.length > 0) {
-            return assignedSoups;
+            soupDeck = assignedSoups;
+        } else if (scheduledSoupMeals.length > 0) {
+            soupDeck = scheduledSoupMeals;
+        } else {
+            const catalog = soupCatalogMeals.length > 0 ? soupCatalogMeals : meals;
+            soupDeck = soupOfTheDayMeals(catalog ?? []);
         }
 
-        if (scheduledSoupMeals.length > 0) {
-            return scheduledSoupMeals;
-        }
-
-        const catalog = soupCatalogMeals.length > 0 ? soupCatalogMeals : meals;
-
-        return soupOfTheDayMeals(catalog ?? []);
-    }, [meals, scheduledSoupMeals, soupCatalogMeals, assignedMealsByCategory]);
+        return capDeckPreservingSelection(soupDeck, selectedSoupIds, CONSULTATION_DECK_OPTION_LIMITS.soup);
+    }, [meals, scheduledSoupMeals, soupCatalogMeals, assignedMealsByCategory, categorySelections]);
 
     const showTransientWarning = useCallback((setter, message) => {
         setter(message);
@@ -1645,7 +1705,13 @@ export function FixedChoicePicker({
 
             const assignedCards = assignedMealsByCategory?.[def.selectionKey];
             if (assignedCards && assignedCards.length > 0 && def.selectionKey !== 'desserts' && def.selectionKey !== 'sideSalads') {
-                return assignedCards;
+                return def.selectionKey === 'soup'
+                    ? capDeckPreservingSelection(
+                          assignedCards,
+                          categorySelections?.soup ?? [],
+                          CONSULTATION_DECK_OPTION_LIMITS.soup,
+                      )
+                    : assignedCards;
             }
 
             if (def.selectionKey === 'desserts') {
@@ -1653,12 +1719,17 @@ export function FixedChoicePicker({
 
                 return consultationDessertDeckForDay(catalogSource, assignedMealsByCategory?.desserts ?? [], {
                     preferBakedDesserts: isBalancedAntiInflammatoryProtocol(dietProtocol),
+                    selectedIds: categorySelections?.desserts ?? [],
                 });
             }
 
             if (def.selectionKey === 'sideSalads') {
                 const scheduledSideSalads = assignedMealsByCategory?.sideSalads ?? [];
-                const deckOptions = consultationSideSaladDeckForDay(meals ?? [], scheduledSideSalads);
+                const deckOptions = consultationSideSaladDeckForDay(
+                    meals ?? [],
+                    scheduledSideSalads,
+                    categorySelections?.sideSalads ?? [],
+                );
 
                 if (deckOptions.length > 0) {
                     return deckOptions;
@@ -1683,6 +1754,7 @@ export function FixedChoicePicker({
             soupDeckMeals,
             dietProtocol,
             soupCatalogMeals,
+            categorySelections,
         ],
     );
 
@@ -1859,8 +1931,26 @@ export default function ChooseYourMeals({
                 decks.sideSalads = consultationSideSaladDeckForDay(
                     catalog,
                     assignedMealsByCategory?.sideSalads ?? [],
+                    categorySelections?.sideSalads ?? [],
+                );
+            } else {
+                decks.sideSalads = capDeckPreservingSelection(
+                    decks.sideSalads,
+                    categorySelections?.sideSalads ?? [],
+                    CONSULTATION_DECK_OPTION_LIMITS.sidesalad,
                 );
             }
+
+            decks.desserts = capDeckPreservingSelection(
+                decks.desserts,
+                categorySelections?.desserts ?? [],
+                CONSULTATION_DECK_OPTION_LIMITS.dessert,
+            );
+            decks.soup = capDeckPreservingSelection(
+                decks.soup,
+                categorySelections?.soup ?? [],
+                CONSULTATION_DECK_OPTION_LIMITS.soup,
+            );
 
             return decks;
         }
@@ -1872,6 +1962,7 @@ export default function ChooseYourMeals({
             soupCatalogMeals,
             dietProtocol,
             includeBreakfast: (categoryMaxForDisplay.breakfasts ?? 0) > 0,
+            selectedIdsByCategory: categorySelections,
         });
     }, [
         layout,
@@ -1882,6 +1973,7 @@ export default function ChooseYourMeals({
         soupCatalogMeals,
         dietProtocol,
         categoryMaxForDisplay.breakfasts,
+        categorySelections,
     ]);
 
     const selectedFooterMeals = useMemo(() => {
